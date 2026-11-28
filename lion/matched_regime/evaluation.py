@@ -1,29 +1,11 @@
 """Existing seqeval metrics and exact cached natural-pair construction."""
+from ..eval import write_span_pairs as paired
 import math
 import torch
 from ..diagnostics.common import absolute,read_csv,write_csv
 from ..independent_judge.run import evaluation as student_evaluation,evaluation_from_logits
 from ..label_change.natural_pairs import pair_counts
 from .data import root,load
-
-
-def paired(output):
-    rows=read_csv(output/'seqeval_per_seed.csv');summary=[]
-    for target,space,head in sorted({(r['target'],r['space'],r['head']) for r in rows}):
-        selected=[r for r in rows if (r['target'],r['space'],r['head'])==(target,space,head)]
-        for metric in ('span_f1','precision','recall'):
-            score=torch.tensor([float(r[metric]) for r in selected],dtype=torch.double);delta=torch.tensor([float(r[metric])-float(next(b[metric] for b in rows if (b['seed'],b['target'],b['space'],b['head'])==(r['seed'],target,space,'baseline'))) for r in selected],dtype=torch.double)
-            summary.append({'target':target,'space':space,'head':head,'metric':metric,'seeds':len(score),'mean':float(score.mean()),'seed_sd':float(score.std()),'paired_mean':float(delta.mean()),'paired_sd':float(delta.std()),'paired_se':float(delta.std()/math.sqrt(len(delta)))})
-    write_csv(output/'paired_summary.csv',summary)
-    per_label=read_csv(output/'per_label_per_seed.csv');label_rows=[]
-    for target,space,head,label in sorted({(r['target'],r['space'],r['head'],r['label']) for r in per_label}):
-        selected=[r for r in per_label if (r['target'],r['space'],r['head'],r['label'])==(target,space,head,label)]
-        for metric in ('f1-score','precision','recall'):
-            pairs=[(r,next((b for b in per_label if (b['seed'],b['target'],b['space'],b['head'],b['label'])==(r['seed'],target,space,'baseline',label)),None)) for r in selected]
-            available=[(r,b) for r,b in pairs if b is not None];score=torch.tensor([float(r[metric]) for r in selected],dtype=torch.double)
-            delta=torch.tensor([float(r[metric])-float(b[metric]) for r,b in available],dtype=torch.double)
-            label_rows.append({'target':target,'space':space,'head':head,'label':label,'metric':metric,'mean':float(score.mean()),'seed_sd':float(score.std()) if len(score)>1 else None,'paired_seeds':len(delta),'paired_mean':float(delta.mean()) if len(delta) else None,'paired_sd':float(delta.std()) if len(delta)>1 else None,'paired_se':float(delta.std()/math.sqrt(len(delta))) if len(delta)>1 else None})
-    write_csv(output/'per_label_paired.csv',label_rows)
 
 
 def new(cfg,output):

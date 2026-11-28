@@ -1,4 +1,5 @@
 """Exact held-out different-label word pairs; fixed Few-NERD scorer, no MLM/training."""
+from ..eval import pair_counts
 import sys,time
 from collections import defaultdict
 import torch
@@ -12,24 +13,6 @@ from ..encoder import load_masked_encoder
 from ..partition.train import load_model
 from ..certification.selector import scorer_log_probs
 from .fewnerd_diagnostic import parquet
-
-
-def pair_counts(word,gold,pred,sentence,classes,types):
-    def cross(count):return (count.sum(-1).square()-count.square().sum(-1))//2
-    n=torch.bincount(word*classes+gold,minlength=types*classes).reshape(types,classes)
-    correct=gold==pred;c=torch.bincount((word*classes+gold)[correct],minlength=types*classes).reshape(types,classes)
-    eligible=cross(n);both=cross(c)
-    # Remove same-sentence pairs: the two contexts must be from distinct sentences.
-    keys,group=torch.unique(torch.stack((word,sentence),1),dim=0,return_inverse=True)
-    sn=torch.bincount(group*classes+gold,minlength=len(keys)*classes).reshape(-1,classes)
-    sc=torch.bincount((group*classes+gold)[correct],minlength=len(keys)*classes).reshape(-1,classes)
-    eligible.scatter_add_(0,keys[:,0],-cross(sn));both.scatter_add_(0,keys[:,0],-cross(sc))
-    joint=torch.bincount((word*classes+pred)*classes+gold,minlength=types*classes*classes).reshape(types,classes,classes)
-    same_prediction=cross(joint).sum(-1)
-    sj=torch.bincount((group*classes+pred)*classes+gold,minlength=len(keys)*classes*classes).reshape(len(keys),classes,classes)
-    same_prediction.scatter_add_(0,keys[:,0],-cross(sj).sum(-1));supported=eligible>0
-    return {'eligible_unordered_pairs':int(eligible.sum()),'both_correct_pairs':int(both.sum()),'pair_accuracy':float(both.sum()/eligible.sum()) if supported.any() else None,'prediction_differs_rate':float(1-same_prediction.sum()/eligible.sum()) if supported.any() else None,
-            'ambiguous_word_types':int(supported.sum()),'word_macro_pair_accuracy':float((both[supported].double()/eligible[supported]).mean()) if supported.any() else None}
 
 
 @torch.no_grad()

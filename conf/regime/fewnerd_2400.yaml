@@ -1,0 +1,28 @@
+# @package _global_
+# Fixed inputs defining the comparison; never inherit these from another experiment.
+source_dataset: fewnerd
+source_run: results/fewnerd_full_grid/source
+originals_dir: results/mechanism_training_pilot/prepare
+matched_results: results/matched_regime
+historical_results: results/augmentation_size_grid
+evaluation_cache: results/fewnerd_full_grid/test_cache/evaluation.pt
+natural_pairs_predictions: results/fewnerd_full_grid/natural_pairs/predictions.pt
+language_checks_results: results/language_checks
+variance_results: results/variance_decomposition
+augmentation:
+  seeds: [0, 1, 2, 3, 4]
+# Names retained by existing entry points; each refers to the same fixed artifacts.
+certification:
+  run_path: ${source_run}
+matched:
+  results: ${matched_results}
+  originals_run: results/mechanism_training_pilot
+  historical_run: ${historical_results}
+grid_pilot:
+  evaluation_cache: ${evaluation_cache}
+natural_pairs:
+  results: results/fewnerd_full_grid/natural_pairs
+language_checks:
+  results: ${language_checks_results}
+variance_analysis:
+  results: ${variance_results}

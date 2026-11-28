@@ -150,30 +150,8 @@ def evaluation(cfg,output):
 
 
 def evaluation_from_logits(cfg,output,logits_root):
-    from seqeval.metrics import classification_report
-    cache=load(absolute(cfg.grid_pilot.evaluation_cache));labels=cache['labels'];records=[];per_label=[]
-    for seed in cfg.augmentation.seeds:
-        for split,item in cache['sets'].items():
-            if split=='validation':continue
-            saved=load(logits_root/f'seed{seed}_{split}.pt');gold=item['data']['y'];sentence=item['data']['sentence'];_,counts=torch.unique_consecutive(sentence,return_counts=True);target=item['target']
-            for space in (['native','shared_ner'] if split=='id' else ['shared_ner']):
-                def tags(sequence,names,is_gold):
-                    tags=[names[int(i)] for i in sequence]
-                    if space=='shared_ner':tags=[('B-' if t.startswith('B-') else 'I-' if t.startswith('I-') else '')+shared_label(t) if shared_label(t)!='O' else 'O' for t in tags]
-                    return tags if any(t.startswith(('B-','I-')) for t in tags) else bio(tags)
-                target_names=labels if space=='native' else LABELS[target];truth=[tags(part,target_names,True) for part in gold.split(counts.tolist())]
-                for h,name in enumerate(saved['heads']):
-                    predictions=saved['logits'][:,h].argmax(-1);guess=[tags(part,labels,False) for part in predictions.split(counts.tolist())];report=classification_report(truth,guess,output_dict=True,zero_division=0);micro=report['micro avg']
-                    records.append({'seed':seed,'head':name,'target':target,'space':space,'span_f1':micro['f1-score'],'precision':micro['precision'],'recall':micro['recall']})
-                    for label,value in report.items():per_label.append({'seed':seed,'head':name,'target':target,'space':space,'label':label,**value})
-    summary=[]
-    for target,space in sorted({(r['target'],r['space']) for r in records}):
-        for name in dict.fromkeys(r['head'] for r in records):
-            selected=[r for r in records if (r['target'],r['space'],r['head'])==(target,space,name)];scores=torch.tensor([r['span_f1'] for r in selected]);delta=torch.tensor([r['span_f1']-next(b['span_f1'] for b in records if (b['seed'],b['target'],b['space'],b['head'])==(r['seed'],target,space,'baseline')) for r in selected]);summary.append({'head':name,'target':target,'space':space,'mean_span_f1':float(scores.mean()),'seed_sd':float(scores.std()),'paired_delta_vs_baseline':float(delta.mean()),'paired_delta_seed_sd':float(delta.std())})
-    label_summary=[]
-    for name,target,space,label in sorted({(r['head'],r['target'],r['space'],r['label']) for r in per_label}):
-        selected=[r for r in per_label if (r['head'],r['target'],r['space'],r['label'])==(name,target,space,label)];values=torch.tensor([r['f1-score'] for r in selected]);label_summary.append({'head':name,'target':target,'space':space,'label':label,'mean_f1':float(values.mean()),'seed_sd':float(values.std()) if len(values)>1 else None,'seeds':len(values)})
-    write_csv(output/'seqeval_per_seed.csv',records);write_csv(output/'per_label_per_seed.csv',per_label);write_csv(output/'per_label_summary.csv',label_summary);write_csv(output/'seqeval_summary.csv',summary);return {'evaluations':len(records)}
+    from ..eval import evaluate_cached_spans
+    return evaluate_cached_spans(absolute(cfg.grid_pilot.evaluation_cache), cfg.augmentation.seeds, output, logits_root)
 
 
 def report(cfg,output):

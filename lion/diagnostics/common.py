@@ -1,18 +1,12 @@
-import csv
-import json
 from pathlib import Path
 
 import torch
 from omegaconf import OmegaConf
+from ..io import absolute, save_json, write_csv, read_csv
 
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEWS = ("full", "word_only", "context_only")
-
-
-def absolute(path):
-    path = Path(path).expanduser()
-    return path if path.is_absolute() else ROOT / path
 
 
 def locations(cfg):
@@ -22,23 +16,6 @@ def locations(cfg):
 def dataset_config(cfg, name):
     data = OmegaConf.load(ROOT / "conf" / "data" / f"{name}.yaml")
     return OmegaConf.merge(cfg, {"data": data})
-
-
-def save_json(path, value):
-    Path(path).write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
-
-
-def write_csv(path, rows):
-    fields = list(dict.fromkeys(key for row in rows for key in row))
-    with Path(path).open("w") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields)
-        writer.writeheader()
-        writer.writerows(rows)
-
-
-def read_csv(path):
-    with Path(path).open() as stream:
-        return list(csv.DictReader(stream))
 
 
 def subset(data, indices):

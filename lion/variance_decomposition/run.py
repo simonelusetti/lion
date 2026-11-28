@@ -1,4 +1,8 @@
 """Word identity, within-word labels, and cached test-prediction gain attribution."""
+from ..tasks import ambiguity_categories as category
+from ..eval import predict_tokens
+from ..eval import grouped_counts as grouped
+from ..eval import f1_from_counts as f1
 import json,math,sys,time
 from collections import defaultdict
 import torch
@@ -43,11 +47,6 @@ def collect_metadata(cfg,cache,return_rows=False):
     return (forms,tests,sources,token_rows) if return_rows else (forms,tests,sources)
 
 
-def category(counts,threshold):
-    total=counts.sum(-1);valid=counts>0 if threshold==0 else (counts.double()>=threshold*total[:,None])&(counts>0);nlabels=valid.sum(-1)
-    return torch.where(total==0,0,torch.where(nlabels<=1,1,2)),nlabels
-
-
 def decompose(x,word):
     _,group=torch.unique(word,sorted=True,return_inverse=True);G=int(group.max())+1;n=len(x);counts=torch.bincount(group,minlength=G).double();sums=torch.zeros(G,x.shape[1],dtype=torch.double).index_add_(0,group,x);means=sums/counts[:,None];global_mean=x.mean(0)
     total=float((x-global_mean).square().sum());within=float((x-means[group]).square().sum());between=float((counts[:,None]*(means-global_mean).square()).sum())
@@ -77,25 +76,6 @@ def variance(cfg,x,word,y,native_counts,output):
         ambiguity.append({'layer':12,'definition':'raw' if threshold==0 else 'labels_at_least_10pct','tokens':len(values),'word_types':G,'within_variance_explained_by_label':explained/within,'within_word_variance':within/(len(values)-1),'between_label_variance':explained/(len(values)-1),
             'LOO_centroid_accuracy':float((pred==gold).double().mean()),'LOO_majority_accuracy':float((base==gold).double().mean()),'LOO_centroid_gain':float(((pred==gold).double()-(base==gold).double()).mean()),'gold_label_without_LOO_support':int((~support).sum()),'LOO_accuracy_gold_supported':float((pred[support]==gold[support]).double().mean()),'distance':'Squared Euclidean to per-word label centroids; focal observation excluded from its gold centroid; missing candidate labels excluded.','status':'computed'})
     write_csv(output/'variance.csv',rows);write_csv(output/'within_word_labels.csv',ambiguity);torch.save(chosen,output/'variance_sample_indices.pt')
-
-
-def predict_tokens(logits,mapping=None):
-    result=torch.empty(logits.shape[:2],dtype=torch.long)
-    for index in DataLoader(torch.arange(len(logits)),batch_size=8192,collate_fn=collate,num_workers=0):
-        values=logits[index]
-        if mapping is None:result[index]=values.argmax(-1)
-        else:
-            probabilities=values.softmax(-1);projected=torch.zeros(*values.shape[:2],len(SHARED));projected.scatter_add_(-1,mapping[None,None].expand_as(probabilities),probabilities);result[index]=projected.argmax(-1)
-    return result
-
-
-def grouped(pred,gold,groups,G):
-    valid=groups>=0;pred=pred[valid];gold=gold[valid];groups=groups[valid];H=pred.shape[1];keys=groups[:,None]+torch.arange(H)[None]*G;correct=pred==gold[:,None]
-    def count(mask):return torch.bincount(keys[mask],minlength=H*G).reshape(H,G)
-    return {'n':torch.bincount(groups,minlength=G),'entity_n':torch.bincount(groups[gold!=0],minlength=G),'correct':count(correct),'tp':count(correct&(gold[:,None]!=0)),'fp':count(~correct&(pred!=0)),'fn':count(~correct&(gold[:,None]!=0))}
-
-
-def f1(tp,fp,fn):return 2*tp/(2*tp+fp+fn) if 2*tp+fp+fn else 0.
 
 
 def shapley(base,arm):

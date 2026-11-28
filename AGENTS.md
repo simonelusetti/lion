@@ -11,3 +11,23 @@
 - Do not modify `../exploration`, `../forge`, or `../old_lion` as part of work here.
 
 These are the user's general preferences for their research projects.
+
+# Designing each new experiment
+
+- For each requested section (data, anchors, generation, filtering, representation,
+  training, evaluation, analysis), first look for an existing module and reuse it.
+- If none exists, extract a module when there is a concrete reason to expect reuse;
+  otherwise implement that section in the experiment script. Do not build speculative
+  frameworks, registries, or experiment base classes.
+- Shared code belongs in ordinary `lion/` modules, not inside historical experiment
+  entry points. Keep hypothesis-specific policies and reporting local.
+- Reuse `lion/pools.py` for cached-feature training and MLM primitives, `lion/eval.py`
+  for metrics and paired summaries, `lion/tasks.py` for task/word conventions, and
+  `lion/io.py` for artifact I/O. Classifier implementations remain in `tagger/`.
+- Apply the same rule to configs. Start new experiments from `conf/research.yaml`
+  and a reusable `regime` profile; do not inherit a chain of previous experiments.
+  Use CLI overrides for seeds, sizes, thresholds, devices and other small variants.
+  Add a YAML only for a reusable component/regime or a substantial named protocol,
+  not for every run. Always save the resolved config alongside results.
+- Keep completed results and their saved configs intact. Retain old entry points
+  needed for reproduction; migrate their shared machinery as it is reused.

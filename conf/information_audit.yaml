@@ -1,10 +1,11 @@
 defaults:
-  - language_checks
+  - research
   - _self_
 runtime:
   device: cpu
   threads: 4
   workers: 0
+  amp: bf16
 information_audit:
   results: results/information_audit
   seed: 0

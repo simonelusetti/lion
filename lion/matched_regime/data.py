@@ -17,8 +17,8 @@ def load(path):return torch.load(path,mmap=True,weights_only=False)
 
 
 def originals(cfg):
-    bank=source.load(cfg);chosen=set(json.loads((root(cfg)/'prepare'/'subset.json').read_text())['source_ids']);rows=[r for r in bank['sets']['train'] if r['source_id'] in chosen]
-    raw=load(root(cfg)/'prepare'/'raw.pt');return bank,source.attach_features(rows,raw['features'][:,0])
+    from ..tasks import cached_originals
+    return cached_originals(source.paths(cfg), root(cfg)/'prepare')
 
 
 def anchors(cfg):

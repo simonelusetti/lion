@@ -1,4 +1,6 @@
 """Paradigm, frequency-tail and ambiguity checks; no augmentation or student fitting."""
+from ..eval import slice_metrics as metric_row
+from ..eval import summarize_gains as summarize
 import csv,json,math,sys,time
 from collections import defaultdict
 import torch
@@ -98,23 +100,6 @@ def paradigm(cfg,output):
                     for (g,z),count in zip(*torch.unique(torch.stack((gold[mask],pred[mask]),1),dim=0,return_counts=True)):confusions.append({'dataset':dataset,'cell':cell,'model':model,'gold':names[int(g)],'prediction':names[int(z)] if z>=0 else 'ABSTAIN','n':int(count)})
                 for i in indices[torch.randperm(len(indices),generator=rng)[:20]].tolist():examples.append({**ds[i],'cell':cell,'gold_name':names[int(gold[i])],'paradigm_name':names[int(p[i])] if p[i]>=0 else 'ABSTAIN','identity_name':names[int(word[i])]})
     write_csv(output/'metrics.csv',tables);write_csv(output/'failure_cells.csv',failures);write_csv(output/'confusions.csv',confusions);write_csv(output/'failure_examples.csv',examples);write_csv(output/'hypothesis_A.csv',hypotheses);return {'samples':len(rows)}
-
-
-def metric_row(c,h,g,base):
-    n=int(c['n'][g]);v={key:int(c[key][h,g]) for key in ('tp','fp','fn')};b={key:int(c[key][base,g]) for key in ('tp','fp','fn')}
-    return {'n':n,'accuracy':float(c['correct'][h,g]/n) if n else None,'accuracy_gain':float((c['correct'][h,g]-c['correct'][base,g])/n) if n else None,
-        'token_micro_f1':previous.f1(**v) if n else None,'token_f1_gain':previous.f1(**v)-previous.f1(**b) if n else None,**v,**{'baseline_'+k:t for k,t in b.items()}}
-
-
-def summarize(rows,keys,metrics):
-    groups=defaultdict(list);result=[]
-    for r in rows:groups[tuple(r[k] for k in keys)].append(r)
-    for key,values in groups.items():
-        row=dict(zip(keys,key));row['seeds']=len(values);row['n']=sum(r['n'] for r in values)/len(values)
-        for metric in metrics:
-            x=torch.tensor([r[metric] for r in values if r[metric] is not None],dtype=torch.double);row[metric+'_mean']=float(x.mean()) if len(x) else None;row[metric+'_se']=float(x.std()/math.sqrt(len(x))) if len(x)>1 else None
-        row['status']='computed from reused logits';result.append(row)
-    return result
 
 
 def isotonic(y):

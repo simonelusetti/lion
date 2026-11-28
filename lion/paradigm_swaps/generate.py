@@ -5,10 +5,11 @@ import torch
 from torch.utils.data import DataLoader
 from transformers import AutoTokenizer
 from ..diagnostics.common import absolute,read_csv,write_csv,save_json
-from ..matched_regime import data as matched
+from ..tasks import cached_originals
 from ..certification import data as source
 from ..encoder import load_masked_encoder
 from ..runtime import autocast
+from ..pools import sequential_mlm_fill, mlm_vocab_mask, encode_pool
 
 
 def root(cfg):return absolute(cfg.paradigm_swaps.results)
@@ -18,7 +19,7 @@ def load(p):return torch.load(p,mmap=True,weights_only=False)
 def prepare(cfg,out):
     old=absolute(cfg.matched.results)
     for name in ('raw.pt','subset.json','sentences.csv'):shutil.copyfile(old/'prepare'/name,out/name)
-    bank,rows=matched.originals(cfg);ref=load(absolute('results/language_checks/prepare/reference.pt'));forms=ref['forms'];offset=0;lookup={}
+    bank,rows=cached_originals(source.paths(cfg),absolute(cfg.matched.results)/'prepare');ref=load(absolute('results/language_checks/prepare/reference.pt'));forms=ref['forms'];offset=0;lookup={}
     for row in rows:
         n=len(row['focals']);lookup[row['source_id']]={k:v for k,v in row.items() if k!='hidden'}|{'words':forms[offset:offset+n]};offset+=n
     torch.save(lookup,out/'originals.pt');torch.save({'counts':ref['counts'],'lookup':ref['lookup'],'mapping':ref['mapping'],'labels':ref['labels']},out/'lexicon.pt')
@@ -50,17 +51,9 @@ def template(row,start,end):
     return torch.cat((original[:left],torch.full((n,),103),original[right:])),int(left)
 
 
-@torch.no_grad()
 def sequential(cfg,encoder,templates,allowed,rng):
-    results=[]
-    for ids,attention,rows in DataLoader(templates,batch_size=cfg.paradigm_swaps.generation_batch_size,collate_fn=collate,num_workers=cfg.runtime.workers):
-        ids=ids.to(cfg.runtime.device);attention=attention.to(cfg.runtime.device);length=torch.tensor([r['slots'] for r in rows]);starts=torch.tensor([r['mask_start'] for r in rows],device=ids.device)
-        for j in range(int(length.max())):
-            active=(length>j).nonzero().flatten().to(ids.device);positions=starts[active]+j
-            with autocast(cfg):logits=encoder(ids[active],attention[active],positions,mlm=True)['logits'].float()
-            logits[:,~allowed]=-torch.inf;draw=torch.multinomial(logits.softmax(-1),1,generator=rng)[:,0];ids[active,positions]=draw
-        for i,r in enumerate(rows):results.append(ids[i,int(r['mask_start']):int(r['mask_start'])+r['slots']].cpu())
-    return results
+    return sequential_mlm_fill(encoder, templates, allowed, cfg, rng,
+                               batch_size=cfg.paradigm_swaps.generation_batch_size)
 
 
 def encode_words(tokenizer,row,start,end,replacement):
@@ -70,7 +63,7 @@ def encode_words(tokenizer,row,start,end,replacement):
 
 @torch.no_grad()
 def generate(cfg,out):
-    originals=load(root(cfg)/'prepare/originals.pt');lex=load(root(cfg)/'prepare/lexicon.pt');anchors=load(root(cfg)/'prepare/mention_anchors.pt');tokenizer=AutoTokenizer.from_pretrained(cfg.encoder.name,use_fast=True,local_files_only=True);encoder=load_masked_encoder(cfg);vocab=tokenizer.convert_ids_to_tokens(list(range(len(tokenizer))));roundtrip=tokenizer(vocab,add_special_tokens=False)['input_ids'];allowed=torch.tensor([not t.startswith('##') and i not in tokenizer.all_special_ids and roundtrip[i]==[i] for i,t in enumerate(vocab)],device=cfg.runtime.device);N=cfg.paradigm_swaps.count;rng=torch.Generator(device=cfg.runtime.device).manual_seed(cfg.paradigm_swaps.seed);cpu=torch.Generator().manual_seed(cfg.paradigm_swaps.seed);all_pools={};generation=[]
+    originals=load(root(cfg)/'prepare/originals.pt');lex=load(root(cfg)/'prepare/lexicon.pt');anchors=load(root(cfg)/'prepare/mention_anchors.pt');tokenizer=AutoTokenizer.from_pretrained(cfg.encoder.name,use_fast=True,local_files_only=True);encoder=load_masked_encoder(cfg);allowed,vocab=mlm_vocab_mask(tokenizer,cfg.runtime.device);N=cfg.paradigm_swaps.count;rng=torch.Generator(device=cfg.runtime.device).manual_seed(cfg.paradigm_swaps.seed);cpu=torch.Generator().manual_seed(cfg.paradigm_swaps.seed);all_pools={};generation=[]
     for arm in list(cfg.paradigm_swaps.arms)[:2]:
         records=[];total=0;attempts=identities=risk_rejected=0;anchor_cursor=0
         while total<N or anchor_cursor<len(anchors):
@@ -121,13 +114,8 @@ def generate(cfg,out):
     all_pools['LWTR_TOKEN']=records;generation.append({'arm':'LWTR_TOKEN','constructed_sentences':N,'labelled_tokens_before_selection':N,'fill_draws':attempts,'identity_rejections':identities,'lexicon_rejections':0,'anchors_drawn':N})
     for arm,records in all_pools.items():
         items=[(i,f) for i,r in enumerate(records) for f in range(r['start'],r['end'])];select=torch.randperm(len(items),generator=torch.Generator().manual_seed(cfg.paradigm_swaps.seed))[:N];items=[items[i] for i in select.tolist()];torch.save({'records':records,'items':items},out/f'{arm}.pt')
-        # Encode only the focal positions that actually receive a training label.
-        requested=defaultdict(list)
-        for item,(i,f) in enumerate(items):requested[i].append((item,f))
-        feature_rows=[];selected=torch.empty(N,dtype=torch.long);offset=0
-        for i,pairs in requested.items():
-            r=records[i];n=len(r['words']);feature_rows.append({**r,'focals':torch.arange(n),'gold':{'ner':torch.full((n,),-1)},'sentence':i})
-            for item,f in pairs:selected[item]=offset+f
-            offset+=n
-        features=source.full_features(encoder,{arm:feature_rows},cfg)[arm][selected];labels=torch.tensor([records[i]['label'] for i,f in items]);folder=root(cfg)/'generate'/arm;folder.mkdir(exist_ok=True);torch.save({'features':features,'y':labels},folder/'accepted_features_draw0.pt')
+        labels=torch.tensor([records[i]['label'] for i,f in items])
+        features=encode_pool(encoder,records,items,labels,cfg)
+        folder=root(cfg)/'generate'/arm;folder.mkdir(exist_ok=True)
+        torch.save(features,folder/'accepted_features_draw0.pt')
     write_csv(out/'generation_counts.csv',generation);return {'arms':len(all_pools),'count_per_arm':N}

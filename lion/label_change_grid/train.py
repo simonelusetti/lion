@@ -1,4 +1,5 @@
 """Shared baseline plus nine heads at equal labelled-token/optimizer budgets; dev only."""
+from ..pools import PairedSteps as Steps
 import torch
 from torch.nn import functional as F
 from torch.utils.data import Dataset,DataLoader
@@ -10,27 +11,6 @@ from ..certification.classify import evaluate
 from ..runtime import autocast
 from ..diagnostics.common import write_csv
 from .generate import root,cells
-
-
-class Steps(Dataset):
-    def __init__(self,raw,augmented,batches,plan,seed):
-        self.raw,self.augmented,self.batches=raw,augmented,batches;self.original_stream=plan['original_stream'];self.slices=[]
-        sizes=plan['labelled_tokens_per_step'];total=int(sizes.sum());nraw=len(raw['y'])
-        for head,f in enumerate(augmented):
-            n=len(f['y']);ratio=n/(nraw+n);rng=torch.Generator().manual_seed(seed+1000);needed=round(total*ratio)
-            stream=torch.cat([torch.randperm(n,generator=rng) for _ in range((needed+n-1)//n)])[:needed] if n else torch.empty(0,dtype=torch.long)
-            self.slices.append([]);seen=old_aug=original=0
-            for size in sizes.tolist():
-                seen+=size;end=round(seen*ratio);nv=end-old_aug;no=size-nv
-                self.slices[-1].append((self.original_stream[original:original+no],stream[old_aug:end]));original+=no;old_aug=end
-    def __len__(self):return len(self.batches)
-    def __getitem__(self,i):
-        b=self.batches[i];a=b['baseline'];size=len(a);x=torch.empty(size,1+len(self.augmented),768);y=torch.empty(size,1+len(self.augmented),dtype=torch.long)
-        x[:,0]=self.raw['features'][a,0].float();y[:,0]=self.raw['y'][a]
-        for h,f in enumerate(self.augmented):
-            original,variant=self.slices[h][i];n=len(original);x[:n,h+1]=self.raw['features'][original,0].float();y[:n,h+1]=self.raw['y'][original]
-            x[n:,h+1]=f['features'][variant].float();y[n:,h+1]=f['y'][variant]
-        return {'x':x,'y':y,'epoch':b['epoch']}
 
 
 def experiment(cfg,output):

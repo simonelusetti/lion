@@ -9,78 +9,9 @@ from torch.utils.data import DataLoader, Dataset
 from tagger.ensemble import IndependentReadouts, clip_heads
 from ..diagnostics.common import write_csv
 from ..runtime import autocast, parallel
-
-
-class Sentences(Dataset):
-    def __init__(self, data, views=None, sample_draws=False):
-        self.data = data
-        self.views = views
-        self.sample_draws = sample_draws
-        self.order = data["sentence"].argsort(stable=True)
-        _, counts = data["sentence"][self.order].unique_consecutive(return_counts=True)
-        self.offsets = torch.cat([torch.zeros(1, dtype=torch.long), counts.cumsum(0)])
-
-    def __len__(self):
-        return len(self.offsets) - 1
-
-    def __getitem__(self, index):
-        a, b = self.offsets[index:index + 2].tolist()
-        ids = self.order[a:b]
-        if self.views is None:
-            features = self.data["features"][ids]
-        else:
-            gathered = []
-            for view in self.views:
-                selected = view[ids]
-                if view.ndim == 4:
-                    # Optional cached draws are stored as [word, condition, draw, feature].
-                    if self.sample_draws:
-                        index = torch.randint(view.shape[2], selected.shape[:2])
-                        selected = selected.gather(2, index[..., None, None].expand(-1, -1, 1, view.shape[-1]))
-                    selected = selected[:, :, 0]
-                gathered.append(selected)
-            features = torch.cat(gathered, dim=1)
-        return {"x": features.float(), "y": self.data["y"][ids], "index": ids}
-
-
-def collate(rows):
-    return {key: torch.cat([row[key] for row in rows]) for key in rows[0]}
-
-
-def loader(data, cfg, train=False, views=None):
-    if views is None:
-        views = data.get("views")
-    return DataLoader(Sentences(data, views, sample_draws=train), collate_fn=collate,
-                      batch_size=cfg.train.batch_size if train else cfg.runtime.batch_size,
-                      shuffle=train and cfg.train.shuffle, num_workers=cfg.runtime.workers,
-                      pin_memory=cfg.runtime.device.startswith("cuda"))
-
-
-def metric_vectors(logits, target, labels):
-    n, conditions, _ = logits.shape
-    prediction = logits.argmax(-1)
-    offsets = torch.arange(conditions)[None] * labels * labels
-    cells = target[:, None] * labels + prediction + offsets
-    confusion = torch.bincount(cells.flatten(), minlength=conditions * labels * labels).reshape(conditions, labels, labels).float()
-    correct = confusion.diagonal(dim1=-2, dim2=-1)
-    wanted, predicted = confusion.sum(-1), confusion.sum(-2)
-    return {"accuracy": correct.sum(-1) / n,
-            "macro_f1": (2 * correct / (wanted + predicted).clamp_min(1)).mean(-1),
-            "balanced_accuracy": (correct / wanted.clamp_min(1)).mean(-1),
-            "cross_entropy": -logits.log_softmax(-1).gather(-1, target[:, None, None].expand(-1, conditions, 1)).squeeze(-1).mean(0)}
-
-
-@torch.no_grad()
-def predict(model, data, cfg, views=None):
-    model.eval()
-    output = None
-    for batch in loader(data, cfg, views=views):
-        with autocast(cfg):
-            logits = model(batch["x"].to(cfg.runtime.device))
-        if output is None:
-            output = torch.empty(len(data["y"]), logits.shape[1], logits.shape[2])
-        output[batch["index"]] = logits.float().cpu()
-    return output
+from ..eval import metric_vectors
+from ..pools import (Sentences, collate_features as collate, feature_loader as loader,
+                     predict_readouts as predict)
 
 
 def save_fit(output, checkpoint, predictions, history):

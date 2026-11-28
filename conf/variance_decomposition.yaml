@@ -1,5 +1,5 @@
 defaults:
-  - matched_regime
+  - research
   - _self_
 runtime:
   device: cpu

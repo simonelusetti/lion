@@ -4,12 +4,12 @@ from collections import defaultdict
 import torch
 from tagger.ensemble import IndependentReadouts
 from ..diagnostics.common import absolute,write_csv,read_csv
-from ..partition.train import predict
-from ..independent_judge.run import evaluation_from_logits
-from ..matched_regime.evaluation import paired,rowkeys
-from ..label_change.natural_pairs import pair_counts
-from ..variance_decomposition import run as previous
-from ..language_checks.run import metric_row,summarize
+from ..pools import predict_readouts as predict
+from ..eval import evaluate_cached_spans
+from ..eval import write_span_pairs as paired, rowkeys
+from ..eval import pair_counts
+from ..eval import predict_tokens, grouped_counts
+from ..eval import slice_metrics as metric_row, summarize_gains as summarize
 from .generate import root,load
 
 
@@ -21,16 +21,16 @@ def test(cfg,out):
             if split=='validation':continue
             logits=predict(core,item['data'],cfg);old=load(absolute(cfg.matched.results)/'test'/f'seed{seed}_{split}.pt');ix=[list(old['heads']).index(a) for a in ['baseline','MENTION']];combined=torch.cat((old['logits'][:,ix],logits),1);torch.save({'logits':combined,'gold':old['gold'],'sentence':old['sentence'],'heads':['baseline','MENTION']+arms},out/f'seed{seed}_{split}.pt')
             print(f'Test seed{seed} {split}',flush=True)
-    evaluation_from_logits(cfg,out,out);paired(out);return {'new_heads':len(arms),'reused_heads':['baseline','MENTION']}
+    evaluate_cached_spans(absolute(cfg.grid_pilot.evaluation_cache),cfg.augmentation.seeds,out,out);paired(out);return {'new_heads':len(arms),'reused_heads':['baseline','MENTION']}
 
 
 def slices(cfg,out):
     ref=load(absolute('results/language_checks/prepare/reference.pt'));rows=[]
     for seed in cfg.augmentation.seeds:
         for split,d in ref['datasets'].items():
-            saved=load(root(cfg)/'test'/f'seed{seed}_{split}.pt');pred=previous.predict_tokens(saved['logits'],None if d['space']=='native' else ref['mapping']);gold=d['gold'];freq=d['frequency'];heads=saved['heads']
+            saved=load(root(cfg)/'test'/f'seed{seed}_{split}.pt');pred=predict_tokens(saved['logits'],None if d['space']=='native' else ref['mapping']);gold=d['gold'];freq=d['frequency'];heads=saved['heads']
             for definition,key in [('raw','raw_category'),('labels_at_least_10pct','robust_category')]:
-                group=torch.where(freq==0,0,torch.where(freq<=7,1,torch.where(d[key]==2,3,2)));names=['unseen','rare_1_7','frequent_unambiguous','frequent_ambiguous'];c=previous.grouped(pred,gold,group,4)
+                group=torch.where(freq==0,0,torch.where(freq<=7,1,torch.where(d[key]==2,3,2)));names=['unseen','rare_1_7','frequent_unambiguous','frequent_ambiguous'];c=grouped_counts(pred,gold,group,4)
                 for h,head in enumerate(heads):
                     for g,name in enumerate(names):rows.append({'seed':seed,'arm':head,'dataset':d['dataset'],'definition':definition,'token_type':name,'small_slice':int(c['n'][g])<50,'status':'computed; baseline/MENTION predictions reused',**metric_row(c,h,g,0)})
     write_csv(out/'per_seed.csv',rows);summary=summarize(rows,['arm','dataset','definition','token_type'],['accuracy','token_micro_f1','accuracy_gain','token_f1_gain']);write_csv(out/'summary.csv',summary);return {'rows':len(rows)}

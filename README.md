@@ -328,3 +328,42 @@ python3 -B -m lion.certification.run --suite
 The suite starts with WNUT, CoNLL-2003, WikiANN, and Few-NERD. Each NER source
 is evaluated in domain and on the other NER corpora. Check
 `results/certification/suite.csv` for each configuration's timing and status.
+
+## Reusable research code
+
+For every part of a new experiment, ask: is it already implemented; if not, is
+there a concrete future reuse; otherwise can it stay in the one-off script?
+Keep the scientific choices visible in that script. Shared machinery uses
+ordinary functions, with classifier implementations in `tagger/`.
+
+| Module | Reusable work |
+|---|---|
+| `lion/pools.py` | Mean word features, sequential MLM fills, labelled-pool encoding, matched-token student training |
+| `lion/eval.py` | Native/shared metrics, word-type counts, ambiguous pairs, paired seed summaries, cached span evaluation |
+| `lion/tasks.py` | Task metadata, label conventions, word frequencies and ambiguity categories |
+| `lion/io.py` | Artifact I/O and Forge/Hydra stage helpers |
+
+Text pools use `records` (tokenized sentences), `items` (record index, labelled
+word position), and the actual training labels. This supports token and span
+augmentation without assigning loss to surrounding context. Training consumes
+only frozen `features` and `y`; generators and acceptance rules stay independent.
+
+New protocols start from `research`, which combines the ordinary model/runtime
+configs with `regime=fewnerd_2400`. That profile names the fixed originals,
+reference runs, test cache and seeds. It replaces inheritance through unrelated
+historical experiments. The four recent configs (`paradigm_swaps`,
+`variance_decomposition`, `language_checks`, `information_audit`) use it.
+
+Use CLI overrides for small variations, for example:
+
+```bash
+.venv/bin/python -B -m lion.paradigm_swaps.run \
+  stage.experiment=generate paradigm_swaps.count=3000 \
+  paradigm_swaps.seed=42 paradigm_swaps.results=results/swaps_3000
+```
+
+Do not create a config file just for a new size, threshold or seed. Keep a YAML
+for a reusable regime/component or a substantial protocol with several stages.
+Every executed stage saves its resolved config. Historical entry points and
+saved results remain available; experiments are migrated incrementally rather
+than rewriting completed work.

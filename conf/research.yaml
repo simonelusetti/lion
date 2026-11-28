@@ -1,0 +1,13 @@
+# Shared starting point for new research scripts. Small variations belong on the CLI.
+defaults:
+  - config
+  - regime: fewnerd_2400
+  - override stage: experiment
+  - override runtime: cpu
+  - _self_
+train:
+  shuffle: true
+runtime:
+  threads: 16
+  amp: bf16
+  tf32: true

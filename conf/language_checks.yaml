@@ -1,12 +1,6 @@
 defaults:
-  - variance_decomposition
+  - research
   - _self_
-runtime:
-  device: cpu
-  parallel: false
-  threads: 16
-  workers: 0
-  amp: bf16
 language_checks:
   results: results/language_checks
   sample_per_test: 8000
