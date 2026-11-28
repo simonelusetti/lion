@@ -1,12 +1,9 @@
 # @package _global_
 # Fixed inputs defining the comparison; never inherit these from another experiment.
-source_dataset: fewnerd
 source_run: results/fewnerd_full_grid/source
-originals_dir: results/mechanism_training_pilot/prepare
 matched_results: results/matched_regime
 historical_results: results/augmentation_size_grid
 evaluation_cache: results/fewnerd_full_grid/test_cache/evaluation.pt
-natural_pairs_predictions: results/fewnerd_full_grid/natural_pairs/predictions.pt
 language_checks_results: results/language_checks
 variance_results: results/variance_decomposition
 augmentation:

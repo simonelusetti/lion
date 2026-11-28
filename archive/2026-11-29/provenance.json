@@ -1,0 +1,267 @@
+{
+  "git_head": "8bf3753d1e00e627a7c5182920e69cafd141e172",
+  "snapshot": "source-before-archive.tar.gz",
+  "sha256": "292ec528e11e3540d831233ebe2c0196e338fc530606676a14e5d34b93432891",
+  "saved_result_configs": [
+    {
+      "path": "results/augmentation_size_grid/config.yaml",
+      "sha256": "3467023bc552ca57a646a4bf8ccf97fe455959133c2dd0fd8d159a3bbb94efbe"
+    },
+    {
+      "path": "results/augmentation/source/b5ca455dbea8/config.yaml",
+      "sha256": "f0c1b22eb6e38b312203243ac2f114dfc1eda49e7d26032f1355e47f73925edf"
+    },
+    {
+      "path": "results/mechanism_training_pilot/config.yaml",
+      "sha256": "7126d8770b8db9130e6600489c2b800253fd708e9f59b17569c538032af73907"
+    },
+    {
+      "path": "results/fewnerd_replication/source/config.yaml",
+      "sha256": "841945ed5fffa30ea2b1e9b352678055e5f8847f872e97728ac5b602b4d14ac3"
+    },
+    {
+      "path": "results/guided_training_pilot/config.yaml",
+      "sha256": "1aead151e42c6d9cb9e273bccde6c5b5187d57992f3c1fa7dd5637c58de5ba34"
+    },
+    {
+      "path": "results/guided_refinement/config.yaml",
+      "sha256": "5bbe3b3788ae097832dd56c4e10f8363092d77a87ae078aa1b91345c2d27b0a7"
+    },
+    {
+      "path": "results/label_change_grid/config.yaml",
+      "sha256": "ab7d17be593c891350615c1bf879645ccbfcda7492b101dc3e8d65284545057e"
+    },
+    {
+      "path": "results/label_change_fewnerd_diagnostic/source/config.yaml",
+      "sha256": "59afe5332d6cc680ec64fd0d6f3d8024f9f39c00ce205b634cb3ed2691d0be8a"
+    },
+    {
+      "path": "results/matched_regime/config.yaml",
+      "sha256": "77fa32b403457144b12e38f4712a521d0a463c59297145604aed87fab62365a7"
+    },
+    {
+      "path": "results/matched_regime/train/config.yaml",
+      "sha256": "7c9d3fe60c27ea4c82e1ce8266cc288e516a7c3e831c6d5be9e75618fec9fb68"
+    },
+    {
+      "path": "results/matched_regime/new_generate/config.yaml",
+      "sha256": "0e93faa368e56efb89524453d2f38effbfd7528f1ae3ceb0754d04f580db385d"
+    },
+    {
+      "path": "results/matched_regime/test/config.yaml",
+      "sha256": "e9048ce43dc88dd6cf55cdcf9e83f490c7f6c9dee7b4723740f5560b2630de10"
+    },
+    {
+      "path": "results/matched_regime/match/config.yaml",
+      "sha256": "766f5a3d4360c66d7a25a68de43b4c3527e86a7495a7529daa212a6e4b83cd38"
+    },
+    {
+      "path": "results/matched_regime/judge_matched/config.yaml",
+      "sha256": "c737a073473e837797bc045d940f1c64b3885f6dcabb1313597c23072e500cb3"
+    },
+    {
+      "path": "results/matched_regime/new_certificates/config.yaml",
+      "sha256": "c32682ad974a4ecc965669dee4c718b2b9bebe2a6d40d37771f4008d2b15c34a"
+    },
+    {
+      "path": "results/matched_regime/historical_pools/config.yaml",
+      "sha256": "f8a1574ce1ce3be8138b13b7f67dbd360cba1bf7eea796bc4761f16d1238647f"
+    },
+    {
+      "path": "results/matched_regime/judge_flip/config.yaml",
+      "sha256": "03ce52e979f257b66b2cab4def52998467978e73f327fcca608c7a38b8722cba"
+    },
+    {
+      "path": "results/matched_regime/new_pools/config.yaml",
+      "sha256": "6fef47f7da1f31e1d739e4519d2a2d1c011868c62f3655856fa0dd949ec367ae"
+    },
+    {
+      "path": "results/matched_regime/prepare/config.yaml",
+      "sha256": "37991b5add364f873011e6366ef8a2cae1d8d20f198991594f9a40d07da371af"
+    },
+    {
+      "path": "results/matched_regime/historical_certificates/config.yaml",
+      "sha256": "299f1772bb5ec3a353d052ed0bd5fdccdf8eb16468ce4b827efce51f996c0911"
+    },
+    {
+      "path": "results/matched_regime/old_evaluation/config.yaml",
+      "sha256": "fe4f801bf4c3d12956065c7a204fcc5d210a9c12b70df349e1f12f8c392c6080"
+    },
+    {
+      "path": "results/matched_regime/historical_judge/config.yaml",
+      "sha256": "e98fdea9be8a5db127f5225360d7f4f252d34b8b164f4992e203bb4760873635"
+    },
+    {
+      "path": "results/matched_regime/pairs/config.yaml",
+      "sha256": "134277a91c053d8f520787e02d40be827b9b8036ee15775adef8892d93c0f31f"
+    },
+    {
+      "path": "results/matched_regime/report/config.yaml",
+      "sha256": "77fa32b403457144b12e38f4712a521d0a463c59297145604aed87fab62365a7"
+    },
+    {
+      "path": "results/independent_judge/config.yaml",
+      "sha256": "d7f1aadb56284ae8798d664df85bcd97b206bf818fccaf507c7f15188f42920c"
+    },
+    {
+      "path": "results/fewnerd_full_grid/config.yaml",
+      "sha256": "37d94a69b0b9c3a020778d2e0f94b34411a3a391e2db45132c8b7d5d96e7fa7d"
+    },
+    {
+      "path": "results/fewnerd_full_grid/source/config.yaml",
+      "sha256": "9d8801afa2fe00a86abbe5dcd8683341dd65f4013b3696fb2fe61462d54f2687"
+    },
+    {
+      "path": "results/information_audit/config.yaml",
+      "sha256": "ac61271402b7276079a1799097f79444b53fc1b32bc9a2f90b02b2d822e70c1b"
+    },
+    {
+      "path": "results/proposal_mechanisms/config.yaml",
+      "sha256": "be7cad7e3feb6937e488f5affd6d6a3beb669045b28f2d13c28efc568ba6bcb1"
+    },
+    {
+      "path": "results/paradigm_swaps/config.yaml",
+      "sha256": "6cb0de91ed61e5f83f430de00497058ffa76e3e8645224c0277341d5bcbcc047"
+    },
+    {
+      "path": "results/paradigm_swaps/slices/config.yaml",
+      "sha256": "833f0043b06a8c6998d20c7c48c5c52e3599357e54a882674f39e36c23d4ae76"
+    },
+    {
+      "path": "results/paradigm_swaps/train/config.yaml",
+      "sha256": "a82745433f4ff9208dd08b75aeb0e4545b5d500ed1e3c251857b67165cedbc2c"
+    },
+    {
+      "path": "results/paradigm_swaps/test/config.yaml",
+      "sha256": "e384da037999589fd25a6e5e925826aea719ace43215638dc099fe993a20721c"
+    },
+    {
+      "path": "results/paradigm_swaps/generate/config.yaml",
+      "sha256": "babcccc3ed94d45c357dbffa97a6780d108653207f36dc0024c6eebbc4970b9b"
+    },
+    {
+      "path": "results/paradigm_swaps/prepare/config.yaml",
+      "sha256": "eea08a9c8e4728f894db8ddb79310821e914ee516f3fb1b5ab72e87467019491"
+    },
+    {
+      "path": "results/paradigm_swaps/pairs/config.yaml",
+      "sha256": "3252d5cc12a80a77dbf54f66f09d5a46ea0d82dcd74b9bfc6d746222d09266c0"
+    },
+    {
+      "path": "results/paradigm_swaps/stats/config.yaml",
+      "sha256": "a991c6d919e9cb5171c5389b98152e994297eb1b88195aa0ce69993d3bf0824f"
+    },
+    {
+      "path": "results/paradigm_swaps/report/config.yaml",
+      "sha256": "6cb0de91ed61e5f83f430de00497058ffa76e3e8645224c0277341d5bcbcc047"
+    },
+    {
+      "path": "results/augmentation_full/source/28b4f1db440a/config.yaml",
+      "sha256": "c3c480952bfbc40f4ef6745bf832e8927d156a60fb1e1387548c125647abca65"
+    },
+    {
+      "path": "results/variance_decomposition/config.yaml",
+      "sha256": "85e4b123c0e30e9ef8814820ab8db088af6aaa145601fae1271d56a3d3e01d1f"
+    },
+    {
+      "path": "results/label_change/source/config.yaml",
+      "sha256": "d891129d7c9249810b2d925783f6e3e2055c67ee664a2f1bad2692664e5b7d91"
+    },
+    {
+      "path": "results/deprel_replication/source/config.yaml",
+      "sha256": "3881b112855448e702e5d5dc69553f049228829338de3263589ca18c9d408ef8"
+    },
+    {
+      "path": "results/population_quality/config.yaml",
+      "sha256": "8932e5ed37b4a8841536aab169057627fd478710b8fccaf268032c130208535a"
+    },
+    {
+      "path": "results/population_quality/within_bin_scores/config.yaml",
+      "sha256": "3b2d8bc0c420b84ef2f420d23a36c5a1ef535615902f9f1c2469fe68ed757f9a"
+    },
+    {
+      "path": "results/population_quality/reanalysis_binwise/config.yaml",
+      "sha256": "443a8aa354c7bc0b267b618dfb35d7416c9fdd42d1016841555a7d0743bfb7da"
+    },
+    {
+      "path": "results/population_quality/explanatory_analysis/config.yaml",
+      "sha256": "244d4f97c3e0a7a050df1f627a2ee2c07f06da737d2b37666c22f2c6c2878cf4"
+    },
+    {
+      "path": "results/population_quality/sampling_audit/config.yaml",
+      "sha256": "d5ace6a3e5850dbe7273c345e013ee11e8d4cd6660344dba7b950f57326feac3"
+    },
+    {
+      "path": "results/language_checks/config.yaml",
+      "sha256": "e990600384e471438e986b20d15098558f35822a8eedfff8fee26127caf180b9"
+    },
+    {
+      "path": "results/language_checks/paradigm/config.yaml",
+      "sha256": "33fd3a86ba279023168479c8304bf00cbfbbcd31a202cca1400def1a7522f13d"
+    },
+    {
+      "path": "results/language_checks/frequency/config.yaml",
+      "sha256": "80c8e4ebd907f4f1564b9598067366a08649fddfcc17daa5ebaf150f9d1c3924"
+    },
+    {
+      "path": "results/language_checks/tail/config.yaml",
+      "sha256": "64b7fc8f9767cdf86297e8be2a6a411011bce393b91a01311bc499376c7744c3"
+    },
+    {
+      "path": "results/language_checks/prepare/config.yaml",
+      "sha256": "06312f92e8a2fd23414eb7d192c9e7ac489b1ef17171d3de8fda35fd3dd6f57d"
+    },
+    {
+      "path": "results/language_checks/report/config.yaml",
+      "sha256": "e990600384e471438e986b20d15098558f35822a8eedfff8fee26127caf180b9"
+    }
+  ],
+  "results_preserved_in_place": [
+    "augmentation",
+    "augmentation_full",
+    "augmentation_size_grid",
+    "cache",
+    "conflict",
+    "coverage",
+    "crt",
+    "deprel_replication",
+    "e1",
+    "e2",
+    "e3",
+    "e4",
+    "e5",
+    "e6",
+    "e7",
+    "fewnerd_full_grid",
+    "fewnerd_replication",
+    "guided_refinement",
+    "guided_training_pilot",
+    "independent_judge",
+    "information_audit",
+    "invariance",
+    "invariance_stage1",
+    "inventory",
+    "label_change",
+    "label_change_fewnerd_diagnostic",
+    "label_change_generators",
+    "label_change_grid",
+    "label_share",
+    "language_checks",
+    "layer_sensitivity",
+    "matched_regime",
+    "mechanism_training_pilot",
+    "natural_pairs",
+    "paradigm_swaps",
+    "partition",
+    "pilot",
+    "population_quality",
+    "proposal_mechanisms",
+    "report",
+    "sensitivity",
+    "sensitivity_1b",
+    "separability",
+    "variance_decomposition",
+    "zfree"
+  ],
+  "scope": "Complete source/config/script/grid/report snapshot, including current uncommitted changes. Large data, model caches and results remain at their existing project paths."
+}

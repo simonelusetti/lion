@@ -12,9 +12,15 @@ from torch.utils.data import DataLoader
 from transformers import AutoTokenizer
 from forge import run,start_run
 from omegaconf import OmegaConf
-from ..diagnostics.common import ROOT,absolute,save_json,write_csv,read_csv,dataset_config
-from ..diagnostics.data import token_path,SHARED
-from ..label_change.fewnerd_diagnostic import parquet
+from lion.components.utilities import ROOT
+from lion.components.utilities import absolute
+from lion.components.utilities import save_json
+from lion.components.utilities import write_csv
+from lion.components.utilities import read_csv
+from lion.components.utilities import dataset_config
+from lion.components.token_metadata import token_path
+from lion.components.token_metadata import SHARED
+from lion.components.fewnerd import parquet
 from ..labels import LABELS
 from ..metrics import shared_label
 
@@ -47,35 +53,10 @@ def collect_metadata(cfg,cache,return_rows=False):
     return (forms,tests,sources,token_rows) if return_rows else (forms,tests,sources)
 
 
-def decompose(x,word):
-    _,group=torch.unique(word,sorted=True,return_inverse=True);G=int(group.max())+1;n=len(x);counts=torch.bincount(group,minlength=G).double();sums=torch.zeros(G,x.shape[1],dtype=torch.double).index_add_(0,group,x);means=sums/counts[:,None];global_mean=x.mean(0)
-    total=float((x-global_mean).square().sum());within=float((x-means[group]).square().sum());between=float((counts[:,None]*(means-global_mean).square()).sum())
-    return {'tokens':n,'word_types':G,'total_variance':total/(n-1),'between_word_variance':between/(n-1),'within_word_variance':within/(n-1),'ICC':between/total,'identity_residual':(total-between-within)/(n-1)},group,counts,means,within
 
 
-def variance(cfg,x,word,y,native_counts,output):
-    frequencies=torch.bincount(word);order=word.argsort(stable=True);_,sizes=word[order].unique_consecutive(return_counts=True);offset=0;chosen=[];rng=torch.Generator().manual_seed(cfg.variance_analysis.seed)
-    for size in sizes.tolist():
-        indices=order[offset:offset+size];offset+=size
-        if size>=2:chosen.append(indices[torch.randperm(size,generator=rng)[:cfg.variance_analysis.cap_per_word]])
-    chosen=torch.cat(chosen);features=x[chosen,0].double();w=word[chosen];labels=y[chosen];rows=[]
-    for name,mask in [('all',torch.ones(len(chosen),dtype=torch.bool)),('gold_entity_tokens',labels!=0)]:
-        values=features[mask];ids=w[mask]
-        for control in (False,True):
-            if control:ids=ids[torch.randperm(len(ids),generator=torch.Generator().manual_seed(cfg.variance_analysis.seed))]
-            result,*_=decompose(values,ids);rows.append({'layer':12,'sample':name,'permuted_word_ids':control,'status':'computed from reused cached features',**result})
-    ambiguity=[];K=native_counts.shape[1]
-    for threshold in cfg.variance_analysis.ambiguity_thresholds:
-        cats,_=category(native_counts,threshold);mask=cats[w]==2;values=features[mask];ids=w[mask];gold=labels[mask]
-        result,group,counts,means,within=decompose(values,ids);G=len(counts);cells=group*K+gold;cell_counts=torch.bincount(cells,minlength=G*K).reshape(G,K);sums=torch.zeros(G*K,values.shape[1],dtype=torch.double).index_add_(0,cells,values).reshape(G,K,-1);centroids=sums/cell_counts.clamp_min(1)[:,:,None]
-        explained=float((cell_counts[:,:,None]*(centroids-means[:,None]).square()).sum());predictions=[];majority=[];supported=[]
-        for start in range(0,len(values),512):
-            v=values[start:start+512];g=group[start:start+512];target=gold[start:start+512];n=cell_counts[g];cent=centroids[g];distance=(v[:,None]-cent).square().sum(-1);distance[n==0]=torch.inf;owner=torch.arange(len(v));own=n[owner,target];leave=(sums[g,target]-v)/(own-1).clamp_min(1)[:,None];distance[owner,target]=(v-leave).square().sum(-1);distance[owner[own<=1],target[own<=1]]=torch.inf
-            predictions.append(distance.argmin(-1));n=n.clone();n[owner,target]-=1;majority.append(n.argmax(-1));supported.append(own>1)
-        pred=torch.cat(predictions);base=torch.cat(majority);support=torch.cat(supported)
-        ambiguity.append({'layer':12,'definition':'raw' if threshold==0 else 'labels_at_least_10pct','tokens':len(values),'word_types':G,'within_variance_explained_by_label':explained/within,'within_word_variance':within/(len(values)-1),'between_label_variance':explained/(len(values)-1),
-            'LOO_centroid_accuracy':float((pred==gold).double().mean()),'LOO_majority_accuracy':float((base==gold).double().mean()),'LOO_centroid_gain':float(((pred==gold).double()-(base==gold).double()).mean()),'gold_label_without_LOO_support':int((~support).sum()),'LOO_accuracy_gold_supported':float((pred[support]==gold[support]).double().mean()),'distance':'Squared Euclidean to per-word label centroids; focal observation excluded from its gold centroid; missing candidate labels excluded.','status':'computed'})
-    write_csv(output/'variance.csv',rows);write_csv(output/'within_word_labels.csv',ambiguity);torch.save(chosen,output/'variance_sample_indices.pt')
+
+
 
 
 def shapley(base,arm):
@@ -106,69 +87,25 @@ def record(run,seed,head,dataset,definition,part,category_name,c,h,base,contribu
 
 
 def report(cfg):
-    output=absolute(cfg.variance_analysis.results);stats=read_csv(output/'word_statistics.csv');summary=read_csv(output/'summary.csv');variance_rows=read_csv(output/'variance.csv');labels=read_csv(output/'within_word_labels.csv');coverage_rows=read_csv(output/'coverage_exposure.csv');timing=json.loads((output/'runtime.json').read_text())
-    def get(run,arm,dataset,definition='raw',part='B'):
-        return {r['category']:r for r in summary if (r['run'],r['arm'],r['dataset'],r['definition'],r['part'])==(run,arm,dataset,definition,part)}
-    def number(row,key):return float(row[key])
-    def gain(row,key='accuracy_gain'):return f"{100*number(row,key+'_mean'):+.3f} ± {100*number(row,key+'_se'):.3f}" if row[key+'_mean'] else 'unavailable'
-    lines=['# Word identity, ambiguity and augmentation gains','',
-        f"Computed CPU analysis from cached observations in {timing['seconds']:.1f} seconds (excluding this report formatting). No generation, training, model forward pass, new annotation or GPU. Both runs use the same 2400 originals; each arm is paired only with its own run baseline (five seeds matched, three seeds size_grid). No arm, checkpoint or original evaluation metric is changed.",'',
-        '**Status labels:** all new tables below are **computed** from **reused** cached features/logits/pools and raw/token metadata. Original span evaluations are **reused unchanged** in reused_span_results_*.csv. Token accuracy/non-O micro-F1 below are the requested category diagnostics, not span F1. SE is across student seeds, not an uncertainty interval over test sentences.','',
-        '## A. Word-type statistics (computed)','',
-        'Case-sensitive surface forms; native nine-label counts for Few-NERD and existing shared four-label counts for transfer. O counts. The robust definition counts a label only if it represents at least 10% of that word’s training occurrences.','',
-        '| Dataset / label space | Unseen tokens | Unambiguous tokens, raw | Ambiguous tokens, raw | Ambiguous tokens, 10% rule |','|---|---:|---:|---:|---:|']
-    for dataset,space in [('training','native'),('training','shared'),('fewnerd','native'),('conll2003','shared'),('wnut','shared'),('wikiann','shared')]:
-        rows={r['category']:r for r in stats if (r['dataset'],r['space'],r['definition'],r['subset'])==(dataset,space,'raw','all_tokens')};robust=next(r for r in stats if (r['dataset'],r['space'],r['definition'],r['subset'],r['category'])==(dataset,space,'labels_at_least_10pct','all_tokens','seen_ambiguous'))
-        lines.append(f"| {dataset} / {space} | {100*number(rows['unseen'],'token_share'):.2f}% | {100*number(rows['seen_unambiguous'],'token_share'):.2f}% | {100*number(rows['seen_ambiguous'],'token_share'):.2f}% | {100*number(robust,'token_share'):.2f}% |")
-    lines+=['','In native training, 9.46% of types are raw-ambiguous but account for 51.15% of tokens. Thus most types have one observed label, but frequent ambiguous types carry substantial token mass. The 10% rule reduces ambiguous token mass to 10.75%. Training gold-entity token ambiguity is 48.19% raw and 36.82% robust. All type/token counts, shares and gold-entity restrictions for training and every test set are in word_statistics.csv.','',
-        '## A. Feature variance and within-word labels (computed from reused block12)','',
-        '| Sample | Word-ID permutation | Tokens / types | Between trace | Within trace | Total trace | ICC |','|---|---|---:|---:|---:|---:|---:|']
-    for r in variance_rows:lines.append(f"| {r['sample']} | {r['permuted_word_ids']} | {r['tokens']} / {r['word_types']} | {number(r,'between_word_variance'):.3f} | {number(r,'within_word_variance'):.3f} | {number(r,'total_variance'):.3f} | {number(r,'ICC'):.4f} |")
-    lines+=['','Sampling: words with >=2 original occurrences; at most 50 occurrences per word, uniformly without replacement, seed0. Entity row filters gold-entity tokens from this same sample. Components use the common n−1 covariance denominator and satisfy total=between+within to numerical precision. ICC means between/total here, not a fitted random-effects parameter. The nonzero shuffled control reflects finite-sample group means and must not be interpreted as zero expected explained variance.','',
-        '| Ambiguity definition | Tokens / types | Within variance explained by label | LOO centroid accuracy | LOO majority accuracy | Centroid advantage | Gold label lacks LOO support |','|---|---:|---:|---:|---:|---:|---:|']
-    for r in labels:lines.append(f"| {r['definition']} | {r['tokens']} / {r['word_types']} | {100*number(r,'within_variance_explained_by_label'):.2f}% | {100*number(r,'LOO_centroid_accuracy'):.2f}% | {100*number(r,'LOO_majority_accuracy'):.2f}% | {100*number(r,'LOO_centroid_gain'):+.2f} pp | {r['gold_label_without_LOO_support']} |")
-    lines+=['','The label decomposition is descriptive on the capped sample; it is not held-out variance explained. LOO removes the observation from its own-label centroid and excludes missing candidate labels. Singleton gold-label cases cannot be classified correctly with that label centroid; supported-only accuracy is also saved. This indicates some within-word label signal, while the incremental centroid advantage over a word-majority control is modest.','',
-        '## B. MENTION and identity-related gains (computed)','',
-        'Cells are exact Shapley contributions to the total non-O token-micro-F1 change, in percentage points. Contributions sum to the total; they are not category-specific F1 scores.','',
-        '| Target | Total Δtoken-F1 | Unseen contribution | Seen-unambiguous contribution | Seen-ambiguous contribution | Unseen share of total |','|---|---:|---:|---:|---:|---:|']
-    for dataset in ('fewnerd','conll2003','wnut','wikiann'):
-        rows=get('matched','MENTION',dataset);u=rows['unseen'];share=100*number(u,'share_of_mean_total_gain') if u['share_of_mean_total_gain'] else None
-        lines.append(f"| {dataset} | {100*number(u,'overall_token_f1_gain_mean'):+.3f} | "+' | '.join(gain(rows[c],'shapley_contribution') for c in CATEGORIES)+f" | {share:.1f}% |")
-    lines+=['','MENTION: unseen is the largest positive contributor on CoNLL (about 76%) and WNUT (57%); WikiANN is split almost equally between unseen and raw-ambiguous words (about 38% each). With robust ambiguity, unseen is the largest WikiANN category but still only 38% of the total. Native Few-NERD has no positive total token-F1 gain. Training mention donors introduce no new focal word types relative to these originals, so unseen-test gains cannot be attributed to direct exposure to those unseen focal identities.','',
-        'Rare-word extension (rare=1–5 training occurrences; computed Δcategory token-F1, pp):','',
-        '| Target | Unseen | Seen rare | Seen frequent |','|---|---:|---:|---:|']
-    for dataset in ('fewnerd','conll2003','wnut','wikiann'):
-        rows=get('matched','MENTION',dataset,'frequency','B_frequency');lines.append('| '+dataset+' | '+' | '.join(gain(rows[c],'token_f1_gain') for c in ('unseen','seen_rare_1_5','seen_frequent_6plus'))+' |')
-    lines+=['','## B. All arms: total token-F1 change and largest contributor (computed)','',
-        'Each cell is total Δtoken-F1 in pp, followed by the category with largest absolute Shapley contribution. A negative total can therefore name a category driving a loss. Full per-category token accuracy/F1 and paired mean/SD/SE are in summary.csv and per_seed.csv, for both raw and robust definitions. Shares may be negative or exceed 100% when category effects oppose; near-zero totals are flagged, not suppressed.','',
-        '| Run / arm | Few-NERD native | CoNLL | WNUT | WikiANN |','|---|---:|---:|---:|---:|']
-    for run,arm in dict.fromkeys((r['run'],r['arm']) for r in summary if r['arm']!='baseline'):
-        cells=[]
-        for dataset in ('fewnerd','conll2003','wnut','wikiann'):
-            rows=get(run,arm,dataset);leading=max(rows.values(),key=lambda r:abs(number(r,'shapley_contribution_mean')));label={'unseen':'unseen','seen_unambiguous':'unambig','seen_ambiguous':'ambig'}[leading['category']];cells.append(f"{100*number(leading,'overall_token_f1_gain_mean'):+.3f} ({label})")
-        lines.append('| '+run+' / '+arm+' | '+' | '.join(cells)+' |')
-    lines+=['','Across the 20 FLIP/AGREED/steered configurations (all historical arms were flip-filtered), unseen is the largest positive contributor in all positive-gain CoNLL cells (13/13), WNUT cells (17/17) and WikiANN cells (10/10). For Few-NERD it is 11/14 raw, versus ambiguous 3/14; robust is 10/14 versus 4/14. These are counts across related configurations, not independent trials or significance tests.','',
-        '## C. Targeted versus untargeted ambiguous words (computed)','',
-        'All pool entries were encountered before the selected checkpoints in both runs; exposure was exactly reconstructed. Coverage is case-sensitive focal-word coverage, not sentence/context similarity. Departure means at least one encountered assigned label differs from the word’s training-majority label in the evaluation label space.','',
-        'Examples on WNUT, raw ambiguity; cells are Δtoken accuracy mean ± seed SE in pp.','',
-        '| Run / arm | Uncovered ambiguous | Covered ambiguous | Covered, no majority departure | Covered, majority departure |','|---|---:|---:|---:|---:|']
-    for run,arm in [('matched','uniform_FLIP_full'),('matched','local70_FLIP_full'),('size_grid','lambda0.001'),('size_grid','lambda0.01'),('size_grid','greedy')]:
-        c=get(run,arm,'wnut',part='C_coverage');d=get(run,arm,'wnut',part='C_departure');lines.append('| '+run+' / '+arm+' | '+' | '.join(gain(r) for r in [c['ambiguous_uncovered'],c['ambiguous_covered'],d['covered_no_majority_departure'],d['covered_majority_departure']])+' |')
-    lines+=['','Coverage contrasts are observational and confounded by word frequency and composition. In large pools most ambiguous test tokens are covered: e.g. uniform full-FLIP covers 5515/5659 ambiguous WNUT tokens, leaving only 144 uncovered. Counts are saved for every slice, and small uncovered groups should not be interpreted as controlled counterfactuals. Both definitions and every arm/target appear in the C rows of summary.csv.','',
-        '## Requested hypothesis verdicts','',
-        '- **MENTION gains concentrated in unseen: partial support.** Unseen dominates CoNLL and WNUT transfer gains; WikiANN is mixed and Few-NERD does not improve. Rare-seen gains occur too, but frequent-seen gains are not uniformly absent.',
-        '- **FLIP/steered gains concentrated in seen-ambiguous: not supported as the main explanation.** Most positive total token-F1 gains are driven by unseen words, including transfer. There is a narrower contextual signal: on native Few-NERD, ambiguous-token accuracy gains exceed unambiguous gains for 18/20 configurations raw (17/20 robust), and some covered-departure slices improve. This does not make ambiguous words the main source of the aggregate gains.',
-        '- **Neither gains much on seen-unambiguous: not uniformly true.** For example, WNUT seen-unambiguous token-F1 improves by about 1.32 pp with MENTION and 5.64 pp with historical lambda0.001; accuracy shifts are much smaller because O dominates this slice. The 10% definition expands this category further. No arbitrary threshold for “much” is used as a formal test.',
-        '- **ICC high: substantial, but not near one.** Between-word trace explains 56.6% overall and 65.0% on entity tokens, above shuffled controls of 17.8% and 28.8%. The remaining 43.4%/35.0% is within-word variance. This does not establish that predictions ignore context or that all between-word variance is lexical identity causally.','',
-        '## Deviations and missing caches','',
-        '- Missing feature/logit caches: **none**. No encoder or classifier forward pass was needed; layers6/9 were not computed, as instructed.',
-        '- Native test surface metadata was reconstructed by tokenizer alignment against cached raw tokens, with exact gold-order checks. Transfer word forms were reused from existing token caches. This is metadata recovery, not feature re-encoding.',
-        '- Shared token predictions follow existing evaluate(): sum native class probabilities into shared labels, then argmax. They need not match native-argmax-then-map span decisions; original span metrics were reused unchanged and are not decomposed here.',
-        '- Nonlinear F1 attribution uses exact three-category Shapley replacement of baseline confusion-count contributions. This is an explicit analysis convention, not a modification of F1 or a causal attribution.',
-        '- Rare (1–5) versus frequent (>=6) is an additional prespecified diagnostic of the stated identity hypothesis; all requested raw/10% categories remain separate.',
-        '- Computed descriptive components and nearest-centroid LOO do not involve fitting any new student. Seed SEs do not capture corpus-sampling uncertainty or the uncertainty in the training ambiguity definition.','',
-        'Files: word_statistics.csv; variance.csv; within_word_labels.csv; per_seed.csv; summary.csv; coverage_exposure.csv; reused_span_results_matched.csv; reused_span_results_size_grid.csv; method.json; config.yaml. All sources and numerical conventions are recorded in method.json.']
-    (output/'RESULTS.md').write_text('\n'.join(lines)+'\n');return 0
+    output=absolute(cfg.variance_analysis.results)
+    rows=read_csv(output/'summary.csv')
+    lines=['# Where augmentation gains and losses occur', '',
+           'Computed from cached predictions. Baselines are paired within each run and seed. '
+           'Raw and 10%-share ambiguity, frequency, covered/uncovered and departure slices are in the CSVs. '
+           'Entity-type/domain breakdowns use the saved per-label evaluation tables; no encoder geometry is computed.', '',
+           '| Run | Arm | Test | Word category (raw) | Δaccuracy, pp | Δnon-O token F1, pp |',
+           '|---|---|---|---|---:|---:|']
+    for r in rows:
+        if r['definition']=='raw' and r['part']=='B' and r['arm']!='baseline':
+            lines.append(f"| {r['run']} | {r['arm']} | {r['dataset']} | {r['category']} | {100*float(r['accuracy_gain_mean']):+.3f} ± {100*float(r['accuracy_gain_se']):.3f} | {100*float(r['token_f1_gain_mean']):+.3f} ± {100*float(r['token_f1_gain_se']):.3f} |")
+    lines+=['', 'Uncertainty is paired seed SE. Token F1 is not span F1. '
+            'Lexical ambiguity and majority labels are measurements, not gold validity judgments. '
+            'Historical geometry source/config/results are archived; completed result files are unchanged.', '',
+            'Files: per_seed.csv, summary.csv, word_statistics.csv, coverage_exposure.csv, '
+            'reused_span_results_matched.csv, reused_span_results_size_grid.csv, method.json, config.yaml.']
+    (output/'RESULTS.md').write_text('\n'.join(lines)+'\n')
+    return 0
+
 
 
 def main(cfg):
@@ -190,7 +127,7 @@ def main(cfg):
                 for subset,mask in [('all_tokens',torch.ones(len(w),dtype=torch.bool)),('gold_entity_tokens',gold!=0)]:
                     ids=w[mask];unique=ids.unique();token_counts=torch.bincount(cats[ids],minlength=3);type_counts=torch.bincount(cats[unique],minlength=3)
                     for g,name in enumerate(CATEGORIES):stats.append({'dataset':dataset,'space':space,'definition':definition,'subset':subset,'category':name,'tokens':int(token_counts[g]),'token_share':float(token_counts[g]/len(ids)) if len(ids) else None,'types':int(type_counts[g]),'type_share':float(type_counts[g]/len(unique)) if len(unique) else None,'status':'computed'})
-    write_csv(output/'word_statistics.csv',stats);print('Computing trace decomposition and within-word label prediction',flush=True);variance(cfg,training['features'],train_word,y,native_counts,output)
+    write_csv(output/'word_statistics.csv',stats);print('Word-type statistics saved; geometry is archived',flush=True)
     print('Loading augmentation coverage; selected-checkpoint exposure reconstructed',flush=True);coverage={};coverage_rows=[];seeds_by_run={'matched':[0,1,2,3,4],'size_grid':[0,1,2]};paths={'matched':absolute(cfg.matched.results),'size_grid':absolute(cfg.matched.historical_run)}
     for run,path in paths.items():
         saved=load(path/'train'/'seed0'/'model.pt');heads=saved['heads']
@@ -232,16 +169,7 @@ def main(cfg):
     write_csv(output/'summary.csv',summary)
     for run,path in paths.items():
         original=read_csv(path/'test'/('paired_summary.csv' if run=='matched' else 'summary.csv'));write_csv(output/f'reused_span_results_{run}.csv',[{**r,'status':'reused unchanged'} for r in original])
-    save_json(output/'method.json',{'all_results':'New statistics computed from reused original features, logits, token metadata and pool identities. Original span results copied unchanged with reused status. No model inference, generation, training, new annotations or GPU.',
-        'metadata':metadata_sources,'native_metadata':'Raw cached Few-NERD test tokens retokenized only for alignment; no encoder pass. Exact label vectors checked against feature cache. Training case-sensitive forms use the same native prefix convention as natural-pairs code.',
-        'ambiguity':'Native 9 labels for Few-NERD; existing shared PER/ORG/LOC/O mapping for transfer. Train counts are recomputed in each label space. Raw positive labels versus labels with frequency >=10 percent. O counts; unseen has zero training occurrences.',
-        'predictions':'Native argmax unchanged; shared token predictions use existing evaluate() probability-sum projection before argmax. This matches existing token metrics; category token-F1 is not span F1.',
-        'attribution':'Exact Shapley decomposition over three disjoint categories: replace baseline TP/FP/FN counts by arm counts for each subset, average marginal F1 changes over all category orders. Contributions sum exactly to total token-micro-F1 change. Shares are signed; can exceed 100 percent or be negative; undefined at zero total, flagged unstable below 0.1 pp.',
-        'features':'Cached block12 original word-level mean-WordPiece inputs, no additional layers. Words with >=2 original occurrences, cap50 without replacement seed0. Entity stratum restricts sampled gold-entity tokens. TSS=BSS+WSS; all divided by n-1. ICC here is descriptive between/total, not a fitted random-effects reliability parameter. Word-ID permutation preserves stratum group sizes; one seeded control, no permutation p-value.',
-        'within_word':'Ambiguity selected using full original training counts, centroids estimated on the capped sample. Label explains between word-label means divided by within-word SS. LOO subtracts focal observation from its gold label centroid; missing gold-centroid support is reported; leave-one-out within-word majority is a control.',
-        'coverage':'Actual selected checkpoint prefix of original Steps stream reconstructed. If presentations cover one shuffled pool pass all entries are seen; otherwise exact seed+1000 permutation prefix is used. Full source/focal assigned label matches use actual saved parent/selection indices. Baselines compared on the same arm-specific C masks.',
-        'rare_extension':'Additional requested-identity diagnostic: rare seen means 1–5 original occurrences; frequent means >=6. These slices supplement, not replace, the requested ambiguity categories.',
-        'missing_caches':[],'deviations':['No layers6/9 because no encoder pass was needed, as instructed. Category gain shares use explicit nonlinear Shapley attribution rather than an invalid weighted average of F1 values.'],'variance_status':'computed; source feature tensors reused'})
+    save_json(output/'method.json',{'all_results': 'New statistics computed from reused original features, logits, token metadata and pool identities. Original span results copied unchanged with reused status. No model inference, generation, training, new annotations or GPU.', 'metadata': metadata_sources, 'native_metadata': 'Raw cached Few-NERD test tokens retokenized only for alignment; no encoder pass. Exact label vectors checked against feature cache. Training case-sensitive forms use the same native prefix convention as natural-pairs code.', 'ambiguity': 'Native 9 labels for Few-NERD; existing shared PER/ORG/LOC/O mapping for transfer. Train counts are recomputed in each label space. Raw positive labels versus labels with frequency >=10 percent. O counts; unseen has zero training occurrences.', 'predictions': 'Native argmax unchanged; shared token predictions use existing evaluate() probability-sum projection before argmax. This matches existing token metrics; category token-F1 is not span F1.', 'attribution': 'Exact Shapley decomposition over three disjoint categories: replace baseline TP/FP/FN counts by arm counts for each subset, average marginal F1 changes over all category orders. Contributions sum exactly to total token-micro-F1 change. Shares are signed; can exceed 100 percent or be negative; undefined at zero total, flagged unstable below 0.1 pp.', 'coverage': 'Actual selected checkpoint prefix of original Steps stream reconstructed. If presentations cover one shuffled pool pass all entries are seen; otherwise exact seed+1000 permutation prefix is used. Full source/focal assigned label matches use actual saved parent/selection indices. Baselines compared on the same arm-specific C masks.', 'rare_extension': 'Additional requested-identity diagnostic: rare seen means 1–5 original occurrences; frequent means >=6. These slices supplement, not replace, the requested ambiguity categories.', 'missing_caches': [], 'deviations': ['No layers6/9 because no encoder pass was needed, as instructed. Category gain shares use explicit nonlinear Shapley attribution rather than an invalid weighted average of F1 values.']})
     save_json(output/'runtime.json',{'seconds':time.monotonic()-started});report(cfg);tracking.finish({'runs':2,'per_seed_rows':len(records),'summary_rows':len(summary)});print(output,flush=True);return 0
 
 

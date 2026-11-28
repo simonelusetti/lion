@@ -4,12 +4,15 @@ from collections import defaultdict
 import torch
 import pyarrow.parquet as pq
 from transformers import AutoTokenizer
-from ..certification import data as source,selector
-from ..diagnostics.common import absolute,save_json,read_csv
-from ..label_change.fewnerd_diagnostic import parquet
-from ..independent_judge import representations
-from ..partition.train import load_model
-from ..guided_refinement import generate
+from lion.components import frozen_data as source
+from lion.components import mlm as selector
+from lion.components.utilities import absolute
+from lion.components.utilities import save_json
+from lion.components.utilities import read_csv
+from lion.components.fewnerd import parquet
+from lion.components import judge as representations
+from lion.components.readouts import load_model
+from lion.components import steering as generate
 
 
 def root(cfg):return absolute(cfg.matched.results)

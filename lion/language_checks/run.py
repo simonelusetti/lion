@@ -8,14 +8,18 @@ from torch.utils.data import DataLoader
 from transformers import AutoTokenizer
 from forge import run,start_run
 from omegaconf import OmegaConf
-from ..diagnostics.common import ROOT,absolute,save_json,write_csv,read_csv
-from ..diagnostics.data import SHARED
+from lion.components.utilities import ROOT
+from lion.components.utilities import absolute
+from lion.components.utilities import save_json
+from lion.components.utilities import write_csv
+from lion.components.utilities import read_csv
+from lion.components.token_metadata import SHARED
 from ..labels import LABELS
 from ..metrics import shared_label
 from ..runtime import configure,autocast
 from ..encoder import load_masked_encoder
 from ..variance_decomposition import run as previous
-from ..guided_refinement.population import correlation
+from lion.components.population_bounds import correlation
 
 
 def root(cfg):return absolute(cfg.language_checks.results)

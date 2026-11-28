@@ -3,7 +3,9 @@ from collections import defaultdict
 import torch
 from torch.utils.data import DataLoader
 from transformers import AutoTokenizer
-from ..diagnostics.common import absolute,write_csv,save_json
+from lion.components.utilities import absolute
+from lion.components.utilities import write_csv
+from lion.components.utilities import save_json
 from ..encoder import load_masked_encoder
 from ..runtime import autocast
 from .generate import root,load,collate

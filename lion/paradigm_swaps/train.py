@@ -1,5 +1,5 @@
 """Fixed-regime inputs; student fitting is shared with other experiments."""
-from ..certification import data as source
+from lion.components import frozen_data as source
 from .generate import root,load
 
 

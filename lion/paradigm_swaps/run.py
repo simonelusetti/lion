@@ -2,7 +2,11 @@
 import sys,time,shutil,json
 from forge import run,start_run
 from omegaconf import OmegaConf
-from ..diagnostics.common import ROOT,absolute,save_json,read_csv,write_csv
+from lion.components.utilities import ROOT
+from lion.components.utilities import absolute
+from lion.components.utilities import save_json
+from lion.components.utilities import read_csv
+from lion.components.utilities import write_csv
 from ..runtime import configure
 from . import generate,train,stats,evaluate
 

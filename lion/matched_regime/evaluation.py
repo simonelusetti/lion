@@ -2,9 +2,12 @@
 from ..eval import write_span_pairs as paired
 import math
 import torch
-from ..diagnostics.common import absolute,read_csv,write_csv
-from ..independent_judge.run import evaluation as student_evaluation,evaluation_from_logits
-from ..label_change.natural_pairs import pair_counts
+from lion.components.utilities import absolute
+from lion.components.utilities import read_csv
+from lion.components.utilities import write_csv
+from lion.components.judge_evaluation import evaluation as student_evaluation
+from lion.components.judge_evaluation import evaluation_from_logits
+from lion.eval import pair_counts
 from .data import root,load
 
 

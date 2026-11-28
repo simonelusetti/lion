@@ -1,13 +1,11 @@
-"""Shared word-feature pooling, MLM filling, and vectorized multi-head readout training."""
+"""Shared word features, MLM primitives and matched-budget readout fitting."""
 import torch
 from torch.nn import functional as F
 from torch.utils.data import DataLoader, Dataset
-
 from tagger.ensemble import IndependentReadouts, clip_heads
-from .eval import evaluate_heads, metric_vectors, paired_summary
-from .io import load_pt, write_csv
+from .eval import metric_vectors
+from .io import write_csv
 from .runtime import autocast
-from .tasks import LABELS, TASKS
 
 
 def _collate_sequences(rows):
@@ -214,8 +212,10 @@ class Sentences(Dataset):
             features = torch.cat(gathered, dim=1)
         return {"x": features.float(), "y": self.data["y"][ids], "index": ids}
 
+
 def collate_features(rows):
     return {key: torch.cat([row[key] for row in rows]) for key in rows[0]}
+
 
 def feature_loader(data, cfg, train=False, views=None):
     if views is None:
@@ -224,6 +224,7 @@ def feature_loader(data, cfg, train=False, views=None):
                       batch_size=cfg.train.batch_size if train else cfg.runtime.batch_size,
                       shuffle=train and cfg.train.shuffle, num_workers=cfg.runtime.workers,
                       pin_memory=cfg.runtime.device.startswith("cuda"))
+
 
 @torch.no_grad()
 def predict_readouts(model, data, cfg, views=None):
@@ -298,58 +299,6 @@ def fit_readouts(raw, aug_pools, validation, cfg, out, arm_names, num_labels, se
         write_csv(out / "budgets.csv", budgets)
         write_csv(out / "dev_selection.csv", records)
     return {"heads": len(records)}
-
-
-def evaluate_readout_dir(cfg, out, eval_cache, head_names, source_task, seeds,
-                         train_dir=None, reuse_dir=None, reuse_heads=()):
-    """Evaluate readout checkpoints on cached test splits (optionally combining reused baseline logits)."""
-    out.mkdir(parents=True, exist_ok=True)
-    train_dir = out.parent / "train" if train_dir is None else train_dir
-    source_labels = LABELS[source_task]
-    task_spec = TASKS[source_task]
-    per_seed, per_label = [], []
-    for seed in seeds:
-        saved = load_pt(train_dir / f"seed{seed}" / "model.pt")
-        dim = next(iter(saved["state"].values())).shape[1]
-        core = IndependentReadouts(cfg.tagger, dim, len(source_labels), len(head_names)).to(cfg.runtime.device)
-        core.load_state_dict(saved["state"])
-        core.eval()
-        for split, item in eval_cache["sets"].items():
-            if split == "validation":
-                continue
-            target = item["target"]
-            part = item["data"]
-            logits = predict_readouts(core, part, cfg)
-            all_heads = list(head_names)
-            if reuse_dir is not None and reuse_heads:
-                old = load_pt(reuse_dir / f"seed{seed}_{split}.pt")
-                ix = [list(old["heads"]).index(a) for a in reuse_heads]
-                logits = torch.cat((old["logits"][:, ix], logits), dim=1)
-                all_heads = list(reuse_heads) + all_heads
-            torch.save({"logits": logits, "gold": part["y"], "sentence": part["sentence"], "heads": all_heads},
-                       out / f"seed{seed}_{split}.pt")
-            spaces = ["native", "shared_ner"] if split == "id" and task_spec["shared"] else (
-                ["shared_ner"] if task_spec["shared"] else ["native"]
-            )
-            for space in spaces:
-                shared = space == "shared_ner"
-                metrics = evaluate_heads(
-                    logits, part["y"], part["sentence"], source_labels, LABELS[target],
-                    shared=shared, has_spans=task_spec["has_spans"],
-                )
-                for h, head in enumerate(all_heads):
-                    per_seed.append({
-                        "seed": seed, "target": target, "split": split, "space": space, "head": head,
-                        **{k: float(v[h]) for k, v in metrics.items()},
-                    })
-        print(f"Evaluated seed{seed}", flush=True)
-    write_csv(out / "seqeval_per_seed.csv", per_seed)
-    metrics_to_sum = [k for k in ("span_f1", "accuracy", "macro_f1", "entity_macro_f1") if k in per_seed[0]]
-    baseline = "baseline" if any(r["head"] == "baseline" for r in per_seed) else None
-    write_csv(out / "paired_summary.csv", paired_summary(
-        per_seed, ["target", "space", "head"], metrics_to_sum, baseline=baseline, baseline_key="head",
-    ))
-    return {"rows": len(per_seed), "heads": len(all_heads)}
 
 
 @torch.no_grad()

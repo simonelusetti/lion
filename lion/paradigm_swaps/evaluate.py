@@ -3,7 +3,9 @@ import math
 from collections import defaultdict
 import torch
 from tagger.ensemble import IndependentReadouts
-from ..diagnostics.common import absolute,write_csv,read_csv
+from lion.components.utilities import absolute
+from lion.components.utilities import write_csv
+from lion.components.utilities import read_csv
 from ..pools import predict_readouts as predict
 from ..eval import evaluate_cached_spans
 from ..eval import write_span_pairs as paired, rowkeys

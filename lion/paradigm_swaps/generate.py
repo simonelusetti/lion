@@ -4,9 +4,12 @@ from collections import defaultdict
 import torch
 from torch.utils.data import DataLoader
 from transformers import AutoTokenizer
-from ..diagnostics.common import absolute,read_csv,write_csv,save_json
+from lion.components.utilities import absolute
+from lion.components.utilities import read_csv
+from lion.components.utilities import write_csv
+from lion.components.utilities import save_json
 from ..tasks import cached_originals
-from ..certification import data as source
+from lion.components import frozen_data as source
 from ..encoder import load_masked_encoder
 from ..runtime import autocast
 from ..pools import sequential_mlm_fill, mlm_vocab_mask, encode_pool

@@ -1,0 +1,28 @@
+# @package _global_
+guided:
+  cache_accepted_features: true
+  cache_all_features: true
+  completions: 8
+  log_uniform_scores: false
+  mask_fraction: 0.25
+  rounds: 4
+  selection_seed: 20261227
+  target_seed: 20261228
+  tau: 0.7
+mechanisms:
+  cache_accepted_features: true
+  cache_all_features: true
+  draws: 5
+  full_seed: 20261226
+  refinement_fraction: 0.25
+  refinement_rounds: 4
+  tau: 0.7
+generators:
+  radius: 5
+  seed: 20261213
+runtime:
+  focal_chunk: 32
+  attention_budget: 2000000
+  activation_checkpointing: true
+  selector_score_batch_size: 32
+  mlm_position_budget: 2048

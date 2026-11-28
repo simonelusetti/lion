@@ -1,70 +1,10 @@
-"""Vectorized classification, span, slice, pair, and paired-seed evaluation."""
+"""Shared cached-prediction metrics and paired experiment summaries."""
 from collections import defaultdict
 import math
-
 import torch
-from seqeval.metrics import f1_score as span_f1
-from sklearn.metrics import classification_report, f1_score
-
-from .tasks import LABELS, SHARED_NER, TASKS, shared_label, shared_mapping
+from .labels import LABELS
+from .metrics import bio, shared_label
 from .io import load_pt, read_csv, write_csv
-
-
-def bio(tags):
-    previous = "O"
-    output = []
-    for tag in tags:
-        output.append("O" if tag == "O" else ("I-" if tag == previous else "B-") + tag)
-        previous = tag
-    return output
-
-
-def scores(logits, targets, counts, labels, dataset):
-    prediction = logits.argmax(-1)
-    report = classification_report(
-        targets.tolist(), prediction.tolist(), labels=list(range(len(labels))),
-        target_names=labels, output_dict=True, zero_division=0,
-    )
-    result = {
-        "accuracy": float((prediction == targets).float().mean()),
-        "macro_f1": report["macro avg"]["f1-score"],
-        "cross_entropy": float(torch.nn.functional.cross_entropy(logits.float(), targets)),
-        "per_class": report,
-    }
-    if "O" in labels:
-        outside = labels.index("O")
-        result["entity_f1"] = float(f1_score(
-            (targets != outside).tolist(), (prediction != outside).tolist(), zero_division=0,
-        ))
-    if TASKS[dataset]["has_spans"]:
-        is_bio = TASKS[dataset]["is_bio"]
-        gold = [[labels[index] for index in row] for row in targets.split(counts)]
-        pred = [[labels[index] for index in row] for row in prediction.split(counts)]
-        if not is_bio:
-            gold, pred = list(map(bio, gold)), list(map(bio, pred))
-        result["span_f1"] = float(span_f1(gold, pred, zero_division=0))
-    return result
-
-
-def transfer_scores(logits, targets, counts, source_labels, target_labels):
-    source = shared_mapping(source_labels)
-    target = shared_mapping(target_labels)
-    pred, gold = source[logits.argmax(-1)], target[targets]
-
-    def spans(sequence, names):
-        tags = [names[int(index)] for index in sequence]
-        if any(tag.startswith(("B-", "I-")) for tag in names):
-            return [tag[:2] + shared_label(tag) if shared_label(tag) != "O" else "O" for tag in tags]
-        return bio([shared_label(tag) for tag in tags])
-
-    gold_spans = [spans(row, target_labels) for row in targets.split(counts)]
-    pred_spans = [spans(row, source_labels) for row in logits.argmax(-1).split(counts)]
-    return {
-        "accuracy": float((pred == gold).float().mean()),
-        "macro_f1": float(f1_score(gold, pred, labels=range(len(SHARED_NER)), average="macro", zero_division=0)),
-        "entity_macro_f1": float(f1_score(gold, pred, labels=[1, 2, 3], average="macro", zero_division=0)),
-        "span_f1": float(span_f1(gold_spans, pred_spans, zero_division=0)),
-    }
 
 
 def metric_vectors(logits, target, num_labels):
@@ -84,74 +24,6 @@ def metric_vectors(logits, target, num_labels):
         "balanced_accuracy": (correct / wanted.clamp_min(1)).mean(-1),
         "cross_entropy": ce,
     }
-
-
-def span_counts(predictions, gold, sentence, source_labels, target_labels=None, shared=False):
-    target_labels = source_labels if target_labels is None else target_labels
-
-    def types(labels):
-        if shared:
-            return [shared_label(label) for label in labels]
-        return [label[2:] if label.startswith(("B-", "I-")) else label for label in labels]
-
-    source_types, target_types = types(source_labels), types(target_labels)
-    vocabulary = {name: i + 1 for i, name in enumerate(sorted(set(source_types + target_types) - {"O"}))}
-    vocabulary["O"] = 0
-    source_type = torch.tensor([vocabulary[name] for name in source_types])
-    target_type = torch.tensor([vocabulary[name] for name in target_types])
-    ids = torch.cat((source_type[predictions], target_type[gold, None]), dim=1)
-    begins = torch.cat((
-        torch.tensor([label.startswith("B-") for label in source_labels])[predictions],
-        torch.tensor([label.startswith("B-") for label in target_labels])[gold, None],
-    ), dim=1)
-    sentence_start = torch.ones(len(ids), dtype=torch.bool)
-    sentence_start[1:] = sentence[1:] != sentence[:-1]
-    begins |= sentence_start[:, None]
-    begins[1:] |= ids[1:] != ids[:-1]
-    begins &= ids != 0
-    ends = torch.ones_like(begins)
-    ends[:-1] = begins[1:] | (ids[:-1] != ids[1:]) | sentence_start[1:, None]
-    ends &= ids != 0
-    token = torch.arange(len(ids))[:, None]
-    start = torch.where(begins, token, -1).cummax(dim=0).values
-    matches = ends[:, :-1] & ends[:, -1:] & (ids[:, :-1] == ids[:, -1:]) & (start[:, :-1] == start[:, -1:])
-    counts = ends.sum(0)
-    return matches.sum(0), counts[:-1], counts[-1]
-
-
-def span_scores(predictions, gold, sentence, source_labels, target_labels=None, shared=False):
-    correct, predicted, expected = span_counts(predictions, gold, sentence, source_labels, target_labels, shared)
-    return 2 * correct.double() / (predicted + expected).clamp_min(1)
-
-
-def evaluate_heads(logits, gold, sentence, source_labels, target_labels=None, shared=False, has_spans=True):
-    """Evaluate [N, H, K] logits in native or shared NER space."""
-    target_labels = source_labels if target_labels is None else target_labels
-    values = {}
-    if shared:
-        if has_spans:
-            values["span_f1"] = span_scores(logits.argmax(-1), gold, sentence, source_labels, target_labels, shared=True)
-        src_map = shared_mapping(source_labels)
-        tgt_map = shared_mapping(target_labels)
-        probs = logits.softmax(-1)
-        projected = probs.new_zeros(*logits.shape[:2], len(SHARED_NER))
-        projected.scatter_add_(-1, src_map[None, None].expand_as(probs), probs)
-        logits = projected.clamp_min(torch.finfo(projected.dtype).tiny).log()
-        labels = SHARED_NER
-        gold = tgt_map[gold]
-        pred = logits.argmax(-1)
-        offsets = torch.arange(pred.shape[1])[None] * len(labels)
-        cells = pred + offsets
-        correct = torch.bincount(cells[pred == gold[:, None]], minlength=pred.shape[1] * len(labels)).view(-1, len(labels))
-        denom = (torch.bincount(gold, minlength=len(labels))
-                 + torch.bincount(cells.flatten(), minlength=pred.shape[1] * len(labels)).view(-1, len(labels)))
-        values["entity_macro_f1"] = (2 * correct[:, 1:] / denom[:, 1:].clamp_min(1)).mean(-1)
-    else:
-        labels = source_labels
-        if has_spans:
-            values["span_f1"] = span_scores(logits.argmax(-1), gold, sentence, labels, labels)
-    values.update(metric_vectors(logits, gold, len(labels)))
-    return values
 
 
 def predict_tokens(logits, mapping=None, batch_size=8192):
@@ -240,44 +112,6 @@ def pair_counts(word, gold, pred, sentence, num_classes, num_types):
     }
 
 
-def paired_summary(rows, keys, metrics, baseline=None, baseline_key="arm", seed_key="seed"):
-    """Summarize per-seed rows with mean/SD/SE and optional paired differences vs baseline."""
-    groups = defaultdict(list)
-    by_seed = {}
-    for row in rows:
-        groups[tuple(row[k] for k in keys)].append(row)
-        if baseline is not None:
-            by_seed[(row[seed_key], *(row[k] for k in keys))] = row
-    summary = []
-    for key, values in groups.items():
-        item = dict(zip(keys, key))
-        item["seeds"] = len(values)
-        if "n" in values[0]:
-            item["n"] = sum(float(r["n"]) for r in values) / len(values)
-        base_index = keys.index(baseline_key) if baseline is not None and baseline_key in keys else None
-        for metric in metrics:
-            vals = torch.tensor([float(r[metric]) for r in values if r[metric] is not None], dtype=torch.double)
-            item[f"{metric}_mean"] = float(vals.mean()) if len(vals) else None
-            item[f"{metric}_sd"] = float(vals.std()) if len(vals) > 1 else None
-            item[f"{metric}_se"] = float(vals.std() / math.sqrt(len(vals))) if len(vals) > 1 else None
-            if base_index is not None:
-                base_key = list(key)
-                base_key[base_index] = baseline
-                deltas = [
-                    float(r[metric]) - float(by_seed[(r[seed_key], *base_key)][metric])
-                    for r in values
-                    if r[metric] is not None and (r[seed_key], *base_key) in by_seed
-                    and by_seed[(r[seed_key], *base_key)][metric] is not None
-                ]
-                if deltas:
-                    d = torch.tensor(deltas, dtype=torch.double)
-                    item[f"{metric}_paired_mean"] = float(d.mean())
-                    item[f"{metric}_paired_sd"] = float(d.std()) if len(d) > 1 else None
-                    item[f"{metric}_paired_se"] = float(d.std() / math.sqrt(len(d))) if len(d) > 1 else None
-        summary.append(item)
-    return summary
-
-
 def rowkeys(sentence, max_length):
     position = torch.arange(len(sentence))
     begins = torch.ones(len(sentence), dtype=torch.bool)
@@ -311,6 +145,7 @@ def evaluate_cached_spans(evaluation_cache, seeds, output, logits_root):
     for name,target,space,label in sorted({(r['head'],r['target'],r['space'],r['label']) for r in per_label}):
         selected=[r for r in per_label if (r['head'],r['target'],r['space'],r['label'])==(name,target,space,label)];values=torch.tensor([r['f1-score'] for r in selected]);label_summary.append({'head':name,'target':target,'space':space,'label':label,'mean_f1':float(values.mean()),'seed_sd':float(values.std()) if len(values)>1 else None,'seeds':len(values)})
     write_csv(output/'seqeval_per_seed.csv',records);write_csv(output/'per_label_per_seed.csv',per_label);write_csv(output/'per_label_summary.csv',label_summary);write_csv(output/'seqeval_summary.csv',summary);return {'evaluations':len(records)}
+
 
 def write_span_pairs(output):
     rows=read_csv(output/'seqeval_per_seed.csv');summary=[]

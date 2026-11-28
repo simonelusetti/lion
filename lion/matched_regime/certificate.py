@@ -2,9 +2,11 @@
 import math
 import torch
 from scipy.stats import beta
-from ..diagnostics.common import absolute,write_csv,save_json
-from ..guided_refinement.population import cp
-from ..guided_refinement.binwise import minimize
+from lion.components.utilities import absolute
+from lion.components.utilities import write_csv
+from lion.components.utilities import save_json
+from lion.components.population_bounds import cp
+from lion.components.mass_bounds import minimize
 from .data import root,load
 
 

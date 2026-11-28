@@ -7,14 +7,21 @@ from transformers import AutoTokenizer
 from forge import run,start_run
 from omegaconf import OmegaConf
 from ..runtime import configure
-from ..diagnostics.common import ROOT,absolute,save_json,write_csv,read_csv
-from ..certification import data as source,selector
-from ..partition.train import load_model
+from lion.components.utilities import ROOT
+from lion.components.utilities import absolute
+from lion.components.utilities import save_json
+from lion.components.utilities import write_csv
+from lion.components.utilities import read_csv
+from lion.components import frozen_data as source
+from lion.components import mlm as selector
+from lion.components.readouts import load_model
 from ..encoder import load_masked_encoder
-from ..proposal_mechanisms import generate as mechanisms,train_pilot as students
-from ..guided_refinement import generate as guided,size_grid
-from ..independent_judge import representations
-from ..label_change.fewnerd_diagnostic import parquet
+from lion.components import proposals as mechanisms
+from lion.components import students as students
+from lion.components import steering as guided
+from lion.components import fraction_proposals as size_grid
+from lion.components import judge as representations
+from lion.components.fewnerd import parquet
 from . import data,certificate,evaluation
 
 

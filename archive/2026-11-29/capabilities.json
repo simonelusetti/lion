@@ -1,0 +1,492 @@
+[
+  {
+    "source_module": "lion.certification.classify",
+    "active_module": "lion.components.readout_metrics",
+    "symbols": [
+      "evaluate",
+      "span_counts",
+      "span_scores"
+    ],
+    "consumers": {
+      "evaluate": [
+        "lion.proposal_mechanisms.train_pilot.test",
+        "lion.proposal_mechanisms.train_pilot.train"
+      ],
+      "span_counts": [
+        "lion.certification.classify.span_scores",
+        "lion.proposal_mechanisms.train_pilot.test"
+      ],
+      "span_scores": [
+        "lion.certification.classify.evaluate"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.certification.data",
+    "active_module": "lion.components.frozen_data",
+    "symbols": [
+      "collate",
+      "focal_vectors",
+      "full_features",
+      "load",
+      "loader",
+      "native_rows",
+      "paths",
+      "pool_words",
+      "prepare",
+      "readout_data",
+      "task_names",
+      "ud_rows",
+      "word_to_pieces"
+    ],
+    "consumers": {
+      "collate": [
+        "lion.certification.data.loader"
+      ],
+      "focal_vectors": [
+        "lion.certification.selector.draw_features"
+      ],
+      "full_features": [
+        "lion.matched_regime.run"
+      ],
+      "load": [
+        "lion.paradigm_swaps.train",
+        "lion.proposal_mechanisms.train_pilot.train"
+      ],
+      "loader": [
+        "lion.certification.data.full_features",
+        "lion.guided_refinement.generate.arm",
+        "lion.guided_refinement.size_grid.fraction_arm",
+        "lion.proposal_mechanisms.generate.arm"
+      ],
+      "native_rows": [
+        "lion.certification.data.prepare"
+      ],
+      "paths": [
+        "lion.certification.data.load",
+        "lion.matched_regime.data",
+        "lion.matched_regime.run",
+        "lion.paradigm_swaps.generate",
+        "lion.paradigm_swaps.train",
+        "lion.proposal_mechanisms.train_pilot.train"
+      ],
+      "pool_words": [
+        "lion.certification.data.full_features"
+      ],
+      "prepare": [
+        "planned natural-unused-data control and EWT preparation"
+      ],
+      "readout_data": [
+        "lion.paradigm_swaps.train",
+        "lion.proposal_mechanisms.train_pilot.train"
+      ],
+      "task_names": [
+        "lion.certification.data.prepare"
+      ],
+      "ud_rows": [
+        "lion.certification.data.prepare",
+        "planned EWT matched-regime extension"
+      ],
+      "word_to_pieces": [
+        "lion.guided_refinement.size_grid.fraction_arm",
+        "lion.proposal_mechanisms.generate.arm"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.certification.selector",
+    "active_module": "lion.components.mlm",
+    "symbols": [
+      "chunk_size",
+      "draw_features",
+      "focal_batches",
+      "independent_fills",
+      "mlm_probabilities",
+      "scorer_log_probs"
+    ],
+    "consumers": {
+      "chunk_size": [
+        "lion.certification.selector.draw_features",
+        "lion.certification.selector.focal_batches",
+        "lion.certification.selector.independent_fills"
+      ],
+      "draw_features": [
+        "lion.guided_refinement.generate.score",
+        "lion.guided_refinement.size_grid.fraction_arm",
+        "lion.proposal_mechanisms.generate.arm"
+      ],
+      "focal_batches": [
+        "lion.guided_refinement.generate.arm",
+        "lion.guided_refinement.size_grid.fraction_arm",
+        "lion.proposal_mechanisms.generate.arm"
+      ],
+      "independent_fills": [
+        "lion.guided_refinement.generate.arm",
+        "lion.guided_refinement.size_grid.fraction_arm",
+        "lion.proposal_mechanisms.generate.arm"
+      ],
+      "mlm_probabilities": [
+        "lion.certification.selector.independent_fills"
+      ],
+      "scorer_log_probs": [
+        "lion.guided_refinement.generate.arm",
+        "lion.guided_refinement.generate.score",
+        "lion.guided_refinement.size_grid.fraction_arm",
+        "lion.matched_regime.data",
+        "lion.matched_regime.run",
+        "lion.proposal_mechanisms.generate.arm"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.diagnostics.common",
+    "active_module": "lion.components.utilities",
+    "symbols": [
+      "ROOT",
+      "absolute",
+      "dataset_config",
+      "read_csv",
+      "save_json",
+      "write_csv"
+    ],
+    "consumers": {
+      "ROOT": [
+        "lion.diagnostics.common.dataset_config",
+        "lion.diagnostics.data.token_path",
+        "lion.language_checks.run",
+        "lion.matched_regime.run",
+        "lion.paradigm_swaps.run",
+        "lion.variance_decomposition.run"
+      ],
+      "absolute": [
+        "lion.certification.data.paths",
+        "lion.independent_judge.representations.load_encoder",
+        "lion.independent_judge.run.evaluation_from_logits",
+        "lion.language_checks.run",
+        "lion.matched_regime.certificate",
+        "lion.matched_regime.data",
+        "lion.matched_regime.evaluation",
+        "lion.matched_regime.run",
+        "lion.paradigm_swaps.evaluate",
+        "lion.paradigm_swaps.generate",
+        "lion.paradigm_swaps.run",
+        "lion.paradigm_swaps.stats",
+        "lion.proposal_mechanisms.train_pilot.root",
+        "lion.proposal_mechanisms.train_pilot.test",
+        "lion.variance_decomposition.run"
+      ],
+      "dataset_config": [
+        "lion.certification.data.native_rows",
+        "lion.variance_decomposition.run"
+      ],
+      "read_csv": [
+        "lion.language_checks.run",
+        "lion.matched_regime.data",
+        "lion.matched_regime.run",
+        "lion.paradigm_swaps.evaluate",
+        "lion.paradigm_swaps.run",
+        "lion.variance_decomposition.run"
+      ],
+      "save_json": [
+        "lion.language_checks.run",
+        "lion.matched_regime.certificate",
+        "lion.matched_regime.data",
+        "lion.matched_regime.run",
+        "lion.paradigm_swaps.generate",
+        "lion.paradigm_swaps.run",
+        "lion.paradigm_swaps.stats",
+        "lion.variance_decomposition.run"
+      ],
+      "write_csv": [
+        "lion.certification.data.prepare",
+        "lion.language_checks.run",
+        "lion.matched_regime.certificate",
+        "lion.matched_regime.evaluation",
+        "lion.matched_regime.run",
+        "lion.paradigm_swaps.evaluate",
+        "lion.paradigm_swaps.generate",
+        "lion.paradigm_swaps.run",
+        "lion.paradigm_swaps.stats",
+        "lion.proposal_mechanisms.train_pilot.test",
+        "lion.proposal_mechanisms.train_pilot.train",
+        "lion.variance_decomposition.run"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.diagnostics.data",
+    "active_module": "lion.components.token_metadata",
+    "symbols": [
+      "NER",
+      "SHARED",
+      "token_path"
+    ],
+    "consumers": {
+      "NER": [
+        "lion.certification.classify.evaluate",
+        "lion.certification.data.task_names"
+      ],
+      "SHARED": [
+        "lion.certification.classify.evaluate",
+        "lion.language_checks.run",
+        "lion.variance_decomposition.run"
+      ],
+      "token_path": [
+        "lion.variance_decomposition.run"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.guided_refinement.binwise",
+    "active_module": "lion.components.mass_bounds",
+    "symbols": [
+      "minimize"
+    ],
+    "consumers": {
+      "minimize": [
+        "lion.matched_regime.certificate"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.guided_refinement.generate",
+    "active_module": "lion.components.steering",
+    "symbols": [
+      "arm",
+      "exact_original",
+      "previous",
+      "probabilities",
+      "score",
+      "target_metadata"
+    ],
+    "consumers": {
+      "arm": [
+        "lion.matched_regime.run"
+      ],
+      "exact_original": [
+        "lion.guided_refinement.generate.arm",
+        "lion.guided_refinement.size_grid.fraction_arm"
+      ],
+      "previous": [
+        "lion.guided_refinement.size_grid.fraction_arm"
+      ],
+      "probabilities": [
+        "lion.guided_refinement.generate.arm",
+        "retained finite-pool steering comparisons"
+      ],
+      "score": [
+        "lion.guided_refinement.generate.arm"
+      ],
+      "target_metadata": [
+        "lion.matched_regime.data"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.guided_refinement.population",
+    "active_module": "lion.components.population_bounds",
+    "symbols": [
+      "correlation",
+      "cp",
+      "ranks"
+    ],
+    "consumers": {
+      "correlation": [
+        "lion.language_checks.run"
+      ],
+      "cp": [
+        "lion.matched_regime.certificate"
+      ],
+      "ranks": [
+        "lion.guided_refinement.population.correlation"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.guided_refinement.sampling_audit",
+    "active_module": "lion.components.sampling",
+    "symbols": [
+      "key"
+    ],
+    "consumers": {
+      "key": [
+        "planned natural-unused-data overlap exclusions"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.guided_refinement.size_grid",
+    "active_module": "lion.components.fraction_proposals",
+    "symbols": [
+      "fraction_arm"
+    ],
+    "consumers": {
+      "fraction_arm": [
+        "lion.matched_regime.run"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.independent_judge.representations",
+    "active_module": "lion.components.judge",
+    "symbols": [
+      "collate",
+      "encode",
+      "load_encoder"
+    ],
+    "consumers": {
+      "collate": [
+        "lion.independent_judge.representations.encode"
+      ],
+      "encode": [
+        "lion.matched_regime.data"
+      ],
+      "load_encoder": [
+        "lion.matched_regime.run"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.independent_judge.run",
+    "active_module": "lion.components.judge_evaluation",
+    "symbols": [
+      "evaluation",
+      "evaluation_from_logits"
+    ],
+    "consumers": {
+      "evaluation": [
+        "lion.matched_regime.evaluation"
+      ],
+      "evaluation_from_logits": [
+        "lion.independent_judge.run.evaluation",
+        "lion.matched_regime.evaluation"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.label_change.fewnerd_diagnostic",
+    "active_module": "lion.components.fewnerd",
+    "symbols": [
+      "REV",
+      "parquet"
+    ],
+    "consumers": {
+      "REV": [
+        "lion.label_change.fewnerd_diagnostic.parquet"
+      ],
+      "parquet": [
+        "lion.guided_refinement.generate.target_metadata",
+        "lion.matched_regime.data",
+        "lion.matched_regime.run",
+        "lion.variance_decomposition.run"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.label_change.natural_pairs",
+    "active_module": "lion.eval",
+    "symbols": [
+      "pair_counts"
+    ],
+    "consumers": {
+      "pair_counts": [
+        "lion.matched_regime.evaluation"
+      ]
+    },
+    "status": "reused existing implementation; no copy"
+  },
+  {
+    "source_module": "lion.partition.train",
+    "active_module": "lion.components.readouts",
+    "symbols": [
+      "load_model",
+      "metric_vectors",
+      "predict"
+    ],
+    "consumers": {
+      "load_model": [
+        "lion.matched_regime.data",
+        "lion.matched_regime.run"
+      ],
+      "metric_vectors": [
+        "lion.certification.classify.evaluate"
+      ],
+      "predict": [
+        "lion.proposal_mechanisms.train_pilot.test",
+        "lion.proposal_mechanisms.train_pilot.train"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.proposal_mechanisms.generate",
+    "active_module": "lion.components.proposals",
+    "symbols": [
+      "ARMS",
+      "arm",
+      "cohort",
+      "sync"
+    ],
+    "consumers": {
+      "ARMS": [
+        "lion.proposal_mechanisms.train_pilot.head_names"
+      ],
+      "arm": [
+        "lion.matched_regime.run"
+      ],
+      "cohort": [
+        "lion.guided_refinement.generate.target_metadata",
+        "lion.proposal_mechanisms.generate.arm"
+      ],
+      "sync": [
+        "lion.guided_refinement.generate.arm",
+        "lion.proposal_mechanisms.generate.arm"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.proposal_mechanisms.train_pilot",
+    "active_module": "lion.components.students",
+    "symbols": [
+      "augmentation_features",
+      "head_names",
+      "root",
+      "test",
+      "train"
+    ],
+    "consumers": {
+      "augmentation_features": [
+        "lion.proposal_mechanisms.train_pilot.train"
+      ],
+      "head_names": [
+        "lion.proposal_mechanisms.train_pilot.test",
+        "lion.proposal_mechanisms.train_pilot.train"
+      ],
+      "root": [
+        "lion.proposal_mechanisms.train_pilot.augmentation_features",
+        "lion.proposal_mechanisms.train_pilot.test",
+        "lion.proposal_mechanisms.train_pilot.train"
+      ],
+      "test": [
+        "lion.independent_judge.run.evaluation"
+      ],
+      "train": [
+        "lion.matched_regime.run"
+      ]
+    }
+  },
+  {
+    "source_module": "lion.proposal_mechanisms.analyse",
+    "source_symbol": "summary (duplicate-counting portion only)",
+    "active_module": "lion.components.sampling",
+    "symbols": [
+      "duplicate_counts"
+    ],
+    "consumers": {
+      "duplicate_counts": [
+        "planned matched swaps/flips/both pool audit",
+        "planned unused-natural-data control duplicate accounting"
+      ]
+    },
+    "status": "only exact-ID/source/focal-span count conventions retained; old timing/grid report not copied"
+  }
+]

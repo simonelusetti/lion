@@ -1,0 +1,1988 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 36bd788..083cbdf 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -22,7 +22,7 @@ These are the user's general preferences for their research projects.
+ - Shared code belongs in ordinary `lion/` modules, not inside historical experiment
+   entry points. Keep hypothesis-specific policies and reporting local.
+ - Reuse `lion/pools.py` for cached-feature training and MLM primitives, `lion/eval.py`
+-  for metrics and paired summaries, `lion/tasks.py` for task/word conventions, and
++  for metrics and paired summaries, `lion/tasks.py` for training-word categories and fixed subsets, and
+   `lion/io.py` for artifact I/O. Classifier implementations remain in `tagger/`.
+ - Apply the same rule to configs. Start new experiments from `conf/research.yaml`
+   and a reusable `regime` profile; do not inherit a chain of previous experiments.
+diff --git a/README.md b/README.md
+index 7542dbd..5cbe946 100644
+--- a/README.md
++++ b/README.md
+@@ -340,8 +340,8 @@ ordinary functions, with classifier implementations in `tagger/`.
+ |---|---|
+ | `lion/pools.py` | Mean word features, sequential MLM fills, labelled-pool encoding, matched-token student training |
+ | `lion/eval.py` | Native/shared metrics, word-type counts, ambiguous pairs, paired seed summaries, cached span evaluation |
+-| `lion/tasks.py` | Task metadata, label conventions, word frequencies and ambiguity categories |
+-| `lion/io.py` | Artifact I/O and Forge/Hydra stage helpers |
++| `lion/tasks.py` | Training-word ambiguity categories and fixed original-data subset loading |
++| `lion/io.py` | Small artifact I/O helpers |
+ 
+ Text pools use `records` (tokenized sentences), `items` (record index, labelled
+ word position), and the actual training labels. This supports token and span
+diff --git a/conf/regime/fewnerd_2400.yaml b/conf/regime/fewnerd_2400.yaml
+index 0f4f771..38e9b58 100644
+--- a/conf/regime/fewnerd_2400.yaml
++++ b/conf/regime/fewnerd_2400.yaml
+@@ -1,12 +1,9 @@
+ # @package _global_
+ # Fixed inputs defining the comparison; never inherit these from another experiment.
+-source_dataset: fewnerd
+ source_run: results/fewnerd_full_grid/source
+-originals_dir: results/mechanism_training_pilot/prepare
+ matched_results: results/matched_regime
+ historical_results: results/augmentation_size_grid
+ evaluation_cache: results/fewnerd_full_grid/test_cache/evaluation.pt
+-natural_pairs_predictions: results/fewnerd_full_grid/natural_pairs/predictions.pt
+ language_checks_results: results/language_checks
+ variance_results: results/variance_decomposition
+ augmentation:
+diff --git a/lion/eval.py b/lion/eval.py
+index 215c396..64894fc 100644
+--- a/lion/eval.py
++++ b/lion/eval.py
+@@ -1,72 +1,12 @@
+-"""Vectorized classification, span, slice, pair, and paired-seed evaluation."""
++"""Shared cached-prediction metrics and paired experiment summaries."""
+ from collections import defaultdict
+ import math
+-
+ import torch
+-from seqeval.metrics import f1_score as span_f1
+-from sklearn.metrics import classification_report, f1_score
+-
+-from .tasks import LABELS, SHARED_NER, TASKS, shared_label, shared_mapping
++from .labels import LABELS
++from .metrics import bio, shared_label
+ from .io import load_pt, read_csv, write_csv
+ 
+ 
+-def bio(tags):
+-    previous = "O"
+-    output = []
+-    for tag in tags:
+-        output.append("O" if tag == "O" else ("I-" if tag == previous else "B-") + tag)
+-        previous = tag
+-    return output
+-
+-
+-def scores(logits, targets, counts, labels, dataset):
+-    prediction = logits.argmax(-1)
+-    report = classification_report(
+-        targets.tolist(), prediction.tolist(), labels=list(range(len(labels))),
+-        target_names=labels, output_dict=True, zero_division=0,
+-    )
+-    result = {
+-        "accuracy": float((prediction == targets).float().mean()),
+-        "macro_f1": report["macro avg"]["f1-score"],
+-        "cross_entropy": float(torch.nn.functional.cross_entropy(logits.float(), targets)),
+-        "per_class": report,
+-    }
+-    if "O" in labels:
+-        outside = labels.index("O")
+-        result["entity_f1"] = float(f1_score(
+-            (targets != outside).tolist(), (prediction != outside).tolist(), zero_division=0,
+-        ))
+-    if TASKS[dataset]["has_spans"]:
+-        is_bio = TASKS[dataset]["is_bio"]
+-        gold = [[labels[index] for index in row] for row in targets.split(counts)]
+-        pred = [[labels[index] for index in row] for row in prediction.split(counts)]
+-        if not is_bio:
+-            gold, pred = list(map(bio, gold)), list(map(bio, pred))
+-        result["span_f1"] = float(span_f1(gold, pred, zero_division=0))
+-    return result
+-
+-
+-def transfer_scores(logits, targets, counts, source_labels, target_labels):
+-    source = shared_mapping(source_labels)
+-    target = shared_mapping(target_labels)
+-    pred, gold = source[logits.argmax(-1)], target[targets]
+-
+-    def spans(sequence, names):
+-        tags = [names[int(index)] for index in sequence]
+-        if any(tag.startswith(("B-", "I-")) for tag in names):
+-            return [tag[:2] + shared_label(tag) if shared_label(tag) != "O" else "O" for tag in tags]
+-        return bio([shared_label(tag) for tag in tags])
+-
+-    gold_spans = [spans(row, target_labels) for row in targets.split(counts)]
+-    pred_spans = [spans(row, source_labels) for row in logits.argmax(-1).split(counts)]
+-    return {
+-        "accuracy": float((pred == gold).float().mean()),
+-        "macro_f1": float(f1_score(gold, pred, labels=range(len(SHARED_NER)), average="macro", zero_division=0)),
+-        "entity_macro_f1": float(f1_score(gold, pred, labels=[1, 2, 3], average="macro", zero_division=0)),
+-        "span_f1": float(span_f1(gold_spans, pred_spans, zero_division=0)),
+-    }
+-
+-
+ def metric_vectors(logits, target, num_labels):
+     """Vectorized [N, H, K] token classification metrics across H heads."""
+     n, conditions, _ = logits.shape
+@@ -86,74 +26,6 @@ def metric_vectors(logits, target, num_labels):
+     }
+ 
+ 
+-def span_counts(predictions, gold, sentence, source_labels, target_labels=None, shared=False):
+-    target_labels = source_labels if target_labels is None else target_labels
+-
+-    def types(labels):
+-        if shared:
+-            return [shared_label(label) for label in labels]
+-        return [label[2:] if label.startswith(("B-", "I-")) else label for label in labels]
+-
+-    source_types, target_types = types(source_labels), types(target_labels)
+-    vocabulary = {name: i + 1 for i, name in enumerate(sorted(set(source_types + target_types) - {"O"}))}
+-    vocabulary["O"] = 0
+-    source_type = torch.tensor([vocabulary[name] for name in source_types])
+-    target_type = torch.tensor([vocabulary[name] for name in target_types])
+-    ids = torch.cat((source_type[predictions], target_type[gold, None]), dim=1)
+-    begins = torch.cat((
+-        torch.tensor([label.startswith("B-") for label in source_labels])[predictions],
+-        torch.tensor([label.startswith("B-") for label in target_labels])[gold, None],
+-    ), dim=1)
+-    sentence_start = torch.ones(len(ids), dtype=torch.bool)
+-    sentence_start[1:] = sentence[1:] != sentence[:-1]
+-    begins |= sentence_start[:, None]
+-    begins[1:] |= ids[1:] != ids[:-1]
+-    begins &= ids != 0
+-    ends = torch.ones_like(begins)
+-    ends[:-1] = begins[1:] | (ids[:-1] != ids[1:]) | sentence_start[1:, None]
+-    ends &= ids != 0
+-    token = torch.arange(len(ids))[:, None]
+-    start = torch.where(begins, token, -1).cummax(dim=0).values
+-    matches = ends[:, :-1] & ends[:, -1:] & (ids[:, :-1] == ids[:, -1:]) & (start[:, :-1] == start[:, -1:])
+-    counts = ends.sum(0)
+-    return matches.sum(0), counts[:-1], counts[-1]
+-
+-
+-def span_scores(predictions, gold, sentence, source_labels, target_labels=None, shared=False):
+-    correct, predicted, expected = span_counts(predictions, gold, sentence, source_labels, target_labels, shared)
+-    return 2 * correct.double() / (predicted + expected).clamp_min(1)
+-
+-
+-def evaluate_heads(logits, gold, sentence, source_labels, target_labels=None, shared=False, has_spans=True):
+-    """Evaluate [N, H, K] logits in native or shared NER space."""
+-    target_labels = source_labels if target_labels is None else target_labels
+-    values = {}
+-    if shared:
+-        if has_spans:
+-            values["span_f1"] = span_scores(logits.argmax(-1), gold, sentence, source_labels, target_labels, shared=True)
+-        src_map = shared_mapping(source_labels)
+-        tgt_map = shared_mapping(target_labels)
+-        probs = logits.softmax(-1)
+-        projected = probs.new_zeros(*logits.shape[:2], len(SHARED_NER))
+-        projected.scatter_add_(-1, src_map[None, None].expand_as(probs), probs)
+-        logits = projected.clamp_min(torch.finfo(projected.dtype).tiny).log()
+-        labels = SHARED_NER
+-        gold = tgt_map[gold]
+-        pred = logits.argmax(-1)
+-        offsets = torch.arange(pred.shape[1])[None] * len(labels)
+-        cells = pred + offsets
+-        correct = torch.bincount(cells[pred == gold[:, None]], minlength=pred.shape[1] * len(labels)).view(-1, len(labels))
+-        denom = (torch.bincount(gold, minlength=len(labels))
+-                 + torch.bincount(cells.flatten(), minlength=pred.shape[1] * len(labels)).view(-1, len(labels)))
+-        values["entity_macro_f1"] = (2 * correct[:, 1:] / denom[:, 1:].clamp_min(1)).mean(-1)
+-    else:
+-        labels = source_labels
+-        if has_spans:
+-            values["span_f1"] = span_scores(logits.argmax(-1), gold, sentence, labels, labels)
+-    values.update(metric_vectors(logits, gold, len(labels)))
+-    return values
+-
+-
+ def predict_tokens(logits, mapping=None, batch_size=8192):
+     """Argmax [N, H, K] logits, optionally summing probabilities into shared classes first."""
+     out = torch.empty(logits.shape[:2], dtype=torch.long)
+@@ -240,44 +112,6 @@ def pair_counts(word, gold, pred, sentence, num_classes, num_types):
+     }
+ 
+ 
+-def paired_summary(rows, keys, metrics, baseline=None, baseline_key="arm", seed_key="seed"):
+-    """Summarize per-seed rows with mean/SD/SE and optional paired differences vs baseline."""
+-    groups = defaultdict(list)
+-    by_seed = {}
+-    for row in rows:
+-        groups[tuple(row[k] for k in keys)].append(row)
+-        if baseline is not None:
+-            by_seed[(row[seed_key], *(row[k] for k in keys))] = row
+-    summary = []
+-    for key, values in groups.items():
+-        item = dict(zip(keys, key))
+-        item["seeds"] = len(values)
+-        if "n" in values[0]:
+-            item["n"] = sum(float(r["n"]) for r in values) / len(values)
+-        base_index = keys.index(baseline_key) if baseline is not None and baseline_key in keys else None
+-        for metric in metrics:
+-            vals = torch.tensor([float(r[metric]) for r in values if r[metric] is not None], dtype=torch.double)
+-            item[f"{metric}_mean"] = float(vals.mean()) if len(vals) else None
+-            item[f"{metric}_sd"] = float(vals.std()) if len(vals) > 1 else None
+-            item[f"{metric}_se"] = float(vals.std() / math.sqrt(len(vals))) if len(vals) > 1 else None
+-            if base_index is not None:
+-                base_key = list(key)
+-                base_key[base_index] = baseline
+-                deltas = [
+-                    float(r[metric]) - float(by_seed[(r[seed_key], *base_key)][metric])
+-                    for r in values
+-                    if r[metric] is not None and (r[seed_key], *base_key) in by_seed
+-                    and by_seed[(r[seed_key], *base_key)][metric] is not None
+-                ]
+-                if deltas:
+-                    d = torch.tensor(deltas, dtype=torch.double)
+-                    item[f"{metric}_paired_mean"] = float(d.mean())
+-                    item[f"{metric}_paired_sd"] = float(d.std()) if len(d) > 1 else None
+-                    item[f"{metric}_paired_se"] = float(d.std() / math.sqrt(len(d))) if len(d) > 1 else None
+-        summary.append(item)
+-    return summary
+-
+-
+ def rowkeys(sentence, max_length):
+     position = torch.arange(len(sentence))
+     begins = torch.ones(len(sentence), dtype=torch.bool)
+@@ -312,6 +146,7 @@ def evaluate_cached_spans(evaluation_cache, seeds, output, logits_root):
+         selected=[r for r in per_label if (r['head'],r['target'],r['space'],r['label'])==(name,target,space,label)];values=torch.tensor([r['f1-score'] for r in selected]);label_summary.append({'head':name,'target':target,'space':space,'label':label,'mean_f1':float(values.mean()),'seed_sd':float(values.std()) if len(values)>1 else None,'seeds':len(values)})
+     write_csv(output/'seqeval_per_seed.csv',records);write_csv(output/'per_label_per_seed.csv',per_label);write_csv(output/'per_label_summary.csv',label_summary);write_csv(output/'seqeval_summary.csv',summary);return {'evaluations':len(records)}
+ 
++
+ def write_span_pairs(output):
+     rows=read_csv(output/'seqeval_per_seed.csv');summary=[]
+     for target,space,head in sorted({(r['target'],r['space'],r['head']) for r in rows}):
+diff --git a/lion/exp/__init__.py b/lion/exp/__init__.py
+deleted file mode 100644
+index abf23de..0000000
+--- a/lion/exp/__init__.py
++++ /dev/null
+@@ -1 +0,0 @@
+-"""Self-contained experiments built on lion.{io,tasks,eval,pools,encoder}."""
+\ No newline at end of file
+diff --git a/lion/exp/information_audit.py b/lion/exp/information_audit.py
+deleted file mode 100644
+index 2e4c215..0000000
+--- a/lion/exp/information_audit.py
++++ /dev/null
+@@ -1,300 +0,0 @@
+-"""Counting-only information audit of saved labelled augmentation pools."""
+-import math
+-import time
+-from collections import defaultdict
+-
+-import torch
+-from forge import start_run
+-from omegaconf import OmegaConf
+-from transformers import AutoTokenizer
+-
+-from ..io import absolute, load_json, load_pt, read_csv, save_json, write_csv
+-from ..tasks import SHARED_NER, shared_mapping, word_counts
+-
+-
+-def _entropy(keys):
+-    counts = torch.unique(keys, return_counts=True)[1].double()
+-    p = counts / counts.sum()
+-    return float(-(p * p.log()).sum() + (len(counts) - 1) / (2 * counts.sum()))
+-
+-
+-def _cmi(w, c, y, K, C):
+-    return _entropy(w * K + y) + _entropy(c * K + y) - _entropy(y) - _entropy((w * C + c) * K + y)
+-
+-
+-def _excess(w, c, y, K, C, seed, shuffles):
+-    rng = torch.Generator().manual_seed(seed)
+-    groups = [(y == g).nonzero().flatten() for g in y.unique()]
+-    observed = _cmi(w, c, y, K, C)
+-    null = []
+-    for _ in range(shuffles):
+-        perm = w.clone()
+-        for ix in groups:
+-            perm[ix] = w[ix[torch.randperm(len(ix), generator=rng)]]
+-        null.append(_cmi(perm, c, y, K, C))
+-    null_mean = sum(null) / len(null)
+-    return observed - null_mean, observed, null_mean
+-
+-
+-def _label_entropy(counts):
+-    n = counts.sum(1)
+-    p = counts.double() / n.clamp_min(1)[:, None]
+-    h = -(p * p.clamp_min(1e-300).log()).sum(1)
+-    seen = n > 0
+-    return float(h[seen].mean()), float((h * n).sum() / n.sum())
+-
+-
+-def _rank(x):
+-    _, inv, n = x.unique(sorted=True, return_inverse=True, return_counts=True)
+-    return (n.cumsum(0) - n.double() / 2)[inv]
+-
+-
+-def _corr(a, b):
+-    a, b = a - a.mean(), b - b.mean()
+-    d = a.norm() * b.norm()
+-    return float(a @ b / d) if d > 0 else None
+-
+-
+-def _contexts(words, radius):
+-    return [
+-        tuple(words[j] if 0 <= j < len(words) else "<BOS>" if j < 0 else "<EOS>"
+-              for j in list(range(i - radius, i)) + list(range(i + 1, i + radius + 1)))
+-        for i in range(len(words))
+-    ]
+-
+-
+-def count(cfg, out):
+-    ref = load_pt(absolute(cfg.language_checks_results) / "prepare" / "reference.pt")
+-    raw = load_pt(absolute(cfg.originals_dir) / "raw.pt")
+-    forms, train_w = ref["forms"], ref["train_word"]
+-    lookup = dict(ref["lookup"])
+-    mapping = ref["mapping"]
+-    native_y = raw["y"]
+-    K_native = len(ref["labels"])
+-    K_shared = len(SHARED_NER)
+-    original_c = {1: [], 2: []}
+-    position = 0
+-    for r in read_csv(absolute(cfg.originals_dir) / "sentences.csv"):
+-        n = int(r["words"])
+-        words = forms[position:position + n]
+-        position += n
+-        for radius in original_c:
+-            original_c[radius].extend(_contexts(words, radius))
+-    tokenizer = AutoTokenizer.from_pretrained(cfg.encoder.name, local_files_only=True)
+-    vocab = tokenizer.convert_ids_to_tokens(list(range(len(tokenizer))))
+-    selections = load_json(absolute(cfg.matched_results) / "match" / "selections.json")
+-    exposure = read_csv(absolute(cfg.variance_results) / "coverage_exposure.csv")
+-    arms = list(dict.fromkeys((r["run"], r["arm"]) for r in exposure))
+-    stats = []
+-    for run_name, arm in [("originals", "baseline")] + arms:
+-        if run_name == "originals":
+-            words, aug_y, aug_c = [], torch.empty(0, dtype=torch.long), {1: [], 2: []}
+-        else:
+-            if run_name == "matched":
+-                sel = selections[arm]
+-                pool = load_pt(absolute(cfg.matched_results) / "new_pools" / f"{sel['parent']}.pt")
+-                indices = sel["indices"]
+-            else:
+-                pool = load_pt(absolute(cfg.matched_results) / "historical_pools" / f"{arm}.pt")
+-                indices = range(len(pool["y"]))
+-            words = [pool["word"][i] for i in indices]
+-            aug_y = pool["y"][torch.tensor(list(indices))]
+-            aug_c = {1: [], 2: []}
+-            for i in indices:
+-                lo, hi = map(int, pool["offsets"][i:i + 2])
+-                slots = defaultdict(list)
+-                for token, j in zip(pool["input_ids"][lo:hi].tolist(), pool["word_ids"][lo:hi].tolist()):
+-                    if j >= 0:
+-                        slots[j].append(vocab[token])
+-                focal = int(pool["focal"][i])
+-                decoded = {j: tokenizer.convert_tokens_to_string(t) for j, t in slots.items()}
+-                last = max(slots)
+-                for radius in aug_c:
+-                    aug_c[radius].append(tuple(
+-                        decoded.get(j, "<BOS>" if j < 0 else "<EOS>" if j > last else "<EMPTY>")
+-                        for j in list(range(focal - radius, focal)) + list(range(focal + 1, focal + radius + 1))
+-                    ))
+-            del pool
+-        aug_w = torch.tensor([lookup.setdefault(w, len(lookup)) for w in words], dtype=torch.long)
+-        w = torch.cat((train_w, aug_w))
+-        N, V = len(aug_w), len(lookup)
+-        for space in ("native", "shared"):
+-            y0 = native_y if space == "native" else mapping[native_y]
+-            ya = aug_y if space == "native" else mapping[aug_y]
+-            y = torch.cat((y0, ya))
+-            K = K_native if space == "native" else K_shared
+-            base = word_counts(train_w, y0, K, V)
+-            added = word_counts(aug_w, ya, K, V)
+-            total = base + added
+-            seen, majority = base.sum(1) > 0, base.argmax(1)
+-            base_h, all_h = _label_entropy(base), _label_entropy(total)
+-            common = {
+-                "run": run_name, "arm": arm, "space": space, "N": N, "mixing_proportion": N / len(w),
+-                "S2a_departures": int(((ya != majority[aug_w]) & seen[aug_w]).sum()),
+-                "S2b_new_multilabel_types": int(((base.gt(0).sum(1) == 1) & (total.gt(0).sum(1) > 1)).sum()),
+-                "S2c_entropy_type_delta": all_h[0] - base_h[0],
+-                "S2c_entropy_token_delta": all_h[1] - base_h[1],
+-                "S3a_majority_occurrences": int(((ya == majority[aug_w]) & seen[aug_w]).sum()),
+-                "S3b_unseen_occurrences": int((~seen[aug_w]).sum()),
+-            }
+-            for radius in (1, 2):
+-                clook = {}
+-                c = torch.tensor([clook.setdefault(v, len(clook)) for v in original_c[radius] + aug_c[radius]])
+-                C = len(clook)
+-                pairs0 = set((c[:len(y0)] * K + y0).tolist())
+-                pairs = set((c * K + y).tolist())
+-                new = pairs - pairs0
+-                sample = torch.randperm(len(w), generator=torch.Generator().manual_seed(cfg.information_audit.seed))[:cfg.information_audit.sample_size]
+-                s1, plugin, null = _excess(w[sample], c[sample], y[sample], K, C, cfg.information_audit.seed, cfg.information_audit.shuffles)
+-                row = common | {
+-                    "context_radius": radius, "sample_n": len(sample), "S1a_excess_CMI": s1,
+-                    "CMI_MM": plugin, "shuffle_mean_CMI_MM": null,
+-                    "S1b_new_context_label_pairs": len(new),
+-                    "S1b_new_contexts": len(set(c[len(y0):].tolist()) - set(c[:len(y0)].tolist())),
+-                }
+-                stats.append(row)
+-    base = {(r["space"], r["context_radius"]): r for r in stats if r["run"] == "originals"}
+-    for r in stats:
+-        r["delta_CMI"] = r["S1a_excess_CMI"] - base[r["space"], r["context_radius"]]["S1a_excess_CMI"]
+-        r["S1_decoupling"] = -r["delta_CMI"]
+-        r["logN"] = math.log(max(1, r["N"]))
+-    write_csv(out / "arm_statistics.csv", stats)
+-    return stats
+-
+-
+-def merge(cfg, out, stats):
+-    gains = read_csv(absolute(cfg.language_checks_results) / "tail" / "summary.csv")
+-    by = {(r["run"], r["arm"], r["space"], r["context_radius"]): r for r in stats}
+-    rows = []
+-    for g in gains:
+-        if g["arm"] == "baseline" or g["subset"] != "all_tokens":
+-            continue
+-        if g["partition"] == "bands" and g["bin"] in ("unseen", "rare_1_7"):
+-            definitions, kind = ["raw", "labels_at_least_10pct"], ("unseen" if g["bin"] == "unseen" else "rare")
+-        elif g["partition"] == "frequency_ambiguity" and g["bin"] in ("frequent_unambiguous", "frequent_ambiguous"):
+-            definitions, kind = [g["definition"]], g["bin"]
+-        else:
+-            continue
+-        space = "native" if g["dataset"] == cfg.source_dataset else "shared"
+-        for definition in definitions:
+-            for radius in (1, 2):
+-                s = by[g["run"], g["arm"], space, radius]
+-                rows.append(s | {
+-                    "dataset": g["dataset"], "definition": definition, "token_type": kind,
+-                    "test_n": float(g["n"]), "small_slice": float(g["n"]) < cfg.information_audit.min_slice,
+-                    "accuracy_gain": float(g["accuracy_gain_mean"]), "token_f1_gain": float(g["token_f1_gain_mean"]),
+-                })
+-    write_csv(out / "merged_gains.csv", rows)
+-    return rows
+-
+-
+-S1 = ["S1_decoupling", "S1b_new_context_label_pairs"]
+-S2 = ["S2a_departures", "S2b_new_multilabel_types", "S2c_entropy_type_delta", "S2c_entropy_token_delta"]
+-S3 = ["S3a_majority_occurrences", "S3b_unseen_occurrences"]
+-
+-
+-def analyze(cfg, out, rows):
+-    correlations, regressions, errors = [], [], []
+-    for scope in ("matched", "size_grid", "pooled"):
+-        for radius in (1, 2):
+-            for definition in ("raw", "labels_at_least_10pct"):
+-                for kind in ("unseen", "rare", "frequent_unambiguous", "frequent_ambiguous"):
+-                    data = [r for r in rows if (scope == "pooled" or r["run"] == scope)
+-                            and r["context_radius"] == radius and r["definition"] == definition
+-                            and r["token_type"] == kind and not r["small_slice"]]
+-                    if not data:
+-                        continue
+-                    groups = [(r["run"], r["arm"]) for r in data]
+-                    unique = list(dict.fromkeys(groups))
+-                    groupid = torch.tensor([unique.index(g) for g in groups])
+-                    datasets = sorted(set(r["dataset"] for r in data))
+-                    z = torch.tensor([[r[k] for k in S1 + S2 + S3 + ["logN"]] for r in data], dtype=torch.double)
+-                    nuisance = torch.tensor([[1.0] + [float(r["dataset"] == d) for d in datasets[1:]]
+-                                             + ([float(r["run"] == "matched")] if scope == "pooled" else []) for r in data], dtype=torch.double)
+-                    meta = {"scope": scope, "context_radius": radius, "definition": definition, "token_type": kind, "rows": len(data), "arms": len(unique)}
+-                    for metric in ("accuracy_gain", "token_f1_gain"):
+-                        y = torch.tensor([r[metric] for r in data], dtype=torch.double)
+-                        for j, key in enumerate(S1 + S2 + S3 + ["logN"]):
+-                            correlations.append(meta | {"metric": metric, "statistic": key, "spearman": _corr(_rank(z[:, j]), _rank(y))})
+-                        for version in ("composites", "sub_statistics", "logN_only"):
+-                            def design(train, test):
+-                                sd = z[train].std(0, unbiased=False)
+-                                zx = (z[train] - z[train].mean(0)) / sd.clamp_min(1e-12)
+-                                zt = (z[test] - z[train].mean(0)) / sd.clamp_min(1e-12)
+-                                ys = y[train].std(unbiased=False).clamp_min(1e-12)
+-                                yt = (y[train] - y[train].mean()) / ys
+-                                names, a, b = [], [], []
+-                                if version == "composites":
+-                                    pos = 0
+-                                    for name, keys in [("S1", S1), ("S2", S2), ("S3", S3)]:
+-                                        ix = [j for j in range(pos, pos + len(keys)) if sd[j] > 1e-12]
+-                                        pos += len(keys)
+-                                        if ix:
+-                                            _, _, v = torch.linalg.svd(zx[:, ix], full_matrices=False)
+-                                            w = v[0] * (1 if float(v[0].sum()) >= 0 else -1)
+-                                            a.append(zx[:, ix] @ w)
+-                                            b.append(zt[:, ix] @ w)
+-                                            names.append(name)
+-                                elif version == "sub_statistics":
+-                                    for j, key in enumerate(S1 + S2 + S3):
+-                                        if sd[j] > 1e-12:
+-                                            a.append(zx[:, j])
+-                                            b.append(zt[:, j])
+-                                            names.append(key)
+-                                if sd[-1] > 1e-12:
+-                                    a.append(zx[:, -1])
+-                                    b.append(zt[:, -1])
+-                                    names.append("logN")
+-                                A = torch.stack(a, 1) if a else torch.empty(len(train), 0, dtype=torch.double)
+-                                B = torch.stack(b, 1) if b else torch.empty(len(test), 0, dtype=torch.double)
+-                                if A.shape[1]:
+-                                    sc = A.std(0, unbiased=False).clamp_min(1e-12)
+-                                    A, B = A / sc, B / sc
+-                                X = torch.cat((nuisance[train], A), 1)
+-                                T = torch.cat((nuisance[test], B), 1)
+-                                beta = torch.linalg.pinv(X) @ yt
+-                                return T @ beta * ys + y[train].mean(), beta, X, names
+-
+-                            ix = torch.arange(len(data))
+-                            _, beta, X, names = design(ix, ix)
+-                            offset = X.shape[1] - len(names)
+-                            for j, name in enumerate(names):
+-                                regressions.append(meta | {"metric": metric, "version": version, "term": name, "standardized_beta": float(beta[offset + j])})
+-                            for gid, g in enumerate(unique):
+-                                tr, te = (groupid != gid).nonzero().flatten(), (groupid == gid).nonzero().flatten()
+-                                pred, *_ = design(tr, te)
+-                                err = pred - y[te]
+-                                errors.append(meta | {"metric": metric, "version": version, "held_out_run": g[0], "held_out_arm": g[1], "squared_error": float(err.square().mean()), "absolute_error": float(err.abs().mean())})
+-    write_csv(out / "correlations.csv", correlations)
+-    write_csv(out / "regressions.csv", regressions)
+-    write_csv(out / "leave_one_arm_out.csv", errors)
+-    bucket = defaultdict(list)
+-    for r in errors:
+-        bucket[tuple(r[k] for k in ("scope", "context_radius", "definition", "token_type", "metric", "version"))].append(r)
+-    summary = [dict(zip(("scope", "context_radius", "definition", "token_type", "metric", "version"), k)) | {"RMSE": math.sqrt(sum(r["squared_error"] for r in rs) / len(rs)), "MAE": sum(r["absolute_error"] for r in rs) / len(rs)} for k, rs in bucket.items()]
+-    write_csv(out / "prediction_errors.csv", summary)
+-
+-
+-def main(cfg):
+-    OmegaConf.resolve(cfg)
+-    torch.set_num_threads(cfg.runtime.threads)
+-    cfg.forge.store = str(absolute(cfg.forge.store))
+-    tracking = start_run(cfg)
+-    out = absolute(cfg.information_audit.results)
+-    out.mkdir(parents=True, exist_ok=True)
+-    OmegaConf.save(cfg, out / "config.yaml")
+-    start = time.monotonic()
+-    stats = count(cfg, out)
+-    rows = merge(cfg, out, stats)
+-    analyze(cfg, out, rows)
+-    save_json(out / "runtime.json", {"seconds": time.monotonic() - start})
+-    tracking.finish({"arms": len(stats) // 4 - 1})
+-    return 0
+-
+-
+-if __name__ == "__main__":
+-    import sys
+-    from forge import run
+-    from ..io import ROOT
+-    run("lion.exp.information_audit", sys.argv[1:], main_module="information_audit",
+-        config_dir=str(ROOT / "conf"), config_name="information_audit")
+diff --git a/lion/exp/language_checks.py b/lion/exp/language_checks.py
+deleted file mode 100644
+index 34e0e7d..0000000
+--- a/lion/exp/language_checks.py
++++ /dev/null
+@@ -1,462 +0,0 @@
+-"""Paradigm, frequency-tail, and ambiguity checks across tasks."""
+-import csv
+-import json
+-import math
+-from collections import defaultdict
+-
+-import torch
+-from torch.utils.data import DataLoader
+-from transformers import AutoTokenizer
+-
+-from ..encoder import load_masked_encoder
+-from ..eval import f1_from_counts, grouped_counts, paired_summary, predict_tokens, rowkeys, slice_metrics
+-from ..io import absolute, launch, load_pt, make_main, read_csv, save_json, write_csv
+-from ..pools import mlm_vocab_mask
+-from ..runtime import autocast
+-from ..tasks import LABELS, SHARED_NER, ambiguity_categories, collect_metadata, shared_mapping, word_counts
+-
+-
+-def _root(cfg):
+-    return absolute(cfg.language_checks.results)
+-
+-
+-def _bins(f):
+-    return torch.bucketize(f, torch.tensor([0, 1, 3, 7, 15, 31]), right=False)
+-
+-
+-def _corr(x, y, rank=False):
+-    if len(x) < 2:
+-        return None, "fewer than 2 points"
+-    if rank:
+-        def ranks(v):
+-            _, inv, n = v.unique(sorted=True, return_inverse=True, return_counts=True)
+-            return (n.cumsum(0) - n.double() / 2)[inv]
+-        x, y = ranks(x), ranks(y)
+-    dx, dy = x - x.mean(), y - y.mean()
+-    den = float(dx.norm() * dy.norm())
+-    return (float(dx @ dy / den), None) if den > 0 else (None, "constant vector")
+-
+-
+-def _isotonic(y):
+-    blocks = []
+-    for i, value in enumerate(y.tolist()):
+-        blocks.append([i, i + 1, value, 1])
+-        while len(blocks) > 1 and blocks[-2][2] < blocks[-1][2]:
+-            right, left = blocks.pop(), blocks.pop()
+-            w = left[3] + right[3]
+-            blocks.append([left[0], right[1], (left[2] * left[3] + right[2] * right[3]) / w, w])
+-    fitted = torch.empty_like(y)
+-    for start, end, value, _ in blocks:
+-        fitted[start:end] = value
+-    return fitted
+-
+-
+-def prepare(cfg, output):
+-    cache = load_pt(absolute(cfg.evaluation_cache))
+-    training = load_pt(absolute(cfg.originals_dir) / "raw.pt")
+-    forms, tests, sources, rows = collect_metadata(cfg, cache, absolute(cfg.originals_dir), return_rows=True)
+-    vocab = {}
+-    train = torch.tensor([vocab.setdefault(w, len(vocab)) for w in forms])
+-    test_ids = {k: torch.tensor([vocab.setdefault(w, len(vocab)) for w in wlist]) for k, wlist in tests.items()}
+-    V, K = len(vocab), len(cache["labels"])
+-    counts = word_counts(train, training["y"], K, V)
+-    mapping = shared_mapping(cache["labels"])
+-    shared = torch.zeros(V, len(SHARED_NER), dtype=torch.long).scatter_add_(1, mapping[None].expand(V, -1), counts)
+-    frequency = counts.sum(-1)
+-
+-    scorer = load_pt(absolute(cfg.natural_pairs_predictions))
+-    native_keys = rowkeys(cache["sets"]["id"]["data"]["sentence"], cfg.encoder.max_length)
+-    old_keys = rowkeys(scorer["sentence"], cfg.encoder.max_length)
+-    pos = torch.searchsorted(old_keys, native_keys)
+-    avail = (pos < len(old_keys)) & (old_keys[pos.clamp_max(len(old_keys) - 1)] == native_keys)
+-    A = torch.full((len(native_keys),), -1, dtype=torch.long)
+-    A[avail] = scorer["prediction"][pos[avail]]
+-
+-    samples, datasets = [], {}
+-    rng = torch.Generator().manual_seed(cfg.language_checks.seed)
+-    for split, item in cache["sets"].items():
+-        target = item["target"]
+-        space = "native" if split == "id" else "shared"
+-        local_counts = counts if space == "native" else shared
+-        majority, fallback = local_counts.argmax(-1), int(local_counts.sum(0).argmax())
+-        word = test_ids[split]
+-        freq = frequency[word]
+-        raw, _ = ambiguity_categories(local_counts, 0.0)
+-        robust, _ = ambiguity_categories(local_counts, 0.1)
+-        raw, robust = raw[word], robust[word]
+-        fb = _bins(freq)
+-        stratum = fb * 4 + (raw == 2).long() * 2 + (robust == 2).long()
+-        groups = stratum.unique(sorted=True)
+-        size = min(cfg.language_checks.sample_per_test, len(word))
+-        quota = size // len(groups)
+-        selected = torch.cat([(stratum == g).nonzero().flatten()[torch.randperm(int((stratum == g).sum()), generator=rng)[:quota]] for g in groups])
+-        remaining = torch.ones(len(word), dtype=torch.bool)
+-        remaining[selected] = False
+-        extra = remaining.nonzero().flatten()
+-        selected = torch.cat((selected, extra[torch.randperm(len(extra), generator=rng)[:size - len(selected)]])).sort().values
+-        lengths = torch.tensor([len(r["words"]) for r in rows[split]])
+-        end = lengths.cumsum(0)
+-        start = end - lengths
+-        owner = torch.searchsorted(end, selected, right=True)
+-        gold = item["data"]["y"] if space == "native" else shared_mapping(LABELS[target])[item["data"]["y"]]
+-        for index, o in zip(selected.tolist(), owner.tolist()):
+-            r = rows[split][o]
+-            f = index - int(start[o])
+-            wid = torch.tensor(r["word_ids"])
+-            positions = (wid == f).nonzero().flatten()
+-            original = torch.tensor(r["ids"])
+-            lo, hi = int(positions[0]), int(positions[-1]) + 1
+-            samples.append({
+-                "sample_id": len(samples), "split": split, "dataset": target, "space": space,
+-                "token_index": index, "sentence_index": o, "focal": f, "word": tests[split][index],
+-                "frequency": int(freq[index]), "frequency_bin": int(fb[index]),
+-                "raw_ambiguous": bool(raw[index] == 2), "robust_ambiguous": bool(robust[index] == 2),
+-                "gold": int(gold[index]),
+-                "identity": int(majority[word[index]]) if frequency[word[index]] else fallback,
+-                "A_prediction": int(A[index]) if split == "id" else -1,
+-                "sentence": " ".join(r["words"]),
+-                "masked_sentence": " ".join(r["words"][:f] + ["[MASK]"] + r["words"][f + 1:]),
+-                "ids": torch.cat((original[:lo], torch.tensor([103]), original[hi:])),
+-                "mask_position": lo,
+-            })
+-        datasets[split] = {
+-            "dataset": target, "space": space, "word_ids": word, "frequency": freq,
+-            "raw_category": raw, "robust_category": robust, "gold": gold,
+-            "stratum": stratum, "selected": selected,
+-        }
+-    torch.save({
+-        "train_word": train, "forms": forms, "lookup": vocab, "counts": counts,
+-        "shared_counts": shared, "frequency": frequency, "mapping": mapping,
+-        "labels": cache["labels"], "datasets": datasets,
+-    }, output / "reference.pt")
+-    torch.save(samples, output / "sample.pt")
+-    write_csv(output / "token_sample.csv", [{k: v for k, v in r.items() if k != "ids"} for r in samples])
+-    save_json(output / "sources.json", {"metadata_sources": sources})
+-    return {"samples": len(samples)}
+-
+-
+-def _collate_masked(rows):
+-    width = max(len(r["ids"]) for r in rows)
+-    ids = torch.zeros(len(rows), width, dtype=torch.long)
+-    attention = torch.zeros_like(ids, dtype=torch.bool)
+-    for i, r in enumerate(rows):
+-        ids[i, :len(r["ids"])] = r["ids"]
+-        attention[i, :len(r["ids"])] = True
+-    return ids, attention, torch.tensor([r["mask_position"] for r in rows]), [r["sample_id"] for r in rows]
+-
+-
+-def _metrics(pred, gold):
+-    pred, gold = torch.as_tensor(pred), torch.as_tensor(gold)
+-    correct = pred == gold
+-    tp = int((correct & (gold != 0)).sum())
+-    fp = int((~correct & (pred > 0)).sum())
+-    fn = int((~correct & (gold != 0)).sum())
+-    return {
+-        "n": len(gold),
+-        "accuracy": float(correct.double().mean()) if len(gold) else None,
+-        "non_O_micro_f1": f1_from_counts(tp, fp, fn) if len(gold) else None,
+-        "tp": tp, "fp": fp, "fn": fn, "abstentions": int((pred < 0).sum()),
+-    }
+-
+-
+-@torch.no_grad()
+-def paradigm(cfg, output):
+-    reference = load_pt(_root(cfg) / "prepare" / "reference.pt")
+-    sample = load_pt(_root(cfg) / "prepare" / "sample.pt")
+-    tokenizer = AutoTokenizer.from_pretrained(cfg.encoder.name, local_files_only=True)
+-    encoder = load_masked_encoder(cfg)
+-    allowed, tokens = mlm_vocab_mask(tokenizer, "cpu", roundtrip=False)
+-    known = torch.tensor([reference["lookup"].get(t, -1) for t in tokens])
+-    voting = allowed & (known >= 0)
+-    voting &= reference["frequency"][known.clamp_min(0)] > 0
+-    labels_by_space = {
+-        space: counts.argmax(-1)[known.clamp_min(0)]
+-        for space, counts in [("native", reference["counts"]), ("shared", reference["shared_counts"])]
+-    }
+-    out = {}
+-    fh = (output / "mlm_top50.csv").open("w", newline="")
+-    writer = csv.DictWriter(fh, fieldnames=[
+-        "sample_id", "dataset", "rank", "filler", "whole_word_probability",
+-        "full_vocab_probability", "training_frequency", "majority_native", "majority_shared", "receives_vote",
+-    ])
+-    writer.writeheader()
+-    loader = DataLoader(sample, batch_size=cfg.language_checks.mlm_batch_size, collate_fn=_collate_masked, num_workers=cfg.runtime.workers)
+-    for ids, attention, positions, indices in loader:
+-        with autocast(cfg):
+-            logits = encoder(ids.to(cfg.runtime.device), attention.to(cfg.runtime.device), positions.to(cfg.runtime.device), mlm=True)["logits"].float().cpu()
+-        full = logits.softmax(-1)
+-        whole = logits.masked_fill(~allowed, -torch.inf).softmax(-1)
+-        mass, whole_mass = whole[:, voting].sum(-1), full[:, allowed].sum(-1)
+-        top_p, top_ix = whole.topk(cfg.language_checks.top_k, -1)
+-        top_vote = voting[top_ix]
+-        top_mass = (top_p * top_vote).sum(-1)
+-        for space, K in [("native", len(reference["labels"])), ("shared", len(SHARED_NER))]:
+-            lab = labels_by_space[space]
+-            score = torch.zeros(len(ids), K).scatter_add_(1, lab[None].expand(len(ids), -1), whole * voting)
+-            top_score = torch.zeros(len(ids), K).scatter_add_(1, lab[top_ix], top_p * top_vote)
+-            score[mass > 0] /= mass[mass > 0, None]
+-            top_score[top_mass > 0] /= top_mass[top_mass > 0, None]
+-            pred, top_pred = score.argmax(-1), top_score.argmax(-1)
+-            pred[mass == 0], top_pred[top_mass == 0] = -1, -1
+-            for i, index in enumerate(indices):
+-                if sample[index]["space"] == space:
+-                    out[index] = {
+-                        "paradigm": int(pred[i]), "top50": int(top_pred[i]),
+-                        "vote_mass": float(mass[i]), "top50_vote_mass": float(top_mass[i]),
+-                        "top50_total_mass": float(top_p[i].sum()),
+-                        "whole_word_mass_of_full_vocab": float(whole_mass[i]),
+-                        "full_vocab_vote_mass": float(full[i, voting].sum()),
+-                        "most_likely_filler": tokens[int(top_ix[i, 0])],
+-                    }
+-        for i, index in enumerate(indices):
+-            for rank, (tok, p) in enumerate(zip(top_ix[i].tolist(), top_p[i].tolist()), 1):
+-                writer.writerow({
+-                    "sample_id": index, "dataset": sample[index]["dataset"], "rank": rank,
+-                    "filler": tokens[tok], "whole_word_probability": p, "full_vocab_probability": float(full[i, tok]),
+-                    "training_frequency": int(reference["frequency"][known[tok]]) if known[tok] >= 0 else 0,
+-                    "majority_native": int(labels_by_space["native"][tok]) if voting[tok] else "",
+-                    "majority_shared": int(labels_by_space["shared"][tok]) if voting[tok] else "",
+-                    "receives_vote": bool(voting[tok]),
+-                })
+-    fh.close()
+-    rows = [{k: v for k, v in r.items() if k != "ids"} | out[r["sample_id"]] for r in sample]
+-    write_csv(output / "token_predictions.csv", rows)
+-
+-    tables, failures, confusions, examples, hypotheses = [], [], [], [], []
+-    rng = torch.Generator().manual_seed(cfg.language_checks.seed)
+-    for dataset in dict.fromkeys(r["dataset"] for r in rows):
+-        ds = [r for r in rows if r["dataset"] == dataset]
+-        gold = torch.tensor([r["gold"] for r in ds])
+-        p = torch.tensor([r["paradigm"] for r in ds])
+-        word = torch.tensor([r["identity"] for r in ds])
+-        names = reference["labels"] if ds[0]["space"] == "native" else SHARED_NER
+-        for definition, ambkey in [("raw", "raw_ambiguous"), ("labels_at_least_10pct", "robust_ambiguous")]:
+-            amb = torch.tensor([r[ambkey] for r in ds])
+-            err = p != gold
+-            fb = torch.tensor([r["frequency_bin"] for r in ds])
+-            unseen, unambig = fb == 0, (~amb) & (fb != 0)
+-            gaps = [(g, abs(float((p[(fb == g) & unambig] == gold[(fb == g) & unambig]).double().mean()
+-                                  - (word[(fb == g) & unambig] == gold[(fb == g) & unambig]).double().mean())))
+-                    for g in range(1, 7) if ((fb == g) & unambig).any()]
+-            frequent = next((v for g, v in gaps if g == 6), None)
+-            closest = frequent is not None and frequent <= min(v for _, v in gaps) + 1e-12
+-            unseen_gain = float(((p[unseen] == gold[unseen]).double() - (word[unseen] == gold[unseen]).double()).mean())
+-            amb_share = float(amb.double().mean())
+-            err_amb_share = float(amb[err].double().mean()) if err.any() else 0.0
+-            hypotheses.append({
+-                "dataset": dataset, "definition": definition, "unseen_accuracy_gain": unseen_gain,
+-                "unseen_beats_identity": unseen_gain > 0, "frequent_unambiguous_abs_accuracy_gap": frequent,
+-                "frequent_unambiguous_closest": closest, "ambiguous_share_sample": amb_share,
+-                "ambiguous_share_paradigm_errors": err_amb_share,
+-                "error_overrepresentation": err_amb_share > amb_share,
+-                "PASS": unseen_gain > 0 and closest and err_amb_share > amb_share,
+-            })
+-            for partition, groups in [
+-                ("all", [("all", torch.ones(len(ds), dtype=torch.bool))]),
+-                ("frequency", [(cfg.language_checks.frequency_names[g], fb == g) for g in range(7)]),
+-                ("ambiguity", [("unseen", unseen), ("seen_unambiguous", unambig), ("seen_ambiguous", amb)]),
+-            ]:
+-                for group, mask in groups:
+-                    for model, key in [("paradigm", "paradigm"), ("top50", "top50"), ("identity", "identity"), ("A", "A_prediction")]:
+-                        pred = torch.tensor([r[key] for r in ds])
+-                        selected = mask & (pred >= 0 if model == "A" else torch.ones(len(ds), dtype=torch.bool))
+-                        mkey = "top50_vote_mass" if model == "top50" else "vote_mass"
+-                        tables.append({
+-                            "dataset": dataset, "definition": definition, "partition": partition,
+-                            "group": group, "model": model, "sample_n": int(mask.sum()), "available_n": int(selected.sum()),
+-                            **_metrics(pred[selected], gold[selected]),
+-                            "mean_vote_mass": sum(ds[i][mkey] for i in selected.nonzero().flatten().tolist()) / int(selected.sum()) if selected.any() else None,
+-                        })
+-        for pright in (False, True):
+-            for wright in (False, True):
+-                mask = ((p == gold) == pright) & ((word == gold) == wright)
+-                indices = mask.nonzero().flatten()
+-                cell = f"paradigm_{'right' if pright else 'wrong'}__word_{'right' if wright else 'wrong'}"
+-                failures.append({"dataset": dataset, "cell": cell, "n": len(indices)})
+-                for model, pred in [("paradigm", p), ("identity", word)]:
+-                    for (g, z), count in zip(*torch.unique(torch.stack((gold[mask], pred[mask]), 1), dim=0, return_counts=True)):
+-                        confusions.append({"dataset": dataset, "cell": cell, "model": model, "gold": names[int(g)], "prediction": names[int(z)] if z >= 0 else "ABSTAIN", "n": int(count)})
+-                for i in indices[torch.randperm(len(indices), generator=rng)[:20]].tolist():
+-                    examples.append({**ds[i], "cell": cell, "gold_name": names[int(gold[i])]})
+-    write_csv(output / "metrics.csv", tables)
+-    write_csv(output / "failure_cells.csv", failures)
+-    write_csv(output / "confusions.csv", confusions)
+-    write_csv(output / "failure_examples.csv", examples)
+-    write_csv(output / "hypothesis_A.csv", hypotheses)
+-    return {"samples": len(rows)}
+-
+-
+-def tail(cfg, output):
+-    reference = load_pt(_root(cfg) / "prepare" / "reference.pt")
+-    rows, rates = [], []
+-    tfreq = reference["frequency"]
+-    singleton_types, N = int((tfreq == 1).sum()), int(tfreq.sum())
+-    for split, d in reference["datasets"].items():
+-        freq = d["frequency"]
+-        rates.append({
+-            "dataset": d["dataset"], "tokens": len(freq),
+-            "unseen_rate": float((freq == 0).double().mean()),
+-            "singleton_rate": float((freq == 1).double().mean()),
+-            "Good_Turing_N1": singleton_types, "training_N": N,
+-            "Good_Turing_missing_mass": singleton_types / N if split == "id" else None,
+-        })
+-    write_csv(output / "coverage.csv", rates)
+-    runs = [("matched", absolute(cfg.matched_results), [0, 1, 2, 3, 4]),
+-            ("size_grid", absolute(cfg.historical_results), [0, 1, 2])]
+-    for run, path, seeds in runs:
+-        for seed in seeds:
+-            for split, d in reference["datasets"].items():
+-                cached = load_pt(path / "test" / f"seed{seed}_{split}.pt")
+-                pred = predict_tokens(cached["logits"], None if d["space"] == "native" else reference["mapping"])
+-                gold, fb, heads = d["gold"], _bins(d["frequency"]), cached["heads"]
+-                base = list(heads).index("baseline")
+-                partitions = [
+-                    ("frequency", "none", fb, list(cfg.language_checks.frequency_names)),
+-                    ("tail_endpoints", "none", torch.where(d["frequency"] <= 1, 0, torch.where(d["frequency"] >= 32, 1, -1)), ["freq_0_1", "freq_32plus"]),
+-                    ("bands", "none", torch.where(d["frequency"] == 0, 0, torch.where(d["frequency"] <= 7, 1, 2)), ["unseen", "rare_1_7", "frequent_8plus"]),
+-                ]
+-                for definition, key in [("raw", "raw_category"), ("labels_at_least_10pct", "robust_category")]:
+-                    cat = d[key]
+-                    grp = torch.where(d["frequency"] == 0, 0, torch.where(d["frequency"] <= 7, torch.where(cat == 2, 2, 1), torch.where(cat == 2, 4, 3)))
+-                    partitions.append(("frequency_ambiguity", definition, grp, ["unseen", "rare_unambiguous", "rare_ambiguous", "frequent_unambiguous", "frequent_ambiguous"]))
+-                for partition, definition, grp, names in partitions:
+-                    for subset in ("all_tokens", "gold_entity_tokens"):
+-                        sel = grp if subset == "all_tokens" else torch.where(gold != 0, grp, -1)
+-                        c = grouped_counts(pred, gold, sel, len(names))
+-                        for h, head in enumerate(heads):
+-                            for g, name in enumerate(names):
+-                                rows.append({"run": run, "seed": seed, "arm": head, "dataset": d["dataset"], "partition": partition, "definition": definition, "subset": subset, "bin": name, **slice_metrics(c, h, g, base)})
+-    write_csv(output / "per_seed.csv", rows)
+-    summary = paired_summary(rows, ["run", "arm", "dataset", "partition", "definition", "subset", "bin"], ["accuracy", "token_micro_f1", "accuracy_gain", "token_f1_gain"])
+-    write_csv(output / "summary.csv", summary)
+-    fits, fit_rows, hyp = [], [], []
+-    groups = defaultdict(list)
+-    for r in summary:
+-        if r["arm"] != "baseline" and r["partition"] == "frequency":
+-            groups[r["run"], r["arm"], r["dataset"], r["subset"]].append(r)
+-    datasets = {v["dataset"]: v for v in reference["datasets"].values()}
+-    for key, values in groups.items():
+-        values.sort(key=lambda r: list(cfg.language_checks.frequency_names).index(r["bin"]))
+-        freq = datasets[key[2]]["frequency"]
+-        midpoints = [0.0, 1.0, 2.5, 5.5, 11.5, 23.5, float(freq[freq >= 32].double().mean())]
+-        for metric in ("accuracy_gain", "token_f1_gain"):
+-            avail = [r for r in values if r[metric + "_mean"] is not None]
+-            y = torch.tensor([r[metric + "_mean"] for r in avail], dtype=torch.double)
+-            fit = _isotonic(y)
+-            violations = int((y[1:] > y[:-1]).sum())
+-            fits.append({"run": key[0], "arm": key[1], "dataset": key[2], "subset": key[3], "metric": metric, "RMSE": float((y - fit).square().mean().sqrt()), "observed_adjacent_increases": violations, "non_monotone_observed": violations > 0})
+-            for r, obs, fitted in zip(avail, y.tolist(), fit.tolist()):
+-                fit_rows.append({"run": key[0], "arm": key[1], "dataset": key[2], "subset": key[3], "metric": metric, "bin": r["bin"], "frequency_representative": midpoints[list(cfg.language_checks.frequency_names).index(r["bin"])], "observed_gain": obs, "fitted_gain": fitted, "residual": obs - fitted})
+-    write_csv(output / "fits.csv", fits)
+-    write_csv(output / "fit_residuals.csv", fit_rows)
+-    for run, arm, dataset in sorted({(r["run"], r["arm"], r["dataset"]) for r in summary if r["arm"] != "baseline"}):
+-        for metric in ("accuracy_gain", "token_f1_gain"):
+-            by = {r["bin"]: r for r in summary if (r["run"], r["arm"], r["dataset"], r["partition"], r["subset"]) == (run, arm, dataset, "tail_endpoints", "all_tokens")}
+-            low, high = by["freq_0_1"][metric + "_mean"], by["freq_32plus"][metric + "_mean"]
+-            hyp.append({"run": run, "arm": arm, "dataset": dataset, "metric": metric, "gain_0_1": low, "gain_32plus": high, "tail_exceeds_head": low is not None and high is not None and low > high})
+-    write_csv(output / "hypothesis_B.csv", hyp)
+-    return {"rows": len(rows)}
+-
+-
+-def frequency(cfg, output):
+-    reference = load_pt(_root(cfg) / "prepare" / "reference.pt")
+-    raw = load_pt(absolute(cfg.originals_dir) / "raw.pt")
+-    word = reference["train_word"]
+-    V = int(word.max()) + 1
+-    n = reference["counts"][:V].sum(-1)
+-    feat = raw["features"][:, 0] if raw["features"].ndim == 3 else raw["features"]
+-    sums = torch.zeros(V, feat.shape[-1], dtype=torch.double)
+-    squares = torch.zeros(V, dtype=torch.double)
+-    for start in range(0, len(word), 4096):
+-        x = feat[start:start + 4096].double()
+-        w = word[start:start + 4096]
+-        sums.index_add_(0, w, x)
+-        squares.index_add_(0, w, x.square().sum(-1))
+-    dispersion = (squares / n - sums.div(n[:, None]).square().sum(-1)).clamp_min(0)
+-    fb = _bins(n)
+-    rows, correlations = [], []
+-    for space, counts in [("native", reference["counts"][:V]), ("shared", reference["shared_counts"][:V])]:
+-        for threshold in (0.0, 0.1):
+-            cats, _ = ambiguity_categories(counts, threshold)
+-            trim = counts.double() if threshold == 0 else counts.double() * (counts.double() >= threshold * n[:, None])
+-            p = trim / trim.sum(-1, keepdim=True)
+-            entropy = -torch.special.xlogy(p, p).sum(-1)
+-            defn = "raw" if threshold == 0 else "labels_at_least_10pct"
+-            for g in range(1, 7):
+-                mask = fb == g
+-                eligible = mask & (n >= 2)
+-                rows.append({"space": space, "definition": defn, "bin": cfg.language_checks.frequency_names[g], "types": int(mask.sum()), "ambiguous_share": float((cats[mask] == 2).double().mean()), "mean_label_entropy_nats": float(entropy[mask].mean()), "dispersion_eligible_types": int(eligible.sum()), "mean_within_word_squared_distance": float(dispersion[eligible].mean()) if eligible.any() else None})
+-            chosen = [r for r in rows if r["space"] == space and r["definition"] == defn]
+-            for metric in ("ambiguous_share", "mean_label_entropy_nats", "mean_within_word_squared_distance"):
+-                valid = [(i, r) for i, r in enumerate(chosen) if r[metric] is not None]
+-                x = torch.tensor([i for i, _ in valid], dtype=torch.double)
+-                y = torch.tensor([r[metric] for _, r in valid], dtype=torch.double)
+-                corr, reason = _corr(x, y, True)
+-                correlations.append({"space": space, "definition": defn, "metric": metric, "frequency_bin_Spearman": corr, "undefined_reason": reason, "strictly_nondecreasing_observed": bool((y[1:] >= y[:-1]).all())})
+-    write_csv(output / "training_frequency.csv", rows)
+-    write_csv(output / "frequency_trends.csv", correlations)
+-    return {"training_types": V}
+-
+-
+-def report(cfg, output):
+-    truth = lambda v: v is True or v == "True"
+-    verdict = lambda flags: "PASS" if all(flags) else "FAIL" if not any(flags) else "MIXED"
+-    a = read_csv(_root(cfg) / "paradigm" / "hypothesis_A.csv")
+-    b = read_csv(_root(cfg) / "tail" / "hypothesis_B.csv")
+-    summary = read_csv(_root(cfg) / "tail" / "summary.csv")
+-    rows = read_csv(_root(cfg) / "tail" / "per_seed.csv")
+-    trends = read_csv(_root(cfg) / "frequency" / "frequency_trends.csv")
+-    raw_a = [r for r in a if r["definition"] == "raw"]
+-    status_A = verdict([truth(r["PASS"]) for r in raw_a])
+-    decisions = {}
+-    outcomes_B = []
+-    for metric in ("accuracy_gain", "token_f1_gain"):
+-        arms = sorted({(r["run"], r["arm"]) for r in b})
+-        success = [sum(truth(r["tail_exceeds_head"]) for r in b if (r["run"], r["arm"], r["metric"]) == (run, arm, metric)) > len([r for r in b if (r["run"], r["arm"], r["metric"]) == (run, arm, metric)]) / 2 for run, arm in arms]
+-        outcomes_B.append(sum(success) > len(success) / 2)
+-        decisions[metric] = {"arms_passing_majority_targets": sum(success), "arms": len(success), "passes": outcomes_B[-1]}
+-    status_B = verdict(outcomes_B)
+-    trend_pass = all(r["frequency_bin_Spearman"] and float(r["frequency_bin_Spearman"]) > 0 for r in trends if r["space"] == "native")
+-    selected_arms = sorted({(r["run"], r["arm"]) for r in summary if (r["run"] == "matched" and "_FLIP" in r["arm"]) or (r["run"] == "size_grid" and r["arm"] in ("uniform", "lambda0.001", "lambda0.01", "greedy"))})
+-    datasets = sorted({r["dataset"] for r in summary})
+-    contrasts = []
+-    for run, arm in selected_arms:
+-        for dataset in datasets:
+-            for defn in ("raw", "labels_at_least_10pct"):
+-                for metric in ("accuracy_gain", "token_f1_gain"):
+-                    sel = [r for r in rows if (r["run"], r["arm"], r["dataset"], r["partition"], r["definition"], r["subset"]) == (run, arm, dataset, "frequency_ambiguity", defn, "all_tokens") and r["bin"] in ("frequent_ambiguous", "frequent_unambiguous")]
+-                    diff = []
+-                    for seed in sorted({r["seed"] for r in sel}):
+-                        one = {r["bin"]: r for r in sel if r["seed"] == seed}
+-                        if one["frequent_ambiguous"][metric] and one["frequent_unambiguous"][metric]:
+-                            diff.append(float(one["frequent_ambiguous"][metric]) - float(one["frequent_unambiguous"][metric]))
+-                    v = torch.tensor(diff, dtype=torch.double)
+-                    contrasts.append({"run": run, "arm": arm, "dataset": dataset, "definition": defn, "metric": metric, "ambiguous_minus_unambiguous_gain": float(v.mean()) if len(v) else None, "ambiguous_gain_larger": bool(v.mean() > 0) if len(v) else None})
+-    counts_C = []
+-    for defn in ("raw", "labels_at_least_10pct"):
+-        for metric in ("accuracy_gain", "token_f1_gain"):
+-            sel = [r for r in contrasts if r["definition"] == defn and r["metric"] == metric]
+-            cnt = sum(r["ambiguous_gain_larger"] is True for r in sel)
+-            counts_C.append({"definition": defn, "metric": metric, "comparisons": len(sel), "ambiguous_better": cnt, "passes_majority": cnt > len(sel) / 2})
+-    context_pass = all(r["passes_majority"] for r in counts_C)
+-    mention_bands = []
+-    for dataset in datasets:
+-        for metric in ("accuracy_gain", "token_f1_gain"):
+-            sel = [r for r in summary if (r["run"], r["arm"], r["dataset"], r["partition"], r["subset"]) == ("matched", "MENTION", dataset, "bands", "all_tokens") and r[metric + "_mean"]]
+-            winner = max(sel, key=lambda r: float(r[metric + "_mean"]))
+-            mention_bands.append({"dataset": dataset, "metric": metric, "best_band": winner["bin"], "best_gain": float(winner[metric + "_mean"]), "best_is_unseen_or_rare": winner["bin"] != "frequent_8plus"})
+-    mention_pass = sum(r["best_is_unseen_or_rare"] for r in mention_bands if r["metric"] == "token_f1_gain") > len(datasets) / 2
+-    status_C = verdict([trend_pass, context_pass, mention_pass])
+-    write_csv(output / "hypothesis_C_contrasts.csv", contrasts)
+-    write_csv(output / "hypothesis_C_counts.csv", counts_C)
+-    write_csv(output / "MENTION_bands.csv", mention_bands)
+-    save_json(output / "decisions.json", {"A": status_A, "B": status_B, "C": status_C, "B_details": decisions})
+-    (output / "RESULTS.md").write_text(f"H_A: {status_A}\nH_B: {status_B}\nH_C: {status_C}\n")
+-    return {"A": status_A, "B": status_B, "C": status_C}
+-
+-
+-HANDLERS = {"prepare": prepare, "frequency": frequency, "tail": tail, "paradigm": paradigm, "report": report}
+-main = make_main(HANDLERS, _root)
+-
+-if __name__ == "__main__":
+-    launch("lion.exp.language_checks", "language_checks", list(HANDLERS))
+diff --git a/lion/exp/paradigm_swaps.py b/lion/exp/paradigm_swaps.py
+deleted file mode 100644
+index dd1a4f4..0000000
+--- a/lion/exp/paradigm_swaps.py
++++ /dev/null
+@@ -1,241 +0,0 @@
+-"""Fixed-size scorer-free paradigm swaps across sequence labelling tasks."""
+-import math
+-from collections import defaultdict
+-
+-import torch
+-from torch.utils.data import DataLoader
+-from transformers import AutoTokenizer
+-
+-from ..encoder import load_masked_encoder
+-from ..eval import pair_counts, paired_summary, predict_tokens, grouped_counts, slice_metrics, rowkeys
+-from ..io import absolute, launch, load_pt, make_main, read_csv, save_json, write_csv
+-from ..pools import encode_words, evaluate_readout_dir, fit_readouts, mlm_vocab_mask, sequential_mlm_fill
+-from ..runtime import autocast
+-from ..tasks import LABELS, TASKS, shared_mapping
+-
+-
+-def _root(cfg):
+-    return absolute(cfg.paradigm_swaps.results)
+-
+-
+-def _template(row, start, end, mask_id):
+-    original, wid = row["ids"].long(), row["word_ids"]
+-    left = (wid == start).nonzero()[0, 0]
+-    right = (wid == end - 1).nonzero()[-1, 0] + 1
+-    return torch.cat((original[:left], torch.full((end - start,), mask_id), original[right:])), int(left)
+-
+-
+-def _encode_words(tokenizer, row, start, end, replacement, task):
+-    words = row["words"][:start] + replacement + row["words"][end:]
+-    encoded = tokenizer(words, is_split_into_words=True, add_special_tokens=True,
+-                        truncation=True, max_length=tokenizer.model_max_length)
+-    wid = encoded.word_ids()
+-    kept = max(w for w in wid if w is not None) + 1
+-    return {
+-        "ids": torch.tensor(encoded["input_ids"]),
+-        "word_ids": torch.tensor([-1 if w is None else w for w in wid]),
+-        "words": words[:kept],
+-        "source_id": row["source_id"],
+-        "start": start,
+-        "end": start + len(replacement),
+-        "label": int(row["gold"][task][start]),
+-        "original_words": row["words"],
+-        "original_ids": row["ids"].clone(),
+-    }
+-
+-
+-@torch.no_grad()
+-def generate(cfg, out):
+-    task = cfg.paradigm_swaps.task
+-    originals = load_pt(absolute(cfg.paradigm_swaps.originals))
+-    lex = load_pt(absolute(cfg.paradigm_swaps.lexicon))
+-    anchors = load_pt(absolute(cfg.paradigm_swaps.mention_anchors))
+-    tokenizer = AutoTokenizer.from_pretrained(cfg.encoder.name, use_fast=True, local_files_only=True)
+-    encoder = load_masked_encoder(cfg)
+-    allowed, _ = mlm_vocab_mask(tokenizer, cfg.runtime.device, roundtrip=True)
+-    mask_id = tokenizer.mask_token_id
+-    N = cfg.paradigm_swaps.count
+-    rng = torch.Generator(device=cfg.runtime.device).manual_seed(cfg.paradigm_swaps.seed)
+-    cpu = torch.Generator().manual_seed(cfg.paradigm_swaps.seed)
+-    all_pools, generation = {}, []
+-
+-    for arm in list(cfg.paradigm_swaps.arms)[:2]:
+-        records, total, attempts, identities, risk_rejected, cursor = [], 0, 0, 0, 0, 0
+-        while total < N or cursor < len(anchors):
+-            batch = []
+-            step = len(anchors) - cursor if cursor < len(anchors) else N - total
+-            for _ in range(min(cfg.paradigm_swaps.generation_batch_size, step)):
+-                a = anchors[cursor] if cursor < len(anchors) else anchors[int(torch.randint(len(anchors), (1,), generator=cpu))]
+-                cursor += 1
+-                row = originals[a["source_id"]]
+-                ids, start = _template(row, a["start"], a["end"], mask_id)
+-                batch.append({"ids": ids, "mask_start": start, "slots": a["end"] - a["start"], "anchor": a})
+-            pending = batch
+-            while pending:
+-                fills = sequential_mlm_fill(encoder, pending, allowed, cfg, rng, cfg.paradigm_swaps.generation_batch_size)
+-                retry = []
+-                for t, fill in zip(pending, fills):
+-                    attempts += 1
+-                    a = t["anchor"]
+-                    row = originals[a["source_id"]]
+-                    replacement = tokenizer.convert_ids_to_tokens(fill.tolist())
+-                    if replacement == row["words"][a["start"]:a["end"]]:
+-                        identities += 1
+-                        continue
+-                    risk = any(w in lex["lookup"] and int(lex["counts"][lex["lookup"][w]].sum()) > 0
+-                               and int(lex["counts"][lex["lookup"][w]].argmax()) != a["label"] for w in replacement)
+-                    if arm.endswith("STRICT") and risk:
+-                        risk_rejected += 1
+-                        continue
+-                    r = _encode_words(tokenizer, row, a["start"], a["end"], replacement, task)
+-                    if r["end"] <= len(r["words"]):
+-                        records.append(r)
+-                        total += len(replacement)
+-                pending = retry
+-        all_pools[arm] = records
+-        generation.append({"arm": arm, "constructed_sentences": len(records), "fill_draws": attempts, "identity_rejections": identities, "lexicon_rejections": risk_rejected})
+-
+-    sids = list(originals)
+-    lengths = torch.tensor([len(originals[s]["words"]) for s in sids])
+-    ends = lengths.cumsum(0)
+-    starts = ends - lengths
+-    flat = torch.randint(int(ends[-1]), (N,), generator=cpu)
+-    owner = torch.searchsorted(ends, flat, right=True)
+-    token_anchors = [{"source_id": sids[o], "start": int(i - starts[o]), "end": int(i - starts[o]) + 1}
+-                     for i, o in zip(flat, owner.tolist())]
+-    pending = [(idx, {"ids": _template(originals[a["source_id"]], a["start"], a["end"], mask_id)[0],
+-                      "mask_start": _template(originals[a["source_id"]], a["start"], a["end"], mask_id)[1],
+-                      "slots": 1, "anchor": a})
+-               for idx, a in enumerate(token_anchors)]
+-    records, attempts, identities = {}, 0, 0
+-    while pending:
+-        fills = sequential_mlm_fill(encoder, [t for _, t in pending], allowed, cfg, rng, cfg.paradigm_swaps.generation_batch_size)
+-        retry = []
+-        for (index, t), fill in zip(pending, fills):
+-            attempts += 1
+-            a = t["anchor"]
+-            row = originals[a["source_id"]]
+-            replacement = tokenizer.convert_ids_to_tokens(fill.tolist())
+-            if replacement == row["words"][a["start"]:a["end"]]:
+-                identities += 1
+-                flat_new = int(torch.randint(int(ends[-1]), (1,), generator=cpu))
+-                o = int(torch.searchsorted(ends, torch.tensor(flat_new), right=True))
+-                f = flat_new - int(starts[o])
+-                a = {"source_id": sids[o], "start": f, "end": f + 1}
+-                token_anchors[index] = a
+-                ids, start = _template(originals[a["source_id"]], f, f + 1, mask_id)
+-                retry.append((index, {"ids": ids, "mask_start": start, "slots": 1, "anchor": a}))
+-                continue
+-            records[index] = _encode_words(tokenizer, row, a["start"], a["end"], replacement, task)
+-        pending = retry
+-    all_pools["PARADIGM_TOKEN"] = [records[i] for i in range(N)]
+-    generation.append({"arm": "PARADIGM_TOKEN", "constructed_sentences": N, "fill_draws": attempts, "identity_rejections": identities})
+-
+-    donors = defaultdict(list)
+-    for row in originals.values():
+-        for w, y in zip(row["words"], row["gold"][task].tolist()):
+-            donors[y].append(w)
+-    lwtr, attempts, identities = [], 0, 0
+-    for a in token_anchors:
+-        row = originals[a["source_id"]]
+-        options = donors[int(row["gold"][task][a["start"]])]
+-        while True:
+-            attempts += 1
+-            word = options[int(torch.randint(len(options), (1,), generator=cpu))]
+-            if word != row["words"][a["start"]]:
+-                break
+-            identities += 1
+-        lwtr.append(_encode_words(tokenizer, row, a["start"], a["end"], [word], task))
+-    all_pools["LWTR_TOKEN"] = lwtr
+-    generation.append({"arm": "LWTR_TOKEN", "constructed_sentences": N, "fill_draws": attempts, "identity_rejections": identities})
+-
+-    for arm, recs in all_pools.items():
+-        items = [(i, f) for i, r in enumerate(recs) for f in range(r["start"], r["end"])]
+-        select = torch.randperm(len(items), generator=torch.Generator().manual_seed(cfg.paradigm_swaps.seed))[:N]
+-        items = [items[i] for i in select.tolist()]
+-        torch.save({"records": recs, "items": items}, out / f"{arm}.pt")
+-        requested = defaultdict(list)
+-        for item, (i, f) in enumerate(items):
+-            requested[i].append((item, f))
+-        feature_rows, selected, offset = [], torch.empty(N, dtype=torch.long), 0
+-        for i, pairs in requested.items():
+-            r = recs[i]
+-            n = len(r["words"])
+-            feature_rows.append({**r, "focals": torch.arange(n)})
+-            for item, f in pairs:
+-                selected[item] = offset + f
+-            offset += n
+-        features = encode_words(encoder, feature_rows, cfg)[selected]
+-        labels = torch.tensor([recs[i]["label"] for i, _ in items])
+-        torch.save({"features": features, "y": labels}, out / f"{arm}_features.pt")
+-    write_csv(out / "generation_counts.csv", generation)
+-    return {"arms": len(all_pools), "count_per_arm": N}
+-
+-
+-def train(cfg, out):
+-    raw = load_pt(absolute(cfg.originals_dir) / "raw.pt")
+-    validation = load_pt(absolute(cfg.paradigm_swaps.validation))
+-    arms = list(cfg.paradigm_swaps.arms)
+-    aug = [load_pt(_root(cfg) / "generate" / f"{a}_features.pt") for a in arms]
+-    num_labels = len(LABELS[cfg.paradigm_swaps.task])
+-    return fit_readouts(raw, aug, validation, cfg, out, arms, num_labels, list(cfg.paradigm_swaps.seeds))
+-
+-
+-def test(cfg, out):
+-    cache = load_pt(absolute(cfg.evaluation_cache))
+-    arms = list(cfg.paradigm_swaps.arms)
+-    reuse_dir = absolute(cfg.matched_results) / "test" if cfg.paradigm_swaps.reuse_heads else None
+-    return evaluate_readout_dir(
+-        cfg, out, cache, arms, cfg.paradigm_swaps.task, list(cfg.paradigm_swaps.seeds),
+-        train_dir=_root(cfg) / "train", reuse_dir=reuse_dir,
+-        reuse_heads=list(cfg.paradigm_swaps.reuse_heads),
+-    )
+-
+-
+-def slices(cfg, out):
+-    ref = load_pt(absolute(cfg.language_checks_results) / "prepare" / "reference.pt")
+-    rows = []
+-    for seed in cfg.paradigm_swaps.seeds:
+-        for split, d in ref["datasets"].items():
+-            saved = load_pt(_root(cfg) / "test" / f"seed{seed}_{split}.pt")
+-            pred = predict_tokens(saved["logits"], None if d["space"] == "native" else ref["mapping"])
+-            gold, freq, heads = d["gold"], d["frequency"], saved["heads"]
+-            for defn, key in [("raw", "raw_category"), ("labels_at_least_10pct", "robust_category")]:
+-                group = torch.where(freq == 0, 0, torch.where(freq <= 7, 1, torch.where(d[key] == 2, 3, 2)))
+-                names = ["unseen", "rare_1_7", "frequent_unambiguous", "frequent_ambiguous"]
+-                c = grouped_counts(pred, gold, group, 4)
+-                for h, head in enumerate(heads):
+-                    for g, name in enumerate(names):
+-                        rows.append({"seed": seed, "arm": head, "dataset": d["dataset"], "definition": defn, "token_type": name, "small_slice": int(c["n"][g]) < 50, **slice_metrics(c, h, g, 0)})
+-    write_csv(out / "per_seed.csv", rows)
+-    write_csv(out / "summary.csv", paired_summary(rows, ["arm", "dataset", "definition", "token_type"], ["accuracy", "token_micro_f1", "accuracy_gain", "token_f1_gain"]))
+-    return {"rows": len(rows)}
+-
+-
+-def pairs(cfg, out):
+-    reference = load_pt(absolute(cfg.natural_pairs_predictions))
+-    cache = load_pt(absolute(cfg.evaluation_cache))["sets"]["id"]["data"]
+-    keys = rowkeys(cache["sentence"], cfg.encoder.max_length)
+-    wanted = rowkeys(reference["sentence"], cfg.encoder.max_length)
+-    indices = torch.searchsorted(keys, wanted)
+-    lookup = {}
+-    word = torch.tensor([lookup.setdefault(w, len(lookup)) for w in reference["forms"]])
+-    gold, sentence = reference["gold"], reference["sentence"]
+-    K = len(LABELS[cfg.paradigm_swaps.task])
+-    rows = []
+-    for seed in cfg.paradigm_swaps.seeds:
+-        saved = load_pt(_root(cfg) / "test" / f"seed{seed}_id.pt")
+-        pred = saved["logits"][indices].argmax(-1)
+-        for group, mask in [("all_labels_including_O", torch.ones(len(gold), dtype=torch.bool)), ("entity_vs_entity", gold != 0)]:
+-            for h, a in enumerate(saved["heads"]):
+-                rows.append({"seed": seed, "arm": a, "group": group, **pair_counts(word[mask], gold[mask], pred[mask, h], sentence[mask], K, len(lookup))})
+-    write_csv(out / "per_seed.csv", rows)
+-    write_csv(out / "summary.csv", paired_summary(rows, ["arm", "group"], ["word_macro_pair_accuracy"], baseline="baseline", baseline_key="arm"))
+-    return {"rows": len(rows)}
+-
+-
+-HANDLERS = {"generate": generate, "train": train, "test": test, "slices": slices, "pairs": pairs}
+-main = make_main(HANDLERS, _root)
+-
+-if __name__ == "__main__":
+-    launch("lion.exp.paradigm_swaps", "paradigm_swaps", list(HANDLERS))
+diff --git a/lion/exp/variance.py b/lion/exp/variance.py
+deleted file mode 100644
+index 883ccae..0000000
+--- a/lion/exp/variance.py
++++ /dev/null
+@@ -1,304 +0,0 @@
+-"""Word identity, within-word label variance, and Shapley gain attribution."""
+-import math
+-import time
+-from collections import defaultdict
+-
+-import torch
+-from forge import start_run
+-from omegaconf import OmegaConf
+-
+-from ..eval import f1_from_counts, grouped_counts, paired_summary, predict_tokens
+-from ..io import absolute, load_json, load_pt, read_csv, save_json, write_csv
+-from ..tasks import LABELS, SHARED_NER, ambiguity_categories, collect_metadata, shared_mapping, word_counts
+-
+-CATEGORIES = ["unseen", "seen_unambiguous", "seen_ambiguous"]
+-
+-
+-def decompose(x, word):
+-    _, group = torch.unique(word, sorted=True, return_inverse=True)
+-    G = int(group.max()) + 1
+-    n = len(x)
+-    counts = torch.bincount(group, minlength=G).double()
+-    sums = torch.zeros(G, x.shape[1], dtype=torch.double).index_add_(0, group, x)
+-    means = sums / counts[:, None]
+-    global_mean = x.mean(0)
+-    total = float((x - global_mean).square().sum())
+-    within = float((x - means[group]).square().sum())
+-    between = float((counts[:, None] * (means - global_mean).square()).sum())
+-    return {
+-        "tokens": n,
+-        "word_types": G,
+-        "total_variance": total / (n - 1),
+-        "between_word_variance": between / (n - 1),
+-        "within_word_variance": within / (n - 1),
+-        "ICC": between / total,
+-        "identity_residual": (total - between - within) / (n - 1),
+-    }, group, counts, means, within
+-
+-
+-def variance_step(cfg, x, word, y, native_counts, output):
+-    order = word.argsort(stable=True)
+-    _, sizes = word[order].unique_consecutive(return_counts=True)
+-    offset, chosen = 0, []
+-    rng = torch.Generator().manual_seed(cfg.variance_analysis.seed)
+-    for size in sizes.tolist():
+-        indices = order[offset:offset + size]
+-        offset += size
+-        if size >= 2:
+-            chosen.append(indices[torch.randperm(size, generator=rng)[:cfg.variance_analysis.cap_per_word]])
+-    chosen = torch.cat(chosen)
+-    features = (x[chosen, 0] if x.ndim == 3 else x[chosen]).double()
+-    w, labels = word[chosen], y[chosen]
+-    rows = []
+-    for name, mask in [("all", torch.ones(len(chosen), dtype=torch.bool)), ("gold_entity_tokens", labels != 0)]:
+-        values, ids = features[mask], w[mask]
+-        for control in (False, True):
+-            if control:
+-                ids = ids[torch.randperm(len(ids), generator=torch.Generator().manual_seed(cfg.variance_analysis.seed))]
+-            result, *_ = decompose(values, ids)
+-            rows.append({"layer": 12, "sample": name, "permuted_word_ids": control, "status": "computed", **result})
+-    ambiguity = []
+-    K = native_counts.shape[1]
+-    for threshold in cfg.variance_analysis.ambiguity_thresholds:
+-        cats, _ = ambiguity_categories(native_counts, threshold)
+-        mask = cats[w] == 2
+-        values, ids, gold = features[mask], w[mask], labels[mask]
+-        _, group, _, means, within = decompose(values, ids)
+-        G = int(group.max()) + 1
+-        cells = group * K + gold
+-        cell_counts = torch.bincount(cells, minlength=G * K).reshape(G, K)
+-        sums = torch.zeros(G * K, values.shape[1], dtype=torch.double).index_add_(0, cells, values).reshape(G, K, -1)
+-        centroids = sums / cell_counts.clamp_min(1)[:, :, None]
+-        explained = float((cell_counts[:, :, None] * (centroids - means[:, None]).square()).sum())
+-        predictions, majority, supported = [], [], []
+-        for start in range(0, len(values), 512):
+-            v, g, target = values[start:start + 512], group[start:start + 512], gold[start:start + 512]
+-            n = cell_counts[g]
+-            cent = centroids[g]
+-            dist = (v[:, None] - cent).square().sum(-1)
+-            dist[n == 0] = torch.inf
+-            owner = torch.arange(len(v))
+-            own = n[owner, target]
+-            leave = (sums[g, target] - v) / (own - 1).clamp_min(1)[:, None]
+-            dist[owner, target] = (v - leave).square().sum(-1)
+-            dist[owner[own <= 1], target[own <= 1]] = torch.inf
+-            predictions.append(dist.argmin(-1))
+-            n = n.clone()
+-            n[owner, target] -= 1
+-            majority.append(n.argmax(-1))
+-            supported.append(own > 1)
+-        pred, base, support = torch.cat(predictions), torch.cat(majority), torch.cat(supported)
+-        ambiguity.append({
+-            "layer": 12,
+-            "definition": "raw" if threshold == 0 else "labels_at_least_10pct",
+-            "tokens": len(values),
+-            "word_types": G,
+-            "within_variance_explained_by_label": explained / within,
+-            "within_word_variance": within / (len(values) - 1),
+-            "between_label_variance": explained / (len(values) - 1),
+-            "LOO_centroid_accuracy": float((pred == gold).double().mean()),
+-            "LOO_majority_accuracy": float((base == gold).double().mean()),
+-            "LOO_centroid_gain": float(((pred == gold).double() - (base == gold).double()).mean()),
+-            "gold_label_without_LOO_support": int((~support).sum()),
+-            "LOO_accuracy_gold_supported": float((pred[support] == gold[support]).double().mean()),
+-            "status": "computed",
+-        })
+-    write_csv(output / "variance.csv", rows)
+-    write_csv(output / "within_word_labels.csv", ambiguity)
+-    torch.save(chosen, output / "variance_sample_indices.pt")
+-
+-
+-def shapley(base, arm):
+-    scores = {}
+-    for bits in range(8):
+-        counts = [sum((arm if bits & (1 << g) else base)[g][j] for g in range(3)) for j in range(3)]
+-        scores[bits] = f1_from_counts(*counts)
+-    contributions = []
+-    for g in range(3):
+-        value = 0.0
+-        for bits in range(8):
+-            if bits & (1 << g):
+-                continue
+-            k = bits.bit_count()
+-            weight = math.factorial(k) * math.factorial(2 - k) / 6
+-            value += weight * (scores[bits | (1 << g)] - scores[bits])
+-        contributions.append(value)
+-    return contributions, scores[7] - scores[0]
+-
+-
+-def _pool_words(cfg, run, head):
+-    if run == "matched":
+-        sel = load_json(absolute(cfg.matched_results) / "match" / "selections.json")[head]
+-        pool = load_pt(absolute(cfg.matched_results) / "new_pools" / f"{sel['parent']}.pt")
+-        idx = sel["indices"]
+-        return [pool["word"][i] for i in idx], pool["y"][torch.tensor(idx)]
+-    pool = load_pt(absolute(cfg.matched_results) / "historical_pools" / f"{head}.pt")
+-    return pool["word"], pool["y"]
+-
+-
+-def _record(run, seed, head, dataset, definition, part, category_name, c, h, base,
+-            contribution=None, overall=None, relevant=None):
+-    g, name = category_name
+-    n = int(c["n"][g])
+-    tp, fp, fn = (int(c[k][h, g]) for k in ("tp", "fp", "fn"))
+-    bt, bp, bn = (int(c[k][base, g]) for k in ("tp", "fp", "fn"))
+-    score, baseline = f1_from_counts(tp, fp, fn), f1_from_counts(bt, bp, bn)
+-    return {
+-        "run": run, "seed": seed, "arm": head, "dataset": dataset, "definition": definition,
+-        "part": part, "category": name, "tokens": n, "gold_entity_tokens": int(c["entity_n"][g]),
+-        "accuracy": float(c["correct"][h, g] / n) if n else None,
+-        "token_micro_f1": score if n else None,
+-        "accuracy_gain": float((c["correct"][h, g] - c["correct"][base, g]) / n) if n else None,
+-        "token_f1_gain": score - baseline if n else None,
+-        "shapley_contribution": contribution, "overall_token_f1_gain": overall,
+-        "share_of_total_gain": contribution / overall if contribution is not None and overall else None,
+-        "flip_or_steered": relevant, "tp": tp, "fp": fp, "fn": fn, "status": "computed",
+-    }
+-
+-
+-def main(cfg):
+-    OmegaConf.resolve(cfg)
+-    torch.set_num_threads(cfg.runtime.threads)
+-    cfg.forge.store = str(absolute(cfg.forge.store))
+-    tracking = start_run(cfg)
+-    output = absolute(cfg.variance_analysis.results)
+-    output.mkdir(parents=True, exist_ok=True)
+-    OmegaConf.save(cfg, output / "config.yaml")
+-    started = time.monotonic()
+-
+-    cache = load_pt(absolute(cfg.evaluation_cache))
+-    training = load_pt(absolute(cfg.originals_dir) / "raw.pt")
+-    train_forms, test_forms, _ = collect_metadata(cfg, cache, absolute(cfg.originals_dir))
+-    vocab = {}
+-    train_word = torch.tensor([vocab.setdefault(w, len(vocab)) for w in train_forms])
+-    test_word = {k: torch.tensor([vocab.setdefault(w, len(vocab)) for w in wlist]) for k, wlist in test_forms.items()}
+-    V, K, y = len(vocab), len(cache["labels"]), training["y"]
+-    native_counts = word_counts(train_word, y, K, V)
+-    mapping = shared_mapping(cache["labels"])
+-    shared_counts = torch.zeros(V, len(SHARED_NER), dtype=torch.long).scatter_add_(1, mapping[None].expand(V, -1), native_counts)
+-    counts_by_space = {"native": native_counts, "shared": shared_counts}
+-    frequency = native_counts.sum(-1)
+-
+-    stats = []
+-    for space, counts in counts_by_space.items():
+-        for threshold in cfg.variance_analysis.ambiguity_thresholds:
+-            cats, _ = ambiguity_categories(counts, threshold)
+-            definition = "raw" if threshold == 0 else "labels_at_least_10pct"
+-            sets = [("training", train_word, y if space == "native" else mapping[y])]
+-            for split, item in cache["sets"].items():
+-                if (split == "id") != (space == "native"):
+-                    continue
+-                gold = item["data"]["y"]
+-                gold = gold if space == "native" else shared_mapping(LABELS[item["target"]])[gold]
+-                sets.append((item["target"], test_word[split], gold))
+-            for dataset, w, gold in sets:
+-                for subset, mask in [("all_tokens", torch.ones(len(w), dtype=torch.bool)), ("gold_entity_tokens", gold != 0)]:
+-                    ids = w[mask]
+-                    unique = ids.unique()
+-                    tc = torch.bincount(cats[ids], minlength=3)
+-                    uc = torch.bincount(cats[unique], minlength=3)
+-                    for g, name in enumerate(CATEGORIES):
+-                        stats.append({
+-                            "dataset": dataset, "space": space, "definition": definition, "subset": subset,
+-                            "category": name, "tokens": int(tc[g]),
+-                            "token_share": float(tc[g] / len(ids)) if len(ids) else None,
+-                            "types": int(uc[g]),
+-                            "type_share": float(uc[g] / len(unique)) if len(unique) else None,
+-                            "status": "computed",
+-                        })
+-    write_csv(output / "word_statistics.csv", stats)
+-    variance_step(cfg, training["features"], train_word, y, native_counts, output)
+-
+-    coverage, coverage_rows = {}, []
+-    runs = {"matched": (absolute(cfg.matched_results), [0, 1, 2, 3, 4]),
+-            "size_grid": (absolute(cfg.historical_results), [0, 1, 2])}
+-    for run, (path, seeds) in runs.items():
+-        heads = load_pt(path / "train" / "seed0" / "model.pt")["heads"]
+-        for head in heads:
+-            if head == "baseline":
+-                continue
+-            words, assigned = _pool_words(cfg, run, head)
+-            ids = torch.tensor([vocab.get(w, -1) for w in words])
+-            m = len(words)
+-            for seed in seeds:
+-                model = load_pt(path / "train" / f"seed{seed}" / "model.pt")
+-                epoch = int(model["epoch"][list(model["heads"]).index(head)])
+-                draws = round(epoch * len(y) * m / (len(y) + m))
+-                used = torch.arange(m) if draws >= m else torch.randperm(m, generator=torch.Generator().manual_seed(seed + 1000))[:draws]
+-                known, known_labels = ids[used], assigned[used]
+-                valid = known >= 0
+-                known, known_labels = known[valid], known_labels[valid]
+-                for space, counts in counts_by_space.items():
+-                    lab = known_labels if space == "native" else mapping[known_labels]
+-                    cov = torch.zeros(V, dtype=torch.bool)
+-                    cov[known] = True
+-                    dep = torch.zeros(V, dtype=torch.bool)
+-                    dep[known[lab != counts.argmax(-1)[known]]] = True
+-                    coverage[run, seed, head, space] = (cov, dep)
+-                coverage_rows.append({
+-                    "run": run, "seed": seed, "arm": head, "checkpoint_epoch": epoch, "pool_entries": m,
+-                    "augmented_presentations_to_checkpoint": draws, "pool_indices_encountered": len(used),
+-                    "all_pool_entries_seen": draws >= m,
+-                    "distinct_covered_forms": int(coverage[run, seed, head, "native"][0].sum()),
+-                    "outside_test_vocabulary_pool_entries": int((ids < 0).sum()), "status": "computed",
+-                })
+-    write_csv(output / "coverage_exposure.csv", coverage_rows)
+-
+-    records = []
+-    for run, (path, seeds) in runs.items():
+-        for seed in seeds:
+-            for split, item in cache["sets"].items():
+-                dataset = item["target"]
+-                space = "native" if split == "id" else "shared"
+-                counts = counts_by_space[space]
+-                cached = load_pt(path / "test" / f"seed{seed}_{split}.pt")
+-                gold = item["data"]["y"]
+-                gold = gold if space == "native" else shared_mapping(LABELS[dataset])[gold]
+-                pred = predict_tokens(cached["logits"], None if space == "native" else mapping)
+-                heads = cached["heads"]
+-                base = list(heads).index("baseline")
+-                w = test_word[split]
+-                for threshold in cfg.variance_analysis.ambiguity_thresholds:
+-                    cats, _ = ambiguity_categories(counts, threshold)
+-                    groups = cats[w]
+-                    definition = "raw" if threshold == 0 else "labels_at_least_10pct"
+-                    c = grouped_counts(pred, gold, groups, 3)
+-                    base_counts = [[int(c[k][base, g]) for k in ("tp", "fp", "fn")] for g in range(3)]
+-                    for h, head in enumerate(heads):
+-                        contrib, total = shapley(base_counts, [[int(c[k][h, g]) for k in ("tp", "fp", "fn")] for g in range(3)])
+-                        for g, name in enumerate(CATEGORIES):
+-                            records.append(_record(run, seed, head, dataset, definition, "B", (g, name), c, h, base, contrib[g], total))
+-                        if head == "baseline":
+-                            continue
+-                        cov, dep = coverage[run, seed, head, space]
+-                        pair_pred = pred[:, [base, h]]
+-                        ambig = groups == 2
+-                        relevant = run == "size_grid" or "_FLIP" in head or "_AGREED" in head
+-                        for part, mask, grp, names in [
+-                            ("C_coverage", ambig, cov[w].long(), ["ambiguous_uncovered", "ambiguous_covered"]),
+-                            ("C_departure", ambig & cov[w], dep[w].long(), ["covered_no_majority_departure", "covered_majority_departure"]),
+-                        ]:
+-                            c2 = grouped_counts(pair_pred, gold, torch.where(mask, grp, -1), 2)
+-                            for g, name in enumerate(names):
+-                                records.append(_record(run, seed, head, dataset, definition, part, (g, name), c2, 1, 0, relevant=relevant))
+-                fg = torch.where(frequency[w] == 0, 0, torch.where(frequency[w] <= cfg.variance_analysis.rare_max_count, 1, 2))
+-                cf = grouped_counts(pred, gold, fg, 3)
+-                for h, head in enumerate(heads):
+-                    for g, name in enumerate(["unseen", "seen_rare_1_5", "seen_frequent_6plus"]):
+-                        records.append(_record(run, seed, head, dataset, "frequency", "B_frequency", (g, name), cf, h, base))
+-    write_csv(output / "per_seed.csv", records)
+-    summary = paired_summary(
+-        records, ["run", "arm", "dataset", "definition", "part", "category"],
+-        ["accuracy", "token_micro_f1", "accuracy_gain", "token_f1_gain", "shapley_contribution", "overall_token_f1_gain"],
+-    )
+-    write_csv(output / "summary.csv", summary)
+-    save_json(output / "runtime.json", {"seconds": time.monotonic() - started})
+-    tracking.finish({"runs": 2, "per_seed_rows": len(records), "summary_rows": len(summary)})
+-    return 0
+-
+-
+-if __name__ == "__main__":
+-    from ..io import ROOT
+-    from forge import run
+-    import sys
+-    run("lion.exp.variance", sys.argv[1:], main_module="variance", config_dir=str(ROOT / "conf"), config_name="variance_decomposition")
+diff --git a/lion/io.py b/lion/io.py
+index 730177c..4fe8132 100644
+--- a/lion/io.py
++++ b/lion/io.py
+@@ -1,16 +1,8 @@
+-"""Minimal I/O, hashing, and Forge/Hydra stage orchestration."""
++"""Small artifact I/O helpers shared by research scripts."""
+ import csv
+ import json
+-import sys
+-import time
+-from hashlib import sha1
+ from pathlib import Path
+-
+ import torch
+-from forge import run, start_run
+-from omegaconf import OmegaConf
+-
+-from .runtime import configure
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ 
+@@ -48,47 +40,3 @@ def write_csv(path, rows):
+         if fields:
+             writer.writeheader()
+             writer.writerows(rows)
+-
+-
+-def signature(value):
+-    return sha1(OmegaConf.to_yaml(value, resolve=True, sort_keys=True).encode()).hexdigest()[:12]
+-
+-
+-def make_main(handlers, root_fn, hooks=None):
+-    """Build a Forge/Hydra entry point dispatching `cfg.stage.experiment`."""
+-    def main(cfg):
+-        OmegaConf.resolve(cfg)
+-        configure(cfg)
+-        cfg.forge.store = str(absolute(cfg.forge.store))
+-        tracking = start_run(cfg)
+-        root = root_fn(cfg)
+-        root.mkdir(parents=True, exist_ok=True)
+-        stage = cfg.stage.experiment
+-        out = root / stage
+-        out.mkdir(exist_ok=True)
+-        OmegaConf.save(cfg, root / "config.yaml")
+-        OmegaConf.save(cfg, out / "config.yaml")
+-        if not (root / "timing.json").exists():
+-            save_json(root / "timing.json", {"started_unix": time.time()})
+-        started = time.monotonic()
+-        print(f"{root.name}/{stage} ({cfg.runtime.device})", flush=True)
+-        result = handlers[stage](cfg, out)
+-        save_json(out / "runtime.json", {"seconds": time.monotonic() - started})
+-        if hooks and stage in hooks:
+-            hooks[stage](cfg, root, out)
+-        tracking.finish(result)
+-        return 0
+-
+-    return main
+-
+-
+-def launch(module, cfg_name, stages, argv=None):
+-    args = sys.argv[1:] if argv is None else argv
+-    selected = [None] if any(a.startswith("stage.experiment=") for a in args) else list(stages)
+-    for stage in selected:
+-        extra = [] if stage is None else [f"stage.experiment={stage}"]
+-        package, main_module = module.rsplit(".", 1)
+-        status = run(package, args + extra, main_module=main_module,
+-                     config_dir=str(ROOT / "conf"), config_name=cfg_name)
+-        if status:
+-            sys.exit(status)
+diff --git a/lion/pools.py b/lion/pools.py
+index 75f451b..e4e65d5 100644
+--- a/lion/pools.py
++++ b/lion/pools.py
+@@ -1,13 +1,11 @@
+-"""Shared word-feature pooling, MLM filling, and vectorized multi-head readout training."""
++"""Shared word features, MLM primitives and matched-budget readout fitting."""
+ import torch
+ from torch.nn import functional as F
+ from torch.utils.data import DataLoader, Dataset
+-
+ from tagger.ensemble import IndependentReadouts, clip_heads
+-from .eval import evaluate_heads, metric_vectors, paired_summary
+-from .io import load_pt, write_csv
++from .eval import metric_vectors
++from .io import write_csv
+ from .runtime import autocast
+-from .tasks import LABELS, TASKS
+ 
+ 
+ def _collate_sequences(rows):
+@@ -214,9 +212,11 @@ class Sentences(Dataset):
+             features = torch.cat(gathered, dim=1)
+         return {"x": features.float(), "y": self.data["y"][ids], "index": ids}
+ 
++
+ def collate_features(rows):
+     return {key: torch.cat([row[key] for row in rows]) for key in rows[0]}
+ 
++
+ def feature_loader(data, cfg, train=False, views=None):
+     if views is None:
+         views = data.get("views")
+@@ -225,6 +225,7 @@ def feature_loader(data, cfg, train=False, views=None):
+                       shuffle=train and cfg.train.shuffle, num_workers=cfg.runtime.workers,
+                       pin_memory=cfg.runtime.device.startswith("cuda"))
+ 
++
+ @torch.no_grad()
+ def predict_readouts(model, data, cfg, views=None):
+     model.eval()
+@@ -300,58 +301,6 @@ def fit_readouts(raw, aug_pools, validation, cfg, out, arm_names, num_labels, se
+     return {"heads": len(records)}
+ 
+ 
+-def evaluate_readout_dir(cfg, out, eval_cache, head_names, source_task, seeds,
+-                         train_dir=None, reuse_dir=None, reuse_heads=()):
+-    """Evaluate readout checkpoints on cached test splits (optionally combining reused baseline logits)."""
+-    out.mkdir(parents=True, exist_ok=True)
+-    train_dir = out.parent / "train" if train_dir is None else train_dir
+-    source_labels = LABELS[source_task]
+-    task_spec = TASKS[source_task]
+-    per_seed, per_label = [], []
+-    for seed in seeds:
+-        saved = load_pt(train_dir / f"seed{seed}" / "model.pt")
+-        dim = next(iter(saved["state"].values())).shape[1]
+-        core = IndependentReadouts(cfg.tagger, dim, len(source_labels), len(head_names)).to(cfg.runtime.device)
+-        core.load_state_dict(saved["state"])
+-        core.eval()
+-        for split, item in eval_cache["sets"].items():
+-            if split == "validation":
+-                continue
+-            target = item["target"]
+-            part = item["data"]
+-            logits = predict_readouts(core, part, cfg)
+-            all_heads = list(head_names)
+-            if reuse_dir is not None and reuse_heads:
+-                old = load_pt(reuse_dir / f"seed{seed}_{split}.pt")
+-                ix = [list(old["heads"]).index(a) for a in reuse_heads]
+-                logits = torch.cat((old["logits"][:, ix], logits), dim=1)
+-                all_heads = list(reuse_heads) + all_heads
+-            torch.save({"logits": logits, "gold": part["y"], "sentence": part["sentence"], "heads": all_heads},
+-                       out / f"seed{seed}_{split}.pt")
+-            spaces = ["native", "shared_ner"] if split == "id" and task_spec["shared"] else (
+-                ["shared_ner"] if task_spec["shared"] else ["native"]
+-            )
+-            for space in spaces:
+-                shared = space == "shared_ner"
+-                metrics = evaluate_heads(
+-                    logits, part["y"], part["sentence"], source_labels, LABELS[target],
+-                    shared=shared, has_spans=task_spec["has_spans"],
+-                )
+-                for h, head in enumerate(all_heads):
+-                    per_seed.append({
+-                        "seed": seed, "target": target, "split": split, "space": space, "head": head,
+-                        **{k: float(v[h]) for k, v in metrics.items()},
+-                    })
+-        print(f"Evaluated seed{seed}", flush=True)
+-    write_csv(out / "seqeval_per_seed.csv", per_seed)
+-    metrics_to_sum = [k for k in ("span_f1", "accuracy", "macro_f1", "entity_macro_f1") if k in per_seed[0]]
+-    baseline = "baseline" if any(r["head"] == "baseline" for r in per_seed) else None
+-    write_csv(out / "paired_summary.csv", paired_summary(
+-        per_seed, ["target", "space", "head"], metrics_to_sum, baseline=baseline, baseline_key="head",
+-    ))
+-    return {"rows": len(per_seed), "heads": len(all_heads)}
+-
+-
+ @torch.no_grad()
+ def encode_pool(encoder, records, items, labels, cfg):
+     """Encode labelled (record, word-position) occurrences; context has no loss label.
+diff --git a/lion/tasks.py b/lion/tasks.py
+index 1ea2f05..1f27544 100644
+--- a/lion/tasks.py
++++ b/lion/tasks.py
+@@ -1,156 +1,6 @@
+-"""Task metadata, tokenization, caching, and DataLoaders across sequence labelling tasks."""
+-from functools import partial
++"""Shared training-word categories and explicitly saved original-data subsets."""
+ from pathlib import Path
+-
+ import torch
+-from datasets import DatasetDict, load_from_disk
+-from omegaconf import OmegaConf
+-from torch.nn.utils.rnn import pad_sequence
+-from torch.utils.data import DataLoader, Sampler
+-from transformers import AutoTokenizer
+-
+-from .datasets import BUILDERS
+-from .io import ROOT, signature
+-
+-from .labels import LABELS
+-
+-SHARED_NER = ["O", "PER", "ORG", "LOC"]
+-NER_TASKS = ("fewnerd", "conll2003", "wikiann", "wnut")
+-
+-TASKS = {
+-    name: {
+-        "labels": labels,
+-        "is_bio": any(label.startswith(("B-", "I-")) for label in labels),
+-        "has_spans": name in (*NER_TASKS, "conll2000"),
+-        "shared": SHARED_NER if name in NER_TASKS else None,
+-        "transfer": tuple(t for t in NER_TASKS if t != name) if name in NER_TASKS else (),
+-    }
+-    for name, labels in LABELS.items()
+-}
+-
+-
+-from .metrics import shared_label
+-
+-
+-def shared_mapping(labels):
+-    return torch.tensor([SHARED_NER.index(shared_label(tag)) for tag in labels], dtype=torch.long)
+-
+-
+-def dataset_config(cfg, name):
+-    return OmegaConf.merge(cfg, {"data": OmegaConf.load(ROOT / "conf" / "data" / f"{name}.yaml")})
+-
+-
+-def token_cache_path(cfg):
+-    key = signature(OmegaConf.create({
+-        "data": OmegaConf.to_container(cfg.data, resolve=True),
+-        "encoder": OmegaConf.to_container(cfg.encoder, resolve=True),
+-    }))
+-    return Path(cfg.paths.cache) / "tokens" / key
+-
+-
+-def prepare_data(cfg):
+-    tokenizer = AutoTokenizer.from_pretrained(cfg.encoder.name, use_fast=True)
+-    path = token_cache_path(cfg)
+-    if path.exists():
+-        return load_from_disk(path), tokenizer
+-    raw = BUILDERS[cfg.data.name]()
+-    if "validation" not in raw:
+-        split = raw["train"].train_test_split(test_size=cfg.data.validation_fraction, seed=cfg.data.seed)
+-        raw = DatasetDict(train=split["train"], validation=split["test"], test=raw["test"])
+-    labels = LABELS[cfg.data.name]
+-    index = {str(i): i for i in range(len(labels))} | {name: i for i, name in enumerate(labels)}
+-
+-    def encode(row, sentence_id):
+-        tokens = tokenizer(
+-            row["tokens"], is_split_into_words=True, truncation=True,
+-            max_length=cfg.encoder.max_length, add_special_tokens=cfg.encoder.special_tokens,
+-        )
+-        source_words = tokens.word_ids()
+-        starts = [i for i, w in enumerate(source_words)
+-                  if w is not None and (i == 0 or w != source_words[i - 1])]
+-        kept = [source_words[i] for i in starts]
+-        slots = {word: slot for slot, word in enumerate(kept)}
+-        return {
+-            "ids": tokens["input_ids"],
+-            "attention_mask": tokens["attention_mask"],
+-            "word_ids": [-1 if w is None else slots[w] for w in source_words],
+-            "positions": starts,
+-            "labels": [-100 if row["labels"][w] is None else index[str(row["labels"][w])] for w in kept],
+-            "words": [row["tokens"][w] for w in kept],
+-            "sentence_id": sentence_id,
+-        }
+-
+-    data = {}
+-    for name, split in raw.items():
+-        cap = cfg.data.cap[name]
+-        if cap is not None:
+-            split = split.shuffle(seed=cfg.data.seed).select(range(min(cap, len(split))))
+-        data[name] = split.map(encode, with_indices=True, remove_columns=split.column_names,
+-                               load_from_cache_file=False, desc=f"Tokenize {cfg.data.name}/{name}")
+-    path.parent.mkdir(parents=True, exist_ok=True)
+-    data = DatasetDict(data)
+-    data.save_to_disk(path)
+-    return data, tokenizer
+-
+-
+-def collate(rows, pad_id=0):
+-    padding = {"ids": pad_id, "attention_mask": 0, "word_ids": -1, "positions": 0, "labels": -100}
+-    batch = {
+-        key: pad_sequence([torch.tensor(row[key], dtype=torch.long) for row in rows],
+-                          batch_first=True, padding_value=value)
+-        for key, value in padding.items()
+-    }
+-    counts = torch.tensor([len(row["positions"]) for row in rows])
+-    batch["word_mask"] = torch.arange(batch["positions"].shape[1])[None] < counts[:, None]
+-    batch["sentence_ids"] = torch.tensor([row["sentence_id"] for row in rows])
+-    return batch
+-
+-
+-class BucketBatches(Sampler):
+-    """Sort by length once; shuffle batches rather than individual sentences."""
+-
+-    def __init__(self, lengths, batch_size, shuffle, seed):
+-        order = torch.as_tensor(lengths).argsort().tolist()
+-        self.batches = [order[i:i + batch_size] for i in range(0, len(order), batch_size)]
+-        self.shuffle, self.seed, self.epoch = shuffle, seed, 0
+-
+-    def __len__(self):
+-        return len(self.batches)
+-
+-    def __iter__(self):
+-        generator = torch.Generator().manual_seed(self.seed + self.epoch)
+-        order = torch.randperm(len(self), generator=generator).tolist() if self.shuffle else range(len(self))
+-        self.epoch += 1
+-        for index in order:
+-            yield self.batches[index]
+-
+-
+-def loader(dataset, cfg, tokenizer, train=False):
+-    options = dict(
+-        collate_fn=partial(collate, pad_id=tokenizer.pad_token_id),
+-        num_workers=cfg.runtime.workers,
+-        pin_memory=cfg.runtime.device.startswith("cuda"),
+-        persistent_workers=cfg.runtime.workers > 0,
+-    )
+-    if train and cfg.train.bucket:
+-        sampler = BucketBatches([len(row) for row in dataset["ids"]], cfg.train.batch_size,
+-                                cfg.train.shuffle, cfg.seed)
+-        return DataLoader(dataset, batch_sampler=sampler, **options)
+-    return DataLoader(
+-        dataset,
+-        batch_size=cfg.train.batch_size if train else cfg.runtime.batch_size,
+-        shuffle=train and cfg.train.shuffle,
+-        **options,
+-    )
+-
+-
+-def to_device(batch, device):
+-    return {key: value.to(device, non_blocking=True) for key, value in batch.items()}
+-
+-
+-def word_counts(words, labels, num_labels, num_types=None):
+-    n = int(words.max()) + 1 if num_types is None else num_types
+-    return torch.bincount(words * num_labels + labels, minlength=n * num_labels).reshape(n, num_labels)
+ 
+ 
+ def ambiguity_categories(counts, threshold=0.0):
+@@ -161,63 +11,6 @@ def ambiguity_categories(counts, threshold=0.0):
+     return torch.where(total == 0, 0, torch.where(nlabels <= 1, 1, 2)), nlabels
+ 
+ 
+-def fewnerd_parquet(split):
+-    from huggingface_hub import hf_hub_download
+-    rev = "205f3e9c9f3577ea2561d43f2f62dc249ab92d5b"
+-    return hf_hub_download("DFKI-SLT/few-nerd", f"supervised/{split}-00000-of-00001.parquet",
+-                           revision=rev, repo_type="dataset", local_files_only=True)
+-
+-
+-def collect_metadata(cfg, cache, originals_dir, return_rows=False):
+-    """Recover surface word forms aligned with cached training and evaluation splits."""
+-    import pyarrow.parquet as pq
+-    from .io import read_csv
+-
+-    sentences = read_csv(Path(originals_dir) / "sentences.csv")
+-    native_train = pq.read_table(fewnerd_parquet("train"), columns=["tokens"]).to_pylist()
+-    forms = []
+-    for row in sentences:
+-        forms.extend(native_train[int(row["source_id"].split("/")[-1])]["tokens"][:int(row["words"])])
+-    tests, token_rows, sources = {}, {"id": []}, []
+-    tokenizer = AutoTokenizer.from_pretrained(cfg.encoder.name, use_fast=True, local_files_only=True)
+-    raw = pq.read_table(fewnerd_parquet("test"), columns=["tokens", "ner_tags"]).to_pylist()
+-    words, gold = [], []
+-    for start in range(0, len(raw), 256):
+-        block = raw[start:start + 256]
+-        encoded = tokenizer([r["tokens"] for r in block], is_split_into_words=True,
+-                            add_special_tokens=True, truncation=True, max_length=cfg.encoder.max_length)
+-        for i, row in enumerate(block):
+-            kept = list(dict.fromkeys(w for w in encoded.word_ids(i) if w is not None))
+-            words.extend(row["tokens"][w] for w in kept)
+-            gold.extend(row["ner_tags"][w] for w in kept)
+-            if return_rows:
+-                packed = {w: j for j, w in enumerate(kept)}
+-                token_rows["id"].append({
+-                    "ids": encoded["input_ids"][i],
+-                    "word_ids": [packed.get(w, -1) for w in encoded.word_ids(i)],
+-                    "words": [row["tokens"][w] for w in kept],
+-                })
+-    tests["id"] = words
+-    if not torch.equal(torch.tensor(gold), cache["sets"]["id"]["data"]["y"]):
+-        raise ValueError("Native test words do not align with cached gold")
+-    for split, item in cache["sets"].items():
+-        if split == "id":
+-            continue
+-        target = item["target"]
+-        local = dataset_config(cfg, target)
+-        local.encoder.special_tokens = True
+-        path = token_cache_path(local)
+-        data = load_from_disk(path)
+-        rows = [r for r in data["test"] if r["labels"]]
+-        tests[split] = [w for r in rows for w in r["words"]]
+-        if not torch.equal(torch.tensor([y for r in rows for y in r["labels"]]), item["data"]["y"]):
+-            raise ValueError(f"{target}: cached word metadata/gold mismatch")
+-        sources.append({"target": target, "metadata_source": str(path), "word_metadata": "reused existing token cache"})
+-        if return_rows:
+-            token_rows[split] = rows
+-    return (forms, tests, sources, token_rows) if return_rows else (forms, tests, sources)
+-
+-
+ def cached_originals(source_run, originals_dir):
+     """Load an explicitly saved fit subset and its frozen features, in bank order."""
+     from .io import load_json, load_pt
