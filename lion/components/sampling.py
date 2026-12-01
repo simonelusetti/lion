@@ -25,3 +25,10 @@ def duplicate_counts(input_keys, source_ids, focal_spans):
             'within_source_distinct_sum': within_unique,
             'within_source_duplicate_excess': n-within_unique,
             'distinct_focal_examples': len(focal_examples)}
+
+
+def source_first_sample(candidates, sources, count, rng):
+    """Seeded random passes over sources, one item/source before second items."""
+    import torch
+    order=torch.randperm(len(candidates),generator=rng);group=sources[candidates];sorted_items=order[group[order].argsort(stable=True)];ids=group[sorted_items];begins=torch.cat((torch.ones(1,dtype=torch.bool),ids[1:]!=ids[:-1]));positions=torch.arange(len(order));rank=torch.empty_like(order);rank[sorted_items]=positions-torch.where(begins,positions,0).cummax(0).values
+    return candidates[(rank.double()+torch.rand(len(order),generator=rng)).argsort()[:count]]

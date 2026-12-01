@@ -1,4 +1,5 @@
 """Shared word features, MLM primitives and matched-budget readout fitting."""
+import time
 import torch
 from torch.nn import functional as F
 from torch.utils.data import DataLoader, Dataset
@@ -48,6 +49,9 @@ def encode_words(encoder, rows, cfg):
         for i, r in enumerate(batch_rows):
             focals = r["focals"] if "focals" in r else torch.arange(int(r["word_ids"].max()) + 1)
             chunks.append(pooled[i, focals.to(hidden.device)].cpu())
+        pause=cfg.runtime.get("batch_pause_seconds",0)
+        if pause and cfg.runtime.device.startswith("cuda"):
+            torch.cuda.synchronize();time.sleep(pause)
     return torch.cat(chunks)
 
 
@@ -268,6 +272,9 @@ def fit_readouts(raw, aug_pools, validation, cfg, out, arm_names, num_labels, se
             if cfg.train.clip is not None:
                 clip_heads(core, cfg.train.clip)
             optimizer.step()
+            pause=cfg.runtime.get("batch_pause_seconds",0)
+            if pause and cfg.runtime.device.startswith("cuda"):
+                torch.cuda.synchronize();time.sleep(pause)
             epoch = batch["epoch"]
             if number + 1 < len(batches) and batches[number + 1]["epoch"] == epoch:
                 continue
@@ -317,3 +324,13 @@ def encode_pool(encoder, records, items, labels, cfg):
         order.extend(i for i, _ in entries)
     features = encode_words(encoder, rows, cfg)[torch.tensor(order).argsort()]
     return {"features": features.to(torch.float16), "y": torch.as_tensor(labels)}
+
+
+class PackedFocalRows(Dataset):
+    """Group labelled words by generated sentence; encode each sentence only once."""
+    def __init__(self,p):
+        self.p=p;self.order=p['items'][:,0].argsort(stable=True);row,counts=p['items'][self.order,0].unique_consecutive(return_counts=True);self.ends=counts.cumsum(0);self.starts=self.ends-counts;lengths=p['offsets'][row+1]-p['offsets'][row];self.row_order=lengths.argsort(stable=True);self.rows=row
+        self.feature_order=torch.cat([self.order[self.starts[i]:self.ends[i]] for i in self.row_order.tolist()])
+    def __len__(self):return len(self.rows)
+    def __getitem__(self,i):
+        g=int(self.row_order[i]);r=int(self.rows[g]);lo,hi=self.p['offsets'][r:r+2];ix=self.order[self.starts[g]:self.ends[g]];return {'ids':self.p['input_ids'][lo:hi].long(),'word_ids':self.p['word_ids'][lo:hi].long(),'focals':self.p['items'][ix,1]}

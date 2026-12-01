@@ -1,0 +1,5 @@
+# @package _global_
+# Existing frozen features only; all train sentences are freshly split by the experiment.
+data:
+  name: fewnerd
+source_run: results/fewnerd_full_grid/source

@@ -175,3 +175,25 @@ def summarize_gains(rows,keys,metrics):
             x=torch.tensor([r[metric] for r in values if r[metric] is not None],dtype=torch.double);row[metric+'_mean']=float(x.mean()) if len(x) else None;row[metric+'_se']=float(x.std()/math.sqrt(len(x))) if len(x)>1 else None
         row['status']='computed from reused logits';result.append(row)
     return result
+
+
+def evaluate_readout_checkpoints(cfg, output, train_dir, arms, evaluation_cache, seeds, baseline_dir=None):
+    """Evaluate new readouts on cached raw tests, optionally reusing baseline logits."""
+    from tagger.ensemble import IndependentReadouts
+    from .pools import predict_readouts
+    cache=load_pt(evaluation_cache);K=len(cache['labels']);names=list(arms)
+    for seed in seeds:
+        saved=load_pt(train_dir/f'seed{seed}/model.pt')
+        model=IndependentReadouts(cfg.tagger,768,K,len(arms)).to(cfg.runtime.device)
+        model.load_state_dict(saved['state']);model.eval()
+        for split,item in cache['sets'].items():
+            if split=='validation':continue
+            data=item['data'];logits=predict_readouts(model,data,cfg)
+            if baseline_dir is not None:
+                old=load_pt(baseline_dir/f'seed{seed}_{split}.pt')
+                if not torch.equal(old['gold'],data['y']) or not torch.equal(old['sentence'],data['sentence']):
+                    raise ValueError('Reused baseline logits do not align with raw test data')
+                i=list(old['heads']).index('baseline');logits=torch.cat((old['logits'][:,i:i+1],logits),1);names=['baseline',*arms]
+            torch.save({'logits':logits,'gold':data['y'],'sentence':data['sentence'],'heads':names},output/f'seed{seed}_{split}.pt')
+    evaluate_cached_spans(evaluation_cache,seeds,output,output);write_span_pairs(output)
+    return {'heads':len(names),'seeds':len(seeds)}

@@ -200,3 +200,13 @@ def readout_data(rows, features, task):
     sentence = torch.repeat_interleave(torch.tensor([row['sentence'] for row in rows]), torch.tensor([len(row['focals']) for row in rows]))
     labeled = y >= 0
     return {'features': features[labeled, None], 'y': y[labeled], 'sentence': sentence[labeled]}
+
+
+def full_readout_data(source_run, anchors):
+    """Original full-train and raw native-dev views over existing frozen features."""
+    from lion.io import load_pt
+    from pathlib import Path
+    source_run=Path(source_run);full=load_pt(source_run/'scorer/full_features.pt');bank=load_pt(source_run/'prepare/sentences.pt');lengths=anchors['word_offsets'][1:]-anchors['word_offsets'][:-1]
+    raw={'features':full['train'][:,None],'y':anchors['gold'],'sentence':anchors['sentence'].repeat_interleave(lengths)}
+    validation=readout_data(bank['sets']['validation'],full['validation'],'ner')
+    return raw,validation,len(anchors['labels'])
