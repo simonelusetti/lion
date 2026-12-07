@@ -1,0 +1,7 @@
+{
+  "inputs": 6144,
+  "sentences": 2048,
+  "draws_per_input": 16,
+  "entropy_mean": 2.0514848687630582,
+  "seconds": 54.42440103972331
+}

@@ -1,0 +1,2 @@
+seed,head,augmentation_pool_size,optimizer_steps,labelled_token_presentations,original_token_presentations,augmented_token_presentations,mixing_proportion
+1,baseline,0,10300,16178830,16178830,0,0.0

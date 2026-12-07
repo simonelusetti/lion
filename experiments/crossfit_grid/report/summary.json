@@ -1,0 +1,64 @@
+{
+  "original_sentences": 131767,
+  "original_gold_words": 3227562,
+  "augmented_focal_examples": 330710,
+  "original_plus_augmented_focal_ratio": 3.5098089810043485,
+  "complete_anchors": 7233,
+  "processed_anchors": 86709,
+  "unprocessed_anchors": 45058,
+  "proposals": 13059272,
+  "actual_axis_change_rejections": 3493169,
+  "valid_but_low_confidence": 163955,
+  "pool_GiB": 0.15988060738891363,
+  "free_disk_GiB": 19.868244171142578,
+  "cells": [
+    {
+      "cell": "word_same",
+      "found": 67886,
+      "missing": 63881,
+      "coverage": 0.5151972770690918,
+      "anchors_processed": 86709,
+      "total_anchors": 131767
+    },
+    {
+      "cell": "word_flip",
+      "found": 20520,
+      "missing": 111247,
+      "coverage": 0.15572942793369293,
+      "anchors_processed": 86709,
+      "total_anchors": 131767
+    },
+    {
+      "cell": "context_same",
+      "found": 84768,
+      "missing": 46999,
+      "coverage": 0.6433173418045044,
+      "anchors_processed": 86709,
+      "total_anchors": 131767
+    },
+    {
+      "cell": "context_flip",
+      "found": 16824,
+      "missing": 114943,
+      "coverage": 0.12767991423606873,
+      "anchors_processed": 86709,
+      "total_anchors": 131767
+    },
+    {
+      "cell": "both_same",
+      "found": 84521,
+      "missing": 47246,
+      "coverage": 0.6414428353309631,
+      "anchors_processed": 86709,
+      "total_anchors": 131767
+    },
+    {
+      "cell": "both_flip",
+      "found": 56191,
+      "missing": 75576,
+      "coverage": 0.42644211649894714,
+      "anchors_processed": 86709,
+      "total_anchors": 131767
+    }
+  ]
+}

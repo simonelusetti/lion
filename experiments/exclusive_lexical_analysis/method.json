@@ -1,0 +1,35 @@
+{
+  "classification_snapshot": "/home/simonelusetti/lion/results/exclusive_classification",
+  "date_of_comparison": "2026-12-01 morning",
+  "training_word_tokens": 3227562,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "runtime_seconds": 28.740711751859635,
+  "cached_test_predictions": true,
+  "new_training_generation_or_model_forward_passes": false,
+  "word_convention": "Case-sensitive raw original/test words. Pool WordPiece groups map to original training spellings when present; novel groups decoded with the existing tokenizer.",
+  "wordpiece_sequences_with_multiple_training_spellings": 12,
+  "unknown_piece_caveat": "Original surfaces with identical token IDs (especially UNK) cannot be recovered uniquely from generated caches. First observed training spelling is used; pool unknown-piece counts are reported.",
+  "exposure": "All selected-checkpoint epochs expose every augmentation-pool entry; checked from the existing proportional sampler. Context-only exposure is unlabelled and may affect focal representations.",
+  "interpretation": "Descriptive associations, not causal lexical attribution. Per-arm exposure bins differ. Slice F1 is token non-O micro-F1, not headline span F1. Paired uncertainty is seed SE; small slices flagged.",
+  "metadata_sources": [
+    {
+      "target": "conll2003",
+      "metadata_source": "/home/simonelusetti/lion/data/cache/tokens/c6e1a4f3aec0",
+      "word_metadata": "reused existing token cache"
+    },
+    {
+      "target": "wnut",
+      "metadata_source": "/home/simonelusetti/lion/data/cache/tokens/50032a0b4051",
+      "word_metadata": "reused existing token cache"
+    },
+    {
+      "target": "wikiann",
+      "metadata_source": "/home/simonelusetti/lion/data/cache/tokens/a7343c5c3da6",
+      "word_metadata": "reused existing token cache"
+    }
+  ]
+}

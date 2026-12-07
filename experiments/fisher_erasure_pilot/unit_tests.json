@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "checks": 183,
+  "failed_checks": 0,
+  "seconds": 9.067276471760124,
+  "dtype": "float64 validation only, explicitly approved 2026-12-04; production float32",
+  "directions": "unit-norm random Gaussian directions",
+  "attention": "eager",
+  "actual_ConLL_train_sentence_ids": [
+    2295,
+    13308,
+    1611,
+    5781,
+    9103
+  ],
+  "identity_test": "d=768, r=4, well-conditioned random covariance to isolate the solver identity"
+}

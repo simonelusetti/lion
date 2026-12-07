@@ -1,0 +1,30 @@
+{
+  "matched_N": 16824,
+  "original_sentences": 131767,
+  "original_gold_words": 3227562,
+  "augmented_label_share": 0.0051855728634015805,
+  "arms": [
+    "word_same",
+    "word_flip",
+    "context_same",
+    "context_flip",
+    "both_same",
+    "both_flip",
+    "MENTION"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "baseline_reused_from": "/home/simonelusetti/lion/results/crossfit_comparison",
+  "population": "Earlier deduplicated six-cell corpus and the previously generated MENTION pool; running complete-only XOR search is not read or modified.",
+  "selection": "Same N per arm; seeded source-first random passes within each cell/pool. No class/teacher-confidence/test-based reweighting. Different cells retain different source and label distributions.",
+  "training": "Each new head has full original train + this one N-label augmentation pool, fixed optimizer/total-labelled-token schedule, proportional mixing, same paired initialization/original stream, unchanged native-dev token macro-F1 selection. No BERT encoding, scorer training or generation. Baseline checkpoints and raw-test logits are reused exactly.",
+  "interpretation": "Equal-size predictive utility comparison, not a causal attribution of the pooled model improvement. Small matched dose is approximately 0.52% of labelled training exposure, compared with 9.29% in the earlier pooled run.",
+  "source_caches": [
+    "/home/simonelusetti/lion/results/crossfit_comparison/features/CELLS.pt",
+    "/home/simonelusetti/lion/results/crossfit_comparison/features/MENTION.pt"
+  ],
+  "pool_size_rule": "Minimum available cell count, optionally capped by CLI cell_ablation.size; MENTION is subsampled to the same count."
+}

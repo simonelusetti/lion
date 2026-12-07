@@ -1,0 +1,27 @@
+{
+  "A": {
+    "status": "MIXED",
+    "datasets_passing": 3,
+    "datasets": 4
+  },
+  "B": {
+    "status": "PASS",
+    "accuracy_gain": {
+      "arms_passing_majority_targets": 19,
+      "arms": 24,
+      "passes": true
+    },
+    "token_f1_gain": {
+      "arms_passing_majority_targets": 18,
+      "arms": 24,
+      "passes": true
+    }
+  },
+  "C": {
+    "status": "PASS",
+    "frequency_trends_positive": true,
+    "context_gain_condition": true,
+    "mention_band_condition": true
+  },
+  "interpretation": "Prespecified descriptive criteria, not significance tests. A raw definition primary, robust separate. C context set is matched FLIP/full-FLIP and size-grid uniform/lambda0.001/lambda0.01/greedy; full tables contain every arm. C compares a strict majority of arm-target cells for each metric/ambiguity definition; MENTION token-F1 is primary with accuracy sensitivity."
+}

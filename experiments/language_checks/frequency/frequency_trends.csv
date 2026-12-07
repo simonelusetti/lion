@@ -1,0 +1,13 @@
+space,definition,metric,frequency_bin_Spearman,undefined_reason,strictly_nondecreasing_observed,status
+native,raw,ambiguous_share,0.9428571428571428,,False,computed; descriptive 5–6 frequency bins
+native,raw,mean_label_entropy_nats,0.6571428571428571,,False,computed; descriptive 5–6 frequency bins
+native,raw,mean_within_word_squared_distance,0.9999999999999999,,True,computed; descriptive 5–6 frequency bins
+native,labels_at_least_10pct,ambiguous_share,0.19999999999999998,,False,computed; descriptive 5–6 frequency bins
+native,labels_at_least_10pct,mean_label_entropy_nats,0.19999999999999998,,False,computed; descriptive 5–6 frequency bins
+native,labels_at_least_10pct,mean_within_word_squared_distance,0.9999999999999999,,True,computed; descriptive 5–6 frequency bins
+shared,raw,ambiguous_share,0.9428571428571428,,False,computed; descriptive 5–6 frequency bins
+shared,raw,mean_label_entropy_nats,0.4285714285714286,,False,computed; descriptive 5–6 frequency bins
+shared,raw,mean_within_word_squared_distance,0.9999999999999999,,True,computed; descriptive 5–6 frequency bins
+shared,labels_at_least_10pct,ambiguous_share,0.19999999999999998,,False,computed; descriptive 5–6 frequency bins
+shared,labels_at_least_10pct,mean_label_entropy_nats,0.2571428571428572,,False,computed; descriptive 5–6 frequency bins
+shared,labels_at_least_10pct,mean_within_word_squared_distance,0.9999999999999999,,True,computed; descriptive 5–6 frequency bins

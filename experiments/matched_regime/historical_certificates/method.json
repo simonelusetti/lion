@@ -1,0 +1,10 @@
+{
+  "majority_pool": "2400 original student-training sentences only; exact case-sensitive word types; deterministic label-order tie break. Unseen is a separate majority group.",
+  "assumption": "Within each displayed group, the A=B=assigned generated subset joint-error rate is at most the corresponding natural A=B error rate plus delta. This is an unverified joint-error-transfer assumption; distinct encoder families do not imply independent errors.",
+  "references": "refined_departure: A confidence>=.7 and A label != majority; unseen is treated as a departure. label_only_departure uses the same rows with coarser groups. label_only_original reproduces the prior high-confidence-only reference. Gold errors retained. Calibration predictions/focals unchanged.",
+  "support": "Generated returns to the majority label are not discarded; their refined-reference diagonal groups have no natural agreements and w=1. Any other empty natural-agreement group also gets w=1.",
+  "bounds": "For each pool/scheme: .025/G per natural error upper bound, .025/(2G) per mass endpoint. Bounded-simplex max, checked using independent LP. Confidence is pointwise per pool/scheme, not a selected maximum or a simultaneous claim across all schemes/pools.",
+  "units": "Natural sample: one fixed random focal per sentence. Generated outputs share source sentences and fixed five-attempt anchors; distinct-source counts and repeats are shown. CP token-count mass bounds are reported as nominal diagnostics when independence cannot be established. They are not advertised as sentence-independent 95% certificates.",
+  "slack": "lower(delta)=max(0,lower(0)-delta); delta* is max(0,lower(0)-threshold), with zero when already failing.",
+  "MENTION": "Labelled by donor entity type. Certificate is only for A=B=assigned; it does not silently certify mention labels when A=B disagrees with them. ALL certificates likewise concern the agreed subset, not every ALL training token."
+}

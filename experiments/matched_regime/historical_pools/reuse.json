@@ -1,0 +1,90 @@
+[
+  {
+    "arm": "uniform",
+    "recorded": 13370,
+    "recovered": 13370,
+    "matches": true,
+    "regenerated": false,
+    "reason": "All accepted token IDs were present: full trajectories for refinement, packed accepted IDs for fractions."
+  },
+  {
+    "arm": "lambda0.001",
+    "recorded": 20087,
+    "recovered": 20087,
+    "matches": true,
+    "regenerated": false,
+    "reason": "All accepted token IDs were present: full trajectories for refinement, packed accepted IDs for fractions."
+  },
+  {
+    "arm": "lambda0.01",
+    "recorded": 20254,
+    "recovered": 20254,
+    "matches": true,
+    "regenerated": false,
+    "reason": "All accepted token IDs were present: full trajectories for refinement, packed accepted IDs for fractions."
+  },
+  {
+    "arm": "lambda0.1",
+    "recorded": 15097,
+    "recovered": 15097,
+    "matches": true,
+    "regenerated": false,
+    "reason": "All accepted token IDs were present: full trajectories for refinement, packed accepted IDs for fractions."
+  },
+  {
+    "arm": "greedy",
+    "recorded": 19526,
+    "recovered": 19526,
+    "matches": true,
+    "regenerated": false,
+    "reason": "All accepted token IDs were present: full trajectories for refinement, packed accepted IDs for fractions."
+  },
+  {
+    "arm": "nearby20",
+    "recorded": 284,
+    "recovered": 284,
+    "matches": true,
+    "regenerated": false,
+    "reason": "All accepted token IDs were present: full trajectories for refinement, packed accepted IDs for fractions."
+  },
+  {
+    "arm": "nearby50",
+    "recorded": 1374,
+    "recovered": 1374,
+    "matches": true,
+    "regenerated": false,
+    "reason": "All accepted token IDs were present: full trajectories for refinement, packed accepted IDs for fractions."
+  },
+  {
+    "arm": "nearby70",
+    "recorded": 2587,
+    "recovered": 2587,
+    "matches": true,
+    "regenerated": false,
+    "reason": "All accepted token IDs were present: full trajectories for refinement, packed accepted IDs for fractions."
+  },
+  {
+    "arm": "sentence20",
+    "recorded": 411,
+    "recovered": 411,
+    "matches": true,
+    "regenerated": false,
+    "reason": "All accepted token IDs were present: full trajectories for refinement, packed accepted IDs for fractions."
+  },
+  {
+    "arm": "sentence50",
+    "recorded": 2221,
+    "recovered": 2221,
+    "matches": true,
+    "regenerated": false,
+    "reason": "All accepted token IDs were present: full trajectories for refinement, packed accepted IDs for fractions."
+  },
+  {
+    "arm": "sentence70",
+    "recorded": 6676,
+    "recovered": 6676,
+    "matches": true,
+    "regenerated": false,
+    "reason": "All accepted token IDs were present: full trajectories for refinement, packed accepted IDs for fractions."
+  }
+]

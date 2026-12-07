@@ -1,0 +1,16 @@
+{
+  "4": {
+    "pass_5pct": 7,
+    "pass_10pct": 16,
+    "directions": 16,
+    "median_error": 0.05002322420477867,
+    "max_error": 0.09424328058958054
+  },
+  "6": {
+    "pass_5pct": 9,
+    "pass_10pct": 14,
+    "directions": 16,
+    "median_error": 0.03565512225031853,
+    "max_error": 0.1263391524553299
+  }
+}

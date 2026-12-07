@@ -1,0 +1,14 @@
+[
+  {
+    "design": "uniform",
+    "outputs": 200000
+  },
+  {
+    "design": "sentence70",
+    "outputs": 200000
+  },
+  {
+    "design": "local70",
+    "outputs": 200000
+  }
+]

@@ -1,0 +1,524 @@
+[
+  {
+    "layer": 10,
+    "task": "capitalized",
+    "gate": 1,
+    "pass": false,
+    "fractional_KL_reduction": -0.42389587694036207,
+    "paired_saving": -0.019429707899689674,
+    "paired_SE": 0.0062769679352641106,
+    "guard_error": 1.1920928955078125e-07
+  },
+  {
+    "layer": 10,
+    "task": "coarse_POS",
+    "gate": 1,
+    "pass": false,
+    "fractional_KL_reduction": 0.055315181964318165,
+    "paired_saving": 0.005109389778226614,
+    "paired_SE": 0.005683255381882191,
+    "guard_error": 7.152557373046875e-07
+  },
+  {
+    "layer": 10,
+    "task": "plurality",
+    "gate": 1,
+    "pass": false,
+    "fractional_KL_reduction": -0.3923332926502283,
+    "paired_saving": -0.0491458997130394,
+    "paired_SE": 0.011652687564492226,
+    "guard_error": 1.1920928955078125e-07
+  },
+  {
+    "layer": 12,
+    "task": "capitalized",
+    "gate": 1,
+    "pass": false,
+    "fractional_KL_reduction": 0.014056628644617155,
+    "paired_saving": 0.00019497872563079,
+    "paired_SE": 0.0012359584216028452,
+    "guard_error": 5.960464477539063e-08
+  },
+  {
+    "layer": 12,
+    "task": "coarse_POS",
+    "gate": 1,
+    "pass": false,
+    "fractional_KL_reduction": -0.26863336566932094,
+    "paired_saving": -0.009277207776904106,
+    "paired_SE": 0.0027099349536001682,
+    "guard_error": 3.5762786865234375e-07
+  },
+  {
+    "layer": 12,
+    "task": "plurality",
+    "gate": 1,
+    "pass": false,
+    "fractional_KL_reduction": -0.6786219453727546,
+    "paired_saving": -0.06873903423547745,
+    "paired_SE": 0.012414539232850075,
+    "guard_error": 0.0
+  },
+  {
+    "layer": 6,
+    "task": "capitalized",
+    "gate": 1,
+    "pass": false,
+    "fractional_KL_reduction": -1.642158590685783,
+    "paired_saving": -0.049269892275333405,
+    "paired_SE": 0.007522295229136944,
+    "guard_error": 5.960464477539063e-08
+  },
+  {
+    "layer": 6,
+    "task": "coarse_POS",
+    "gate": 1,
+    "pass": false,
+    "fractional_KL_reduction": -0.1289058803913953,
+    "paired_saving": -0.009003356099128723,
+    "paired_SE": 0.006533687002956867,
+    "guard_error": 4.172325134277344e-07
+  },
+  {
+    "layer": 6,
+    "task": "plurality",
+    "gate": 1,
+    "pass": false,
+    "fractional_KL_reduction": -0.40639707157248717,
+    "paired_saving": -0.029216153547167778,
+    "paired_SE": 0.007407424505800009,
+    "guard_error": 0.0
+  },
+  {
+    "layer": 10,
+    "task": "capitalized",
+    "LEACE": false,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 10,
+    "task": "capitalized",
+    "LEACE": false,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": true
+  },
+  {
+    "layer": 10,
+    "task": "capitalized",
+    "LEACE": false,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.1,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": false
+  },
+  {
+    "layer": 10,
+    "task": "capitalized",
+    "LEACE": true,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 10,
+    "task": "capitalized",
+    "LEACE": true,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": true
+  },
+  {
+    "layer": 10,
+    "task": "capitalized",
+    "LEACE": true,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.1,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": false
+  },
+  {
+    "layer": 10,
+    "task": "coarse_POS",
+    "LEACE": false,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 10,
+    "task": "coarse_POS",
+    "LEACE": false,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": true,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": true
+  },
+  {
+    "layer": 10,
+    "task": "coarse_POS",
+    "LEACE": false,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.1,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": false
+  },
+  {
+    "layer": 10,
+    "task": "coarse_POS",
+    "LEACE": true,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 10,
+    "task": "coarse_POS",
+    "LEACE": true,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": false
+  },
+  {
+    "layer": 10,
+    "task": "coarse_POS",
+    "LEACE": true,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.1,
+    "pass": false,
+    "numerical_criterion_pass": true,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": true
+  },
+  {
+    "layer": 10,
+    "task": "plurality",
+    "LEACE": false,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 10,
+    "task": "plurality",
+    "LEACE": false,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": true,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": true
+  },
+  {
+    "layer": 10,
+    "task": "plurality",
+    "LEACE": false,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.1,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": false
+  },
+  {
+    "layer": 10,
+    "task": "plurality",
+    "LEACE": true,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 10,
+    "task": "plurality",
+    "LEACE": true,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": false
+  },
+  {
+    "layer": 10,
+    "task": "plurality",
+    "LEACE": true,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.1,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": false
+  },
+  {
+    "layer": 12,
+    "task": "capitalized",
+    "LEACE": false,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 12,
+    "task": "capitalized",
+    "LEACE": false,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": true
+  },
+  {
+    "layer": 12,
+    "task": "capitalized",
+    "LEACE": true,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 12,
+    "task": "capitalized",
+    "LEACE": true,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": false
+  },
+  {
+    "layer": 12,
+    "task": "coarse_POS",
+    "LEACE": false,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 12,
+    "task": "coarse_POS",
+    "LEACE": false,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": false
+  },
+  {
+    "layer": 12,
+    "task": "coarse_POS",
+    "LEACE": true,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 12,
+    "task": "coarse_POS",
+    "LEACE": true,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": false
+  },
+  {
+    "layer": 12,
+    "task": "plurality",
+    "LEACE": false,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 12,
+    "task": "plurality",
+    "LEACE": false,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": true
+  },
+  {
+    "layer": 12,
+    "task": "plurality",
+    "LEACE": true,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 12,
+    "task": "plurality",
+    "LEACE": true,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": false
+  },
+  {
+    "layer": 6,
+    "task": "capitalized",
+    "LEACE": false,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 6,
+    "task": "capitalized",
+    "LEACE": false,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": true,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": true
+  },
+  {
+    "layer": 6,
+    "task": "capitalized",
+    "LEACE": true,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 6,
+    "task": "capitalized",
+    "LEACE": true,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": true
+  },
+  {
+    "layer": 6,
+    "task": "coarse_POS",
+    "LEACE": false,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 6,
+    "task": "coarse_POS",
+    "LEACE": false,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": false
+  },
+  {
+    "layer": 6,
+    "task": "coarse_POS",
+    "LEACE": true,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 6,
+    "task": "coarse_POS",
+    "LEACE": true,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": false
+  },
+  {
+    "layer": 6,
+    "task": "plurality",
+    "LEACE": false,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 6,
+    "task": "plurality",
+    "LEACE": false,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": true,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": true
+  },
+  {
+    "layer": 6,
+    "task": "plurality",
+    "LEACE": true,
+    "gate": 2,
+    "pass": false,
+    "reason": "Requires both actual snapshots within 1pp, ratio>=1.5, and equal-or-better F1 on every frozen control."
+  },
+  {
+    "layer": 6,
+    "task": "plurality",
+    "LEACE": true,
+    "gate": 3,
+    "temperature": 1.0,
+    "damping_factor": 0.01,
+    "pass": false,
+    "numerical_criterion_pass": false,
+    "global_Fisher_accuracy_within_5pct": false,
+    "matched": false
+  }
+]

@@ -1,0 +1,5 @@
+dataset,tokens,unseen_rate,singleton_rate,Good_Turing_N1,training_N,Good_Turing_missing_mass,status
+fewnerd,921117,0.17005440134098057,0.06271733124022247,9669,60321,0.16029243547023425,computed from reused training/test words
+conll2003,46435,0.2651663615807042,0.0653386454183267,9669,60321,,computed from reused training/test words
+wnut,23394,0.28451739762332223,0.07117209540907925,9669,60321,,computed from reused training/test words
+wikiann,80326,0.2525707740955606,0.05895973906331698,9669,60321,,computed from reused training/test words

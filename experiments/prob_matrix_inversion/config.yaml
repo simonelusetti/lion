@@ -1,0 +1,99 @@
+seed: 42
+stage: report
+source: /home/simonelusetti/lion/form_meaning_fisher_scaled
+layers:
+- 0
+- 2
+- 4
+- 6
+- 8
+- 10
+- 12
+head_layers:
+- 6
+- 8
+- 10
+- 12
+seeds:
+- 0
+- 1
+- 2
+data:
+  semcor_lemmas: 120
+  semcor_occurrences: 12
+  semcor_pairs_per_cell: 24
+  swords_targets: 150
+  substitutes_per_class: 2
+  scws_pairs: 400
+  ner_per_dataset: 400
+  coarse_words: 10
+  coarse_occurrences: 60
+  heldout_audit: 200
+  ablation_semcor: 200
+  ablation_swords: 100
+inversion:
+  target_columns: 4
+  heldout_columns: 2
+  steps: 40
+  lr: 0.08
+  lr_end: 0.008
+  self_grid:
+  - 0.05
+  - 0.2
+  - 1.0
+  trust_grid:
+  - 0.0
+  - 0.01
+  - 0.1
+  simplex_prior_tokens: 512
+  simplex_neighbors: 128
+  simplex_mask_mass: 0.9
+  drop_probability: 0.3
+  drop_draws: 4
+budget:
+  maximum_hours: 4.0
+  target_hours: 3.0
+  analysis_minutes: 20
+evaluation:
+  bootstrap: 500
+  folds: 5
+  silhouette_per_word: 1500
+linear:
+  max_iterations: 500
+  tolerance: 0.0001
+  fit_batch_size: 16384
+tagger:
+  name: mlp
+  hidden: 256
+  dropout: 0.1
+mlp:
+  lr: 0.001
+  weight_decay: 0.01
+  batch_size: 2048
+  max_epochs: 40
+  patience: 5
+probe:
+  layers:
+  - 0
+  - 6
+  - 10
+  - 12
+  seed: 42
+  train_fraction: 0.7
+  mlp_epochs: 40
+  batch_size: 256
+runtime:
+  device: cuda:0
+  threads: 4
+  gpu_memory_gib: 6
+  batch_size: 16
+  feature_batch_size: 32
+  attention_budget: 524288
+  workers: 0
+  batch_pause: 0.0
+  attention: sdpa
+  wsd_probe_device: cpu
+  wsd_words_per_batch: 5
+forge:
+  store: /home/simonelusetti/lion/prob_matrix_inversion/forge
+  verbose: false

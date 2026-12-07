@@ -1,0 +1,30 @@
+defaults:
+  - data: fewnerd
+  - encoder: bert-base-cased
+  - tagger: mlp
+  - runtime: cpu
+  - _self_
+
+seed: 0
+stage:
+  name: experiment
+  experiment: null
+paths:
+  cache: data/cache
+  models: data/models
+  assets: data/assets
+  nltk_data: data/nltk_data
+train:
+  epochs: 10
+  batch_size: 64
+  shuffle: true
+  bucket: false
+  lr: 0.001
+  weight_decay: 0.01
+  clip: 1.0
+forge:
+  store: results/forge
+  verbose: false
+  tags: []
+  on_finish: null
+  exclude: [forge.*, paths.*]

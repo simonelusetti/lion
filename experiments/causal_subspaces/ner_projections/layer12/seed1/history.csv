@@ -1,0 +1,11 @@
+seed,head,epoch,dev_token_macro_f1
+1,inward_lexical_kept,1,0.29110413789749146
+1,inward_lexical_kept,2,0.4387306272983551
+1,inward_lexical_kept,3,0.5791345834732056
+1,inward_lexical_kept,4,0.604876697063446
+1,inward_lexical_kept,5,0.6251540780067444
+1,inward_lexical_kept,6,0.6426114439964294
+1,inward_lexical_kept,7,0.6465514898300171
+1,inward_lexical_kept,8,0.6476282477378845
+1,inward_lexical_kept,9,0.6519091129302979
+1,inward_lexical_kept,10,0.6579182147979736

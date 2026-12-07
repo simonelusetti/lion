@@ -1,0 +1,32 @@
+{
+  "SemCor_lemmas": 120,
+  "SemCor_native_occurrences": 1247,
+  "SWORDS_targets": 150,
+  "SWORDS_pairs": 550,
+  "SCWS_pairs": 400,
+  "SCWS_same_word_pairs": 241,
+  "NRB": 400,
+  "WTS": 400,
+  "CoarseWSD_words": [
+    "apple",
+    "arm",
+    "bank",
+    "bass",
+    "bow",
+    "chair",
+    "club",
+    "crane",
+    "deck",
+    "digit"
+  ],
+  "CoarseWSD_occurrences": 600,
+  "calibration": 64,
+  "nominal_total_sources": 4374,
+  "NRB_single_piece_available": 3040,
+  "WTS_single_piece_available": 3499,
+  "missing_requested_coarse_words": [
+    "mouse",
+    "plant"
+  ],
+  "SWORDS_count_note": "150 targets x at most(2 good+2 bad) yields at most600 direct pairs, not1500+."
+}

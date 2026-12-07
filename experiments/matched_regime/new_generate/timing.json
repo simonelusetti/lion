@@ -1,0 +1,175 @@
+[
+  {
+    "arm": "uniform",
+    "trajectories": 200000,
+    "wall_seconds": 10865.037010620348,
+    "replicates": [
+      {
+        "arm": "uniform",
+        "replicate": 0,
+        "trajectories": 40000,
+        "mlm_sequence_evaluations": 200000,
+        "mlm_masked_position_distributions": 3214969,
+        "scorer_encoded_sequence_evaluations": 40000,
+        "scorer_readout_evaluations_including_source": 80000,
+        "intermediate_scorer_logging": false,
+        "generation_seconds": 1976.6793080582283,
+        "scoring_seconds": 172.5011241165921,
+        "selection_seconds": 3.1932726171799004,
+        "wall_seconds": 2158.8958209231496
+      },
+      {
+        "arm": "uniform",
+        "replicate": 1,
+        "trajectories": 40000,
+        "mlm_sequence_evaluations": 200000,
+        "mlm_masked_position_distributions": 3214969,
+        "scorer_encoded_sequence_evaluations": 40000,
+        "scorer_readout_evaluations_including_source": 80000,
+        "intermediate_scorer_logging": false,
+        "generation_seconds": 1985.5124727073126,
+        "scoring_seconds": 177.06633263127878,
+        "selection_seconds": 3.2128419894725084,
+        "wall_seconds": 2172.453207946848
+      },
+      {
+        "arm": "uniform",
+        "replicate": 2,
+        "trajectories": 40000,
+        "mlm_sequence_evaluations": 200000,
+        "mlm_masked_position_distributions": 3214969,
+        "scorer_encoded_sequence_evaluations": 40000,
+        "scorer_readout_evaluations_including_source": 80000,
+        "intermediate_scorer_logging": false,
+        "generation_seconds": 1980.213454308454,
+        "scoring_seconds": 175.8248907602392,
+        "selection_seconds": 3.202415509149432,
+        "wall_seconds": 2165.965238774661
+      },
+      {
+        "arm": "uniform",
+        "replicate": 3,
+        "trajectories": 40000,
+        "mlm_sequence_evaluations": 200000,
+        "mlm_masked_position_distributions": 3214969,
+        "scorer_encoded_sequence_evaluations": 40000,
+        "scorer_readout_evaluations_including_source": 80000,
+        "intermediate_scorer_logging": false,
+        "generation_seconds": 1999.6403266610578,
+        "scoring_seconds": 177.9319699346088,
+        "selection_seconds": 3.2382045867852867,
+        "wall_seconds": 2187.550409103278
+      },
+      {
+        "arm": "uniform",
+        "replicate": 4,
+        "trajectories": 40000,
+        "mlm_sequence_evaluations": 200000,
+        "mlm_masked_position_distributions": 3214969,
+        "scorer_encoded_sequence_evaluations": 40000,
+        "scorer_readout_evaluations_including_source": 80000,
+        "intermediate_scorer_logging": false,
+        "generation_seconds": 1992.7441329737194,
+        "scoring_seconds": 177.41494521172717,
+        "selection_seconds": 3.2282282053492963,
+        "wall_seconds": 2180.1721932939254
+      }
+    ]
+  },
+  {
+    "arm": "sentence70",
+    "trajectories": 200000,
+    "wall_seconds": 4909.740414551925,
+    "replicates": [
+      {
+        "draw": 0,
+        "proposals": 40000,
+        "accepted": 1391,
+        "generation_seconds": 785.079862434417,
+        "scoring_seconds": 182.50990071333945
+      },
+      {
+        "draw": 1,
+        "proposals": 40000,
+        "accepted": 1357,
+        "generation_seconds": 790.2549121147022,
+        "scoring_seconds": 185.85332036809996
+      },
+      {
+        "draw": 2,
+        "proposals": 40000,
+        "accepted": 1363,
+        "generation_seconds": 817.3625777885318,
+        "scoring_seconds": 187.04077524878085
+      },
+      {
+        "draw": 3,
+        "proposals": 40000,
+        "accepted": 1394,
+        "generation_seconds": 792.9622361543588,
+        "scoring_seconds": 186.99016145896167
+      },
+      {
+        "draw": 4,
+        "proposals": 40000,
+        "accepted": 1358,
+        "generation_seconds": 773.981023767963,
+        "scoring_seconds": 187.400662984699
+      }
+    ]
+  },
+  {
+    "arm": "local70",
+    "proposals": 200000,
+    "generation_seconds": 1799.3431445467286,
+    "scoring_seconds": 918.4955272609368,
+    "wall_seconds": 2736.056811009068,
+    "draws": [
+      {
+        "arm": "local70",
+        "draw_id": 0,
+        "proposals": 40000,
+        "generation_seconds": 367.5950089893304,
+        "scoring_seconds": 189.21463857823983,
+        "compute_seconds": 556.8096475675702,
+        "mlm_passes_per_proposal": 1
+      },
+      {
+        "arm": "local70",
+        "draw_id": 1,
+        "proposals": 40000,
+        "generation_seconds": 358.4291358604096,
+        "scoring_seconds": 183.2890849863179,
+        "compute_seconds": 541.7182208467275,
+        "mlm_passes_per_proposal": 1
+      },
+      {
+        "arm": "local70",
+        "draw_id": 2,
+        "proposals": 40000,
+        "generation_seconds": 359.56181612750515,
+        "scoring_seconds": 182.88400995125994,
+        "compute_seconds": 542.4458260787651,
+        "mlm_passes_per_proposal": 1
+      },
+      {
+        "arm": "local70",
+        "draw_id": 3,
+        "proposals": 40000,
+        "generation_seconds": 358.37885474972427,
+        "scoring_seconds": 182.20925519429147,
+        "compute_seconds": 540.5881099440157,
+        "mlm_passes_per_proposal": 1
+      },
+      {
+        "arm": "local70",
+        "draw_id": 4,
+        "proposals": 40000,
+        "generation_seconds": 355.3783288197592,
+        "scoring_seconds": 180.89853855082765,
+        "compute_seconds": 536.2768673705868,
+        "mlm_passes_per_proposal": 1
+      }
+    ]
+  }
+]

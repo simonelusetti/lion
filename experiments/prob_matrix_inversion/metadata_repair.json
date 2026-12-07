@@ -1,0 +1,9 @@
+{
+  "repaired_word_lists": {
+    "nrb": 5245,
+    "wts": 5189
+  },
+  "source": "original NRB/WTS CoNLL release files",
+  "cached_input_ID_changes": 0,
+  "previous_artifacts_changed": false
+}

@@ -1,0 +1,15 @@
+{
+  "reason": "Cold-start CG residual aliased the supplied gradient; in-place residual updates corrupted first-step trust normalization and first-step local references.",
+  "old_statement": "r = g if initial is None else g - A(x)",
+  "corrected_statement": "r = g.clone() if initial is None else g - A(x)",
+  "invalidated": "All original Stage2 snapshots, fresh audits, matched comparisons and local-reference checks. Original Stage2 gate verdicts must not be interpreted.",
+  "unaffected": "All Stage1 erasers and linear evaluations, frozen guides/controls, raw prefix caches, global-Fisher approximations and numerical-reference unit tests.",
+  "calibration_change": "One common Fit-only eta over 64 anchors; wider bounded scale search, actual censored stopping medians, explicit target-miss flags. Update formulas and step budget unchanged.",
+  "validation": {
+    "input_gradient_unchanged": true,
+    "solution_max_abs_error": 1.1920928955078125e-07,
+    "relative_residual_max": 2.6986853511326233e-16,
+    "trust_quadratic_positive": true
+  },
+  "archive": "fisher_erasure_pilot/numerical_debug/invalid_stage2_cg_alias"
+}

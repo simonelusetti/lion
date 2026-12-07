@@ -1,0 +1,42 @@
+{
+  "joint_geometry_wins": [],
+  "primary_target_KL_reduction": 0.7819077337689739,
+  "primary_heldout_KL_reduction": -0.592704261128314,
+  "simplex_target_fidelity_within10pct_of_free": false,
+  "wall_hours": 2.8494117324882082,
+  "all_counts": {
+    "unique_focal_inputs": 4374,
+    "SemCor_lemmas": 120,
+    "SemCor_native_occurrences": 1247,
+    "SemCor_pairs": {
+      "SL": 2784,
+      "PS": 2838,
+      "SYN": 1245,
+      "CL": 1247
+    },
+    "SWORDS_targets": 150,
+    "SWORDS_pairs": 550,
+    "SCWS_pairs": 400,
+    "SCWS_same_word": 241,
+    "NRB": 400,
+    "WTS": 400,
+    "CoarseWSD_words": [
+      "apple",
+      "arm",
+      "bank",
+      "bass",
+      "bow",
+      "chair",
+      "club",
+      "crane",
+      "deck",
+      "digit"
+    ],
+    "CoarseWSD_occurrences": 600,
+    "heldout_column_audit": 200,
+    "cap_factor": 1.0,
+    "exact_sentence_overlap_with_classifier_fit_or_checkpoint_validation": 0,
+    "deduplication": "exact nonpadding input IDs plus focal WordPiece position; shared source bank already uses that convention"
+  },
+  "MLP_evaluation_dropout_disabled": true
+}

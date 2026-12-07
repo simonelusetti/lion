@@ -1,0 +1,12 @@
+{
+  "partial_calibration_batch": 4,
+  "focal_inputs": 1,
+  "max_pieces": 94,
+  "steps": 40,
+  "seconds": 1.9734456189908087,
+  "MASK_other": 0.002436227397993207,
+  "final_other": 0.012682412751019001,
+  "finite": true,
+  "peak_GPU_GiB": 0.8312473297119141,
+  "reuse": "This exact requested Stage0 grid-point batch is saved and will be reused by the full calibration."
+}

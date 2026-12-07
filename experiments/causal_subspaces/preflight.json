@@ -1,0 +1,21 @@
+{
+  "actual_Few_NERD_rows": 2,
+  "returned_hidden_layers": 12,
+  "outward_gradient_shape": [
+    2,
+    12,
+    768
+  ],
+  "final_layer_gradient_max_abs": 0.0,
+  "identity_continuation_layer6_max_abs_NLL_difference": 0.0,
+  "lens_shape": [
+    2,
+    24,
+    28996
+  ],
+  "target_shape": [
+    2,
+    28996
+  ],
+  "NER_scale": "2400 originals, explicitly selected by user"
+}

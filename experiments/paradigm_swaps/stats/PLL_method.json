@@ -1,0 +1,5 @@
+{
+  "definition": "For each non-special input WordPiece, mask that piece only and record log p(original_piece | all_other_pieces), full vocabulary. Sum and divide by ordinary piece count. Pool statistic averages these mean-per-piece PLLs over labelled augmented focal items, paired with their source sentences. Repeated sequences are scored once and retain pool-item multiplicity in averages. This is a descriptive MLM naturalness proxy, not a scorer/filter or label-validity certificate.",
+  "unique_sequences": 8447,
+  "masked_piece_forwards": 341756
+}

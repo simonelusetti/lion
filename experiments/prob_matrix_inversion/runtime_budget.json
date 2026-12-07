@@ -1,0 +1,15 @@
+{
+  "initial_projected_hours": 2.0885575129430958,
+  "final_projected_hours": 2.0885575129430958,
+  "cap_factor": 1.0,
+  "measured_seconds_per_length_work_unit": 0.0008575608243704091,
+  "calibration_compute_seconds": 269.01997641613707,
+  "calibration_actual_finite": true,
+  "lr_backoff_once": false,
+  "unchanged": {
+    "inversion_variants": 5,
+    "steps": 40,
+    "target_cap": 4
+  },
+  "note": "Only sentence/group caps shrink if initial projection exceeds4h; ALL eligible single-piece SCWS same-word pairs remain. Projected time includes measured Stage0 and a20-minute analysis/head reserve."
+}

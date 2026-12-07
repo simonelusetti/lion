@@ -1,0 +1,14 @@
+head,natural_size,training_size,matched
+uniform_ALL,200000,1932,True
+uniform_FLIP,13609,1932,True
+uniform_AGREED,9911,1932,True
+uniform_FLIP_full,13609,13609,False
+sentence70_ALL,200000,1932,True
+sentence70_FLIP,6863,1932,True
+sentence70_AGREED,5471,1932,True
+sentence70_FLIP_full,6863,6863,False
+local70_ALL,200000,1932,True
+local70_FLIP,2729,1932,True
+local70_AGREED,1932,1932,True
+local70_FLIP_full,2729,2729,False
+MENTION,1932,1932,True

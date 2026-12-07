@@ -1,0 +1,10 @@
+{
+  "reference": "Dai & Adel (2020), https://aclanthology.org/2020.coling-main.343/",
+  "method": "One uniformly sampled entity mention replaced per constructed sentence, donor uniformly sampled among training mention occurrences of the same coarse type, retaining identical-string draws. This is the task-specified single-mention version, not the paper full multi-mention Bernoulli grid.",
+  "donor_pool": "Only 2400 originals; coarse IO consecutive same-type spans follow existing dataset convention, so adjacent same-type mentions without a boundary are merged.",
+  "loss": "Exactly N labelled replaced-token focal features sampled without replacement from complete generated mention-token pool; other positions unlabelled, including any nonselected replaced tokens.",
+  "requested_N": 1932,
+  "constructed_mentions": 948,
+  "replaced_tokens_before_subsample": 1932,
+  "truncation_skips": 0
+}

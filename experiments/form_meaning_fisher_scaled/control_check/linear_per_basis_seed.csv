@@ -1,0 +1,505 @@
+head,layer,arm,family,basis,seed,dataset,macro_F1,accuracy,source
+linear,6,Raw,Raw,-1,0,conll_test,0.8944454193115234,0.979600191116333,reused exact scaled result
+linear,6,Raw,Raw,-1,0,wnut,0.4757618010044098,0.9388913512229919,reused exact scaled result
+linear,6,Raw,Raw,-1,0,nrb,0.526248037815094,0.5383298397064209,reused exact scaled result
+linear,6,Raw,Raw,-1,0,wts,0.8709549903869629,0.9270030856132507,reused exact scaled result
+linear,6,Raw,Raw,-1,1,conll_test,0.8944931030273438,0.979600191116333,reused exact scaled result
+linear,6,Raw,Raw,-1,1,wnut,0.4781612753868103,0.9392873048782349,reused exact scaled result
+linear,6,Raw,Raw,-1,1,nrb,0.525509774684906,0.5375689268112183,reused exact scaled result
+linear,6,Raw,Raw,-1,1,wts,0.8698984980583191,0.9268105030059814,reused exact scaled result
+linear,6,Raw,Raw,-1,2,conll_test,0.8944191932678223,0.979600191116333,reused exact scaled result
+linear,6,Raw,Raw,-1,2,wnut,0.476553350687027,0.9391552805900574,reused exact scaled result
+linear,6,Raw,Raw,-1,2,nrb,0.5244815945625305,0.5364276170730591,reused exact scaled result
+linear,6,Raw,Raw,-1,2,wts,0.8706768155097961,0.9268105030059814,reused exact scaled result
+linear,6,FisherTopK_k128,FisherTopK_k128,-1,0,conll_test,0.8683260679244995,0.9754611253738403,reused exact scaled result
+linear,6,FisherTopK_k128,FisherTopK_k128,-1,0,wnut,0.4948693811893463,0.9381434321403503,reused exact scaled result
+linear,6,FisherTopK_k128,FisherTopK_k128,-1,0,nrb,0.5059403777122498,0.5253947377204895,reused exact scaled result
+linear,6,FisherTopK_k128,FisherTopK_k128,-1,0,wts,0.8889862895011902,0.9462634921073914,reused exact scaled result
+linear,6,FisherTopK_k128,FisherTopK_k128,-1,1,conll_test,0.868423342704773,0.9754611253738403,reused exact scaled result
+linear,6,FisherTopK_k128,FisherTopK_k128,-1,1,wnut,0.49460116028785706,0.9381874203681946,reused exact scaled result
+linear,6,FisherTopK_k128,FisherTopK_k128,-1,1,nrb,0.5058341026306152,0.5252044796943665,reused exact scaled result
+linear,6,FisherTopK_k128,FisherTopK_k128,-1,1,wts,0.8891347050666809,0.9464560747146606,reused exact scaled result
+linear,6,FisherTopK_k128,FisherTopK_k128,-1,2,conll_test,0.8684632182121277,0.9754383563995361,reused exact scaled result
+linear,6,FisherTopK_k128,FisherTopK_k128,-1,2,wnut,0.49647441506385803,0.9384514093399048,reused exact scaled result
+linear,6,FisherTopK_k128,FisherTopK_k128,-1,2,nrb,0.5051037669181824,0.5242533683776855,reused exact scaled result
+linear,6,FisherTopK_k128,FisherTopK_k128,-1,2,wts,0.8879740834236145,0.945878267288208,reused exact scaled result
+linear,6,PCATopK_k128,PCATopK_k128,-1,0,conll_test,0.8777779340744019,0.9770530462265015,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k128,PCATopK_k128,-1,0,wnut,0.4766784608364105,0.9416630268096924,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k128,PCATopK_k128,-1,0,nrb,0.40621790289878845,0.41354385018348694,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k128,PCATopK_k128,-1,0,wts,0.8713509440422058,0.9391371607780457,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k128,PCATopK_k128,-1,1,conll_test,0.8777068257331848,0.9770530462265015,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k128,PCATopK_k128,-1,1,wnut,0.4767100214958191,0.9416630268096924,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k128,PCATopK_k128,-1,1,nrb,0.4065534174442291,0.41392427682876587,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k128,PCATopK_k128,-1,1,wts,0.8716526627540588,0.9393297433853149,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k128,PCATopK_k128,-1,2,conll_test,0.877900242805481,0.9770758152008057,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k128,PCATopK_k128,-1,2,wnut,0.4779585003852844,0.9416189789772034,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k128,PCATopK_k128,-1,2,nrb,0.4061943590641022,0.41354385018348694,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k128,PCATopK_k128,-1,2,wts,0.8739002346992493,0.9401001334190369,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherTopK_k256,FisherTopK_k256,-1,0,conll_test,0.887180507183075,0.9785767793655396,reused exact scaled result
+linear,6,FisherTopK_k256,FisherTopK_k256,-1,0,wnut,0.5036731362342834,0.9462384581565857,reused exact scaled result
+linear,6,FisherTopK_k256,FisherTopK_k256,-1,0,nrb,0.576998770236969,0.609092652797699,reused exact scaled result
+linear,6,FisherTopK_k256,FisherTopK_k256,-1,0,wts,0.9051172733306885,0.9520416259765625,reused exact scaled result
+linear,6,FisherTopK_k256,FisherTopK_k256,-1,1,conll_test,0.8865712881088257,0.9784630537033081,reused exact scaled result
+linear,6,FisherTopK_k256,FisherTopK_k256,-1,1,wnut,0.5050331354141235,0.9463704228401184,reused exact scaled result
+linear,6,FisherTopK_k256,FisherTopK_k256,-1,1,nrb,0.5750595927238464,0.6070001721382141,reused exact scaled result
+linear,6,FisherTopK_k256,FisherTopK_k256,-1,1,wts,0.9054511189460754,0.9522342085838318,reused exact scaled result
+linear,6,FisherTopK_k256,FisherTopK_k256,-1,2,conll_test,0.8867312669754028,0.9785085916519165,reused exact scaled result
+linear,6,FisherTopK_k256,FisherTopK_k256,-1,2,wnut,0.5022279024124146,0.9459304809570312,reused exact scaled result
+linear,6,FisherTopK_k256,FisherTopK_k256,-1,2,nrb,0.5756034255027771,0.6071904301643372,reused exact scaled result
+linear,6,FisherTopK_k256,FisherTopK_k256,-1,2,wts,0.90566086769104,0.9524267911911011,reused exact scaled result
+linear,6,PCATopK_k256,PCATopK_k256,-1,0,conll_test,0.8887521028518677,0.9786222577095032,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k256,PCATopK_k256,-1,0,wnut,0.4735519289970398,0.9389353394508362,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k256,PCATopK_k256,-1,0,nrb,0.46789416670799255,0.4751759469509125,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k256,PCATopK_k256,-1,0,wts,0.8685349822044373,0.9337441921234131,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k256,PCATopK_k256,-1,1,conll_test,0.8882877230644226,0.9785313010215759,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k256,PCATopK_k256,-1,1,wnut,0.4736822247505188,0.9390233159065247,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k256,PCATopK_k256,-1,1,nrb,0.4670175313949585,0.47422483563423157,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k256,PCATopK_k256,-1,1,wts,0.8688384890556335,0.9339368343353271,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k256,PCATopK_k256,-1,2,conll_test,0.8885782957077026,0.9785995483398438,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k256,PCATopK_k256,-1,2,wnut,0.4723130762577057,0.9389793276786804,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k256,PCATopK_k256,-1,2,nrb,0.46770843863487244,0.47479552030563354,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k256,PCATopK_k256,-1,2,wts,0.8685349822044373,0.9337441921234131,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherTopK_k384,FisherTopK_k384,-1,0,conll_test,0.8943389654159546,0.9797593951225281,reused exact scaled result
+linear,6,FisherTopK_k384,FisherTopK_k384,-1,0,wnut,0.4930418133735657,0.9429828524589539,reused exact scaled result
+linear,6,FisherTopK_k384,FisherTopK_k384,-1,0,nrb,0.5664808750152588,0.5872170329093933,reused exact scaled result
+linear,6,FisherTopK_k384,FisherTopK_k384,-1,0,wts,0.899860680103302,0.9443374276161194,reused exact scaled result
+linear,6,FisherTopK_k384,FisherTopK_k384,-1,1,conll_test,0.8935630917549133,0.9796684384346008,reused exact scaled result
+linear,6,FisherTopK_k384,FisherTopK_k384,-1,1,wnut,0.49032050371170044,0.9427188634872437,reused exact scaled result
+linear,6,FisherTopK_k384,FisherTopK_k384,-1,1,nrb,0.5653119683265686,0.5860757231712341,reused exact scaled result
+linear,6,FisherTopK_k384,FisherTopK_k384,-1,1,wts,0.8997695446014404,0.9439522624015808,reused exact scaled result
+linear,6,FisherTopK_k384,FisherTopK_k384,-1,2,conll_test,0.8943079113960266,0.9797821044921875,reused exact scaled result
+linear,6,FisherTopK_k384,FisherTopK_k384,-1,2,wnut,0.4907211363315582,0.9427628517150879,reused exact scaled result
+linear,6,FisherTopK_k384,FisherTopK_k384,-1,2,nrb,0.5651987195014954,0.5862659215927124,reused exact scaled result
+linear,6,FisherTopK_k384,FisherTopK_k384,-1,2,wts,0.9002809524536133,0.9443374276161194,reused exact scaled result
+linear,6,PCATopK_k384,PCATopK_k384,-1,0,conll_test,0.8919637799263,0.9791681170463562,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k384,PCATopK_k384,-1,0,wnut,0.4969576895236969,0.9432467818260193,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k384,PCATopK_k384,-1,0,nrb,0.5099600553512573,0.5204489231109619,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k384,PCATopK_k384,-1,0,wts,0.8858795166015625,0.9393297433853149,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k384,PCATopK_k384,-1,1,conll_test,0.8921311497688293,0.9792363047599792,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k384,PCATopK_k384,-1,1,wnut,0.49693775177001953,0.9431588053703308,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k384,PCATopK_k384,-1,1,nrb,0.5099652409553528,0.5204489231109619,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k384,PCATopK_k384,-1,1,wts,0.8850199580192566,0.9387519359588623,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k384,PCATopK_k384,-1,2,conll_test,0.8924220204353333,0.9792590737342834,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k384,PCATopK_k384,-1,2,wnut,0.49702683091163635,0.9431588053703308,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k384,PCATopK_k384,-1,2,nrb,0.5084508061408997,0.5187368988990784,"new C=1 fit, full identical CoNLL training population"
+linear,6,PCATopK_k384,PCATopK_k384,-1,2,wts,0.8853767514228821,0.9391371607780457,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis0,RandomTopK_k256,0,0,conll_test,0.8751087188720703,0.9755975604057312,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis0,RandomTopK_k256,0,0,wnut,0.48751991987228394,0.9490101337432861,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis0,RandomTopK_k256,0,0,nrb,0.47436532378196716,0.46889862418174744,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis0,RandomTopK_k256,0,0,wts,0.8750284314155579,0.9318181872367859,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis0,RandomTopK_k256,0,1,conll_test,0.8752061724662781,0.9756430387496948,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis0,RandomTopK_k256,0,1,wnut,0.4884862005710602,0.9490541219711304,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis0,RandomTopK_k256,0,1,nrb,0.47423043847084045,0.46927905082702637,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis0,RandomTopK_k256,0,1,wts,0.8761944770812988,0.9323959946632385,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis0,RandomTopK_k256,0,2,conll_test,0.8751850128173828,0.9755975604057312,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis0,RandomTopK_k256,0,2,wnut,0.48777061700820923,0.9489221572875977,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis0,RandomTopK_k256,0,2,nrb,0.47403836250305176,0.46889862418174744,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis0,RandomTopK_k256,0,2,wts,0.8766710162162781,0.9327812194824219,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis1,RandomTopK_k256,1,0,conll_test,0.8678086996078491,0.9741193056106567,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis1,RandomTopK_k256,1,0,wnut,0.4439769685268402,0.9412670731544495,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis1,RandomTopK_k256,1,0,nrb,0.4352518320083618,0.4424576759338379,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis1,RandomTopK_k256,1,0,wts,0.8652966618537903,0.9302773475646973,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis1,RandomTopK_k256,1,1,conll_test,0.868175208568573,0.9741875529289246,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis1,RandomTopK_k256,1,1,wnut,0.44568896293640137,0.9412670731544495,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis1,RandomTopK_k256,1,1,nrb,0.4347657263278961,0.4420772194862366,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis1,RandomTopK_k256,1,1,wts,0.8664655089378357,0.9304699301719666,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis1,RandomTopK_k256,1,2,conll_test,0.8679265975952148,0.9741647839546204,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis1,RandomTopK_k256,1,2,wnut,0.4461368918418884,0.9412670731544495,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis1,RandomTopK_k256,1,2,nrb,0.43492183089256287,0.4424576759338379,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis1,RandomTopK_k256,1,2,wts,0.866951048374176,0.9306625723838806,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis2,RandomTopK_k256,2,0,conll_test,0.8753999471664429,0.9756202697753906,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis2,RandomTopK_k256,2,0,wnut,0.46320590376853943,0.9389353394508362,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis2,RandomTopK_k256,2,0,nrb,0.4821820557117462,0.4884915351867676,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis2,RandomTopK_k256,2,0,wts,0.859717845916748,0.92719566822052,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis2,RandomTopK_k256,2,1,conll_test,0.8752138018608093,0.9756430387496948,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis2,RandomTopK_k256,2,1,wnut,0.46366748213768005,0.9389793276786804,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis2,RandomTopK_k256,2,1,nrb,0.4824385643005371,0.48868176341056824,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis2,RandomTopK_k256,2,1,wts,0.8594532608985901,0.92719566822052,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis2,RandomTopK_k256,2,2,conll_test,0.8750516176223755,0.975574791431427,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis2,RandomTopK_k256,2,2,wnut,0.4628826975822449,0.9389353394508362,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis2,RandomTopK_k256,2,2,nrb,0.48290249705314636,0.4892524182796478,"new C=1 fit, full identical CoNLL training population"
+linear,6,RandomTopK_k256_basis2,RandomTopK_k256,2,2,wts,0.8591362833976746,0.92719566822052,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,0,conll_test,0.8946932554244995,0.9796229600906372,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,0,wnut,0.47563284635543823,0.9392873048782349,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,0,nrb,0.5271020531654358,0.5396614074707031,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,0,wts,0.872694194316864,0.9285439252853394,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,1,conll_test,0.8949548602104187,0.9796911478042603,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,1,wnut,0.47243547439575195,0.9386273622512817,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,1,nrb,0.5265256762504578,0.5383298397064209,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,1,wts,0.8730564713478088,0.9289291501045227,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,2,conll_test,0.8945749402046204,0.979600191116333,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,2,wnut,0.47589030861854553,0.9390673041343689,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,2,nrb,0.5253095626831055,0.5369982719421387,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,2,wts,0.8713354468345642,0.9277734756469727,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,0,conll_test,0.894784152507782,0.9796229600906372,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,0,wnut,0.47574901580810547,0.9393312931060791,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,0,nrb,0.527298629283905,0.5396614074707031,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,0,wts,0.8714299201965332,0.9279661178588867,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,1,conll_test,0.8949539065361023,0.9796911478042603,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,1,wnut,0.4716853201389313,0.9385393857955933,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,1,nrb,0.5269936323165894,0.5392809510231018,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,1,wts,0.8735243678092957,0.929121732711792,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,2,conll_test,0.8952394723892212,0.9797139167785645,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,2,wnut,0.4728471636772156,0.9388913512229919,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,2,nrb,0.527302086353302,0.5390907526016235,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,2,wts,0.8727533221244812,0.9289291501045227,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,0,conll_test,0.8959371447563171,0.9798731207847595,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,0,wnut,0.47803014516830444,0.9394632577896118,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,0,nrb,0.5305564403533936,0.5438463091850281,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,0,wts,0.8744196891784668,0.9302773475646973,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,1,conll_test,0.8959352374076843,0.9798503518104553,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,1,wnut,0.48044294118881226,0.9398152232170105,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,1,nrb,0.5312902927398682,0.5440365076065063,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,1,wts,0.8751070499420166,0.9308551549911499,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,2,conll_test,0.8954563140869141,0.9797821044921875,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,2,wnut,0.4786091446876526,0.9395512342453003,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,2,nrb,0.530412495136261,0.5442267656326294,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,2,wts,0.8744438290596008,0.930084764957428,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,0,conll_test,0.896173357963562,0.9799640774726868,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,0,wnut,0.48535019159317017,0.9404751658439636,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,0,nrb,0.5361971259117126,0.5487920641899109,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,0,wts,0.8766239285469055,0.9323959946632385,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,1,conll_test,0.8963972926139832,0.9800322651863098,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,1,wnut,0.4843539297580719,0.9403871297836304,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,1,nrb,0.5350623726844788,0.54784095287323,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,1,wts,0.8761937618255615,0.9322034120559692,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,2,conll_test,0.896180272102356,0.9799640774726868,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,2,wnut,0.48510584235191345,0.9406511187553406,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,2,nrb,0.5351534485816956,0.5474605560302734,"new C=1 fit, full identical CoNLL training population"
+linear,6,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,2,wts,0.8754237294197083,0.9316256046295166,"new C=1 fit, full identical CoNLL training population"
+linear,8,Raw,Raw,-1,0,conll_test,0.8954545855522156,0.9798048734664917,reused exact scaled result
+linear,8,Raw,Raw,-1,0,wnut,0.47385257482528687,0.9329960346221924,reused exact scaled result
+linear,8,Raw,Raw,-1,0,nrb,0.6173645853996277,0.6321095824241638,reused exact scaled result
+linear,8,Raw,Raw,-1,0,wts,0.8927213549613953,0.9358628392219543,reused exact scaled result
+linear,8,Raw,Raw,-1,1,conll_test,0.8953663110733032,0.9798048734664917,reused exact scaled result
+linear,8,Raw,Raw,-1,1,wnut,0.4724395275115967,0.9327760934829712,reused exact scaled result
+linear,8,Raw,Raw,-1,1,nrb,0.6154054999351501,0.630207359790802,reused exact scaled result
+linear,8,Raw,Raw,-1,1,wts,0.8923983573913574,0.9354776740074158,reused exact scaled result
+linear,8,Raw,Raw,-1,2,conll_test,0.8957732915878296,0.9798503518104553,reused exact scaled result
+linear,8,Raw,Raw,-1,2,wnut,0.474079430103302,0.9331720471382141,reused exact scaled result
+linear,8,Raw,Raw,-1,2,nrb,0.6171544194221497,0.6317291259765625,reused exact scaled result
+linear,8,Raw,Raw,-1,2,wts,0.8942663073539734,0.9370185136795044,reused exact scaled result
+linear,8,FisherTopK_k128,FisherTopK_k128,-1,0,conll_test,0.8766056895256042,0.97693932056427,reused exact scaled result
+linear,8,FisherTopK_k128,FisherTopK_k128,-1,0,wnut,0.46992549300193787,0.9389353394508362,reused exact scaled result
+linear,8,FisherTopK_k128,FisherTopK_k128,-1,0,nrb,0.6851075291633606,0.7167586088180542,reused exact scaled result
+linear,8,FisherTopK_k128,FisherTopK_k128,-1,0,wts,0.9191389679908752,0.9630200266838074,reused exact scaled result
+linear,8,FisherTopK_k128,FisherTopK_k128,-1,1,conll_test,0.8761375546455383,0.9768256545066833,reused exact scaled result
+linear,8,FisherTopK_k128,FisherTopK_k128,-1,1,wnut,0.46841421723365784,0.9386273622512817,reused exact scaled result
+linear,8,FisherTopK_k128,FisherTopK_k128,-1,1,nrb,0.6841935515403748,0.7165684103965759,reused exact scaled result
+linear,8,FisherTopK_k128,FisherTopK_k128,-1,1,wts,0.9229006767272949,0.9647534489631653,reused exact scaled result
+linear,8,FisherTopK_k128,FisherTopK_k128,-1,2,conll_test,0.876273512840271,0.976871132850647,reused exact scaled result
+linear,8,FisherTopK_k128,FisherTopK_k128,-1,2,wnut,0.46777716279029846,0.9385393857955933,reused exact scaled result
+linear,8,FisherTopK_k128,FisherTopK_k128,-1,2,nrb,0.683492124080658,0.7159976959228516,reused exact scaled result
+linear,8,FisherTopK_k128,FisherTopK_k128,-1,2,wts,0.9224147200584412,0.964560866355896,reused exact scaled result
+linear,8,PCATopK_k128,PCATopK_k128,-1,0,conll_test,0.885452389717102,0.9787587523460388,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k128,PCATopK_k128,-1,0,wnut,0.4863024652004242,0.9430708289146423,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k128,PCATopK_k128,-1,0,nrb,0.6065812706947327,0.6170819997787476,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k128,PCATopK_k128,-1,0,wts,0.9077274799346924,0.9580123424530029,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k128,PCATopK_k128,-1,1,conll_test,0.885788083076477,0.9788042306900024,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k128,PCATopK_k128,-1,1,wnut,0.4865598678588867,0.9431588053703308,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k128,PCATopK_k128,-1,1,nrb,0.607570230960846,0.6184135675430298,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k128,PCATopK_k128,-1,1,wts,0.9077274799346924,0.9580123424530029,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k128,PCATopK_k128,-1,2,conll_test,0.8853198289871216,0.9787359833717346,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k128,PCATopK_k128,-1,2,wnut,0.48603740334510803,0.9430708289146423,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k128,PCATopK_k128,-1,2,nrb,0.6068221926689148,0.6174624562263489,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k128,PCATopK_k128,-1,2,wts,0.9077274799346924,0.9580123424530029,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherTopK_k256,FisherTopK_k256,-1,0,conll_test,0.8975273966789246,0.9803506731987,reused exact scaled result
+linear,8,FisherTopK_k256,FisherTopK_k256,-1,0,wnut,0.47968798875808716,0.9376155138015747,reused exact scaled result
+linear,8,FisherTopK_k256,FisherTopK_k256,-1,0,nrb,0.7003090977668762,0.7224652767181396,reused exact scaled result
+linear,8,FisherTopK_k256,FisherTopK_k256,-1,0,wts,0.9198803901672363,0.9585901498794556,reused exact scaled result
+linear,8,FisherTopK_k256,FisherTopK_k256,-1,1,conll_test,0.8975182771682739,0.9803506731987,reused exact scaled result
+linear,8,FisherTopK_k256,FisherTopK_k256,-1,1,wnut,0.47956615686416626,0.9375714659690857,reused exact scaled result
+linear,8,FisherTopK_k256,FisherTopK_k256,-1,1,nrb,0.7003467679023743,0.7224652767181396,reused exact scaled result
+linear,8,FisherTopK_k256,FisherTopK_k256,-1,1,wts,0.9208682179450989,0.9591679573059082,reused exact scaled result
+linear,8,FisherTopK_k256,FisherTopK_k256,-1,2,conll_test,0.896980881690979,0.9802824854850769,reused exact scaled result
+linear,8,FisherTopK_k256,FisherTopK_k256,-1,2,wnut,0.4813562333583832,0.9378794431686401,reused exact scaled result
+linear,8,FisherTopK_k256,FisherTopK_k256,-1,2,nrb,0.6999216675758362,0.7224652767181396,reused exact scaled result
+linear,8,FisherTopK_k256,FisherTopK_k256,-1,2,wts,0.9227283000946045,0.9599383473396301,reused exact scaled result
+linear,8,PCATopK_k256,PCATopK_k256,-1,0,conll_test,0.897747814655304,0.9809420108795166,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k256,PCATopK_k256,-1,0,wnut,0.5085147619247437,0.9462384581565857,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k256,PCATopK_k256,-1,0,nrb,0.6004914045333862,0.6106144189834595,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k256,PCATopK_k256,-1,0,wts,0.8969038128852844,0.9533898234367371,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k256,PCATopK_k256,-1,1,conll_test,0.8980964422225952,0.9810101985931396,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k256,PCATopK_k256,-1,1,wnut,0.5090345740318298,0.9463704228401184,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k256,PCATopK_k256,-1,1,nrb,0.5997291207313538,0.6096633076667786,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k256,PCATopK_k256,-1,1,wts,0.8967679142951965,0.9531972408294678,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k256,PCATopK_k256,-1,2,conll_test,0.8982254266738892,0.9810101985931396,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k256,PCATopK_k256,-1,2,wnut,0.5081838369369507,0.9461944699287415,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k256,PCATopK_k256,-1,2,nrb,0.6013192534446716,0.6115655303001404,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k256,PCATopK_k256,-1,2,wts,0.8969719409942627,0.9533898234367371,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherTopK_k384,FisherTopK_k384,-1,0,conll_test,0.8969148397445679,0.9803506731987,reused exact scaled result
+linear,8,FisherTopK_k384,FisherTopK_k384,-1,0,wnut,0.5043512582778931,0.9414430260658264,reused exact scaled result
+linear,8,FisherTopK_k384,FisherTopK_k384,-1,0,nrb,0.6746123433113098,0.6952634453773499,reused exact scaled result
+linear,8,FisherTopK_k384,FisherTopK_k384,-1,0,wts,0.9216457009315491,0.9601309895515442,reused exact scaled result
+linear,8,FisherTopK_k384,FisherTopK_k384,-1,1,conll_test,0.8967286348342896,0.9803051948547363,reused exact scaled result
+linear,8,FisherTopK_k384,FisherTopK_k384,-1,1,wnut,0.5042693018913269,0.9413990378379822,reused exact scaled result
+linear,8,FisherTopK_k384,FisherTopK_k384,-1,1,nrb,0.6744162440299988,0.6948829889297485,reused exact scaled result
+linear,8,FisherTopK_k384,FisherTopK_k384,-1,1,wts,0.9200794100761414,0.9595531821250916,reused exact scaled result
+linear,8,FisherTopK_k384,FisherTopK_k384,-1,2,conll_test,0.8962604403495789,0.9801687598228455,reused exact scaled result
+linear,8,FisherTopK_k384,FisherTopK_k384,-1,2,wnut,0.5045061707496643,0.9415310025215149,reused exact scaled result
+linear,8,FisherTopK_k384,FisherTopK_k384,-1,2,nrb,0.6761499047279358,0.6964048147201538,reused exact scaled result
+linear,8,FisherTopK_k384,FisherTopK_k384,-1,2,wts,0.9215478897094727,0.9599383473396301,reused exact scaled result
+linear,8,PCATopK_k384,PCATopK_k384,-1,0,conll_test,0.9016916155815125,0.9812148809432983,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k384,PCATopK_k384,-1,0,wnut,0.4946141839027405,0.9426748752593994,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k384,PCATopK_k384,-1,0,nrb,0.6159418821334839,0.6273540258407593,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k384,PCATopK_k384,-1,0,wts,0.9074534773826599,0.9572418928146362,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k384,PCATopK_k384,-1,1,conll_test,0.9021592140197754,0.981260359287262,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k384,PCATopK_k384,-1,1,wnut,0.4950873851776123,0.9428068399429321,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k384,PCATopK_k384,-1,1,nrb,0.6153151392936707,0.6267833113670349,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k384,PCATopK_k384,-1,1,wts,0.9086233973503113,0.9576271176338196,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k384,PCATopK_k384,-1,2,conll_test,0.9023394584655762,0.9813058376312256,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k384,PCATopK_k384,-1,2,wnut,0.4947933256626129,0.9427628517150879,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k384,PCATopK_k384,-1,2,nrb,0.6161019206047058,0.6275442242622375,"new C=1 fit, full identical CoNLL training population"
+linear,8,PCATopK_k384,PCATopK_k384,-1,2,wts,0.9081504940986633,0.9574345350265503,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis0,RandomTopK_k256,0,0,conll_test,0.8831461668014526,0.9778490662574768,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis0,RandomTopK_k256,0,0,wnut,0.49785423278808594,0.9445666670799255,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis0,RandomTopK_k256,0,0,nrb,0.6289733648300171,0.6340118050575256,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis0,RandomTopK_k256,0,0,wts,0.9253015518188477,0.9574345350265503,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis0,RandomTopK_k256,0,1,conll_test,0.8837966918945312,0.9779855012893677,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis0,RandomTopK_k256,0,1,wnut,0.49839717149734497,0.9443466663360596,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis0,RandomTopK_k256,0,1,nrb,0.6283712983131409,0.6340118050575256,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis0,RandomTopK_k256,0,1,wts,0.9255065321922302,0.9574345350265503,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis0,RandomTopK_k256,0,2,conll_test,0.8839635848999023,0.9780536890029907,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis0,RandomTopK_k256,0,2,wnut,0.4973111152648926,0.944434642791748,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis0,RandomTopK_k256,0,2,nrb,0.6295072436332703,0.6349629163742065,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis0,RandomTopK_k256,0,2,wts,0.9258479475975037,0.9576271176338196,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis1,RandomTopK_k256,1,0,conll_test,0.8860728144645691,0.9775533676147461,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis1,RandomTopK_k256,1,0,wnut,0.46588629484176636,0.9403431415557861,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis1,RandomTopK_k256,1,0,nrb,0.6130250096321106,0.6381967067718506,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis1,RandomTopK_k256,1,0,wts,0.8859127163887024,0.9404853582382202,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis1,RandomTopK_k256,1,1,conll_test,0.8860705494880676,0.9775988459587097,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis1,RandomTopK_k256,1,1,wnut,0.46463584899902344,0.9400792121887207,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis1,RandomTopK_k256,1,1,nrb,0.6121870875358582,0.6372455954551697,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis1,RandomTopK_k256,1,1,wts,0.884049117565155,0.9399075508117676,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis1,RandomTopK_k256,1,2,conll_test,0.8863420486450195,0.9776216149330139,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis1,RandomTopK_k256,1,2,wnut,0.46414703130722046,0.9400352239608765,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis1,RandomTopK_k256,1,2,nrb,0.6130818128585815,0.6380064487457275,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis1,RandomTopK_k256,1,2,wts,0.8859806656837463,0.9406779408454895,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis2,RandomTopK_k256,2,0,conll_test,0.8863835334777832,0.9779172539710999,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis2,RandomTopK_k256,2,0,wnut,0.48507195711135864,0.9405191540718079,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis2,RandomTopK_k256,2,0,nrb,0.5731199383735657,0.5847441554069519,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis2,RandomTopK_k256,2,0,wts,0.882075309753418,0.9364407062530518,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis2,RandomTopK_k256,2,1,conll_test,0.8861523866653442,0.9778035283088684,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis2,RandomTopK_k256,2,1,wnut,0.48316115140914917,0.940739095211029,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis2,RandomTopK_k256,2,1,nrb,0.5755071640014648,0.5874072909355164,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis2,RandomTopK_k256,2,1,wts,0.8830485343933105,0.937403678894043,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis2,RandomTopK_k256,2,2,conll_test,0.8860195279121399,0.9778490662574768,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis2,RandomTopK_k256,2,2,wnut,0.4862593710422516,0.9408270716667175,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis2,RandomTopK_k256,2,2,nrb,0.5729150176048279,0.5845539569854736,"new C=1 fit, full identical CoNLL training population"
+linear,8,RandomTopK_k256_basis2,RandomTopK_k256,2,2,wts,0.880333423614502,0.9364407062530518,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,0,conll_test,0.8961418271064758,0.9800095558166504,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,0,wnut,0.4773849546909332,0.9340959191322327,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,0,nrb,0.6253578662872314,0.6391478180885315,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,0,wts,0.8988484740257263,0.9414483904838562,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,1,conll_test,0.8966525793075562,0.9800322651863098,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,1,wnut,0.47932273149490356,0.9343598484992981,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,1,nrb,0.6268807649612427,0.6412402391433716,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,1,wts,0.8989545702934265,0.9412558078765869,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,2,conll_test,0.8969212770462036,0.9801005125045776,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,2,wnut,0.4791536331176758,0.9343158602714539,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,2,nrb,0.6268405914306641,0.6412402391433716,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,2,wts,0.8989642262458801,0.9412558078765869,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,0,conll_test,0.8964675664901733,0.9800095558166504,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,0,wnut,0.4798344671726227,0.9343598484992981,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,0,nrb,0.6270022988319397,0.6412402391433716,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,0,wts,0.901144802570343,0.9427965879440308,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,1,conll_test,0.89564448595047,0.9798503518104553,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,1,wnut,0.48032593727111816,0.9340959191322327,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,1,nrb,0.6260452270507812,0.6400989294052124,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,1,wts,0.9011465907096863,0.9429892301559448,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,2,conll_test,0.8962820768356323,0.9800095558166504,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,2,wnut,0.4812386631965637,0.9345358610153198,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,2,nrb,0.6246822476387024,0.6387673616409302,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,2,wts,0.8982920050621033,0.9410631656646729,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,0,conll_test,0.8984512090682983,0.9803734421730042,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,0,wnut,0.4878621995449066,0.9358996748924255,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,0,nrb,0.6391041874885559,0.6541754007339478,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,0,wts,0.9064815640449524,0.9481894969940186,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,1,conll_test,0.8989759683609009,0.9805553555488586,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,1,wnut,0.48929911851882935,0.9359436631202698,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,1,nrb,0.6384338140487671,0.6537949442863464,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,1,wts,0.9074113368988037,0.948767364025116,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,2,conll_test,0.8989185094833374,0.9805326461791992,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,2,wnut,0.4884165823459625,0.9360756874084473,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,2,nrb,0.6391451358795166,0.6541754007339478,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,2,wts,0.9062551856040955,0.9483821392059326,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,0,conll_test,0.9015923738479614,0.9810784459114075,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,0,wnut,0.4962884485721588,0.9374834895133972,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,0,nrb,0.6505669951438904,0.6665398478507996,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,0,wts,0.9119129180908203,0.9526194334030151,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,1,conll_test,0.9013015627861023,0.9810556769371033,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,1,wnut,0.4952588677406311,0.9373075366020203,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,1,nrb,0.6514989137649536,0.6676811575889587,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,1,wts,0.9130019545555115,0.9531972408294678,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,2,conll_test,0.9014288783073425,0.9810784459114075,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,2,wnut,0.49611812829971313,0.9375714659690857,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,2,nrb,0.6513553857803345,0.6678714156150818,"new C=1 fit, full identical CoNLL training population"
+linear,8,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,2,wts,0.9133338928222656,0.9531972408294678,"new C=1 fit, full identical CoNLL training population"
+linear,10,Raw,Raw,-1,0,conll_test,0.8953107595443726,0.9797821044921875,reused exact scaled result
+linear,10,Raw,Raw,-1,0,wnut,0.47021207213401794,0.9333040118217468,reused exact scaled result
+linear,10,Raw,Raw,-1,0,nrb,0.5677786469459534,0.5651512145996094,reused exact scaled result
+linear,10,Raw,Raw,-1,0,wts,0.873274028301239,0.9139060378074646,reused exact scaled result
+linear,10,Raw,Raw,-1,1,conll_test,0.8954778909683228,0.9798048734664917,reused exact scaled result
+linear,10,Raw,Raw,-1,1,wnut,0.47115540504455566,0.9333040118217468,reused exact scaled result
+linear,10,Raw,Raw,-1,1,nrb,0.5685126185417175,0.565721869468689,reused exact scaled result
+linear,10,Raw,Raw,-1,1,wts,0.8735130429267883,0.9142912030220032,reused exact scaled result
+linear,10,Raw,Raw,-1,2,conll_test,0.8947080373764038,0.9796229600906372,reused exact scaled result
+linear,10,Raw,Raw,-1,2,wnut,0.4708191454410553,0.9331720471382141,reused exact scaled result
+linear,10,Raw,Raw,-1,2,nrb,0.5658556818962097,0.5634392499923706,reused exact scaled result
+linear,10,Raw,Raw,-1,2,wts,0.8717961311340332,0.9129430055618286,reused exact scaled result
+linear,10,FisherTopK_k128,FisherTopK_k128,-1,0,conll_test,0.8531009554862976,0.9720270037651062,reused exact scaled result
+linear,10,FisherTopK_k128,FisherTopK_k128,-1,0,wnut,0.48340216279029846,0.9451825618743896,reused exact scaled result
+linear,10,FisherTopK_k128,FisherTopK_k128,-1,0,nrb,0.6264224052429199,0.6071904301643372,reused exact scaled result
+linear,10,FisherTopK_k128,FisherTopK_k128,-1,0,wts,0.9106118083000183,0.9410631656646729,reused exact scaled result
+linear,10,FisherTopK_k128,FisherTopK_k128,-1,1,conll_test,0.8531146049499512,0.9720270037651062,reused exact scaled result
+linear,10,FisherTopK_k128,FisherTopK_k128,-1,1,wnut,0.48242050409317017,0.9450945854187012,reused exact scaled result
+linear,10,FisherTopK_k128,FisherTopK_k128,-1,1,nrb,0.625714123249054,0.6064295172691345,reused exact scaled result
+linear,10,FisherTopK_k128,FisherTopK_k128,-1,1,wts,0.9105668067932129,0.9408705830574036,reused exact scaled result
+linear,10,FisherTopK_k128,FisherTopK_k128,-1,2,conll_test,0.8531465530395508,0.9720270037651062,reused exact scaled result
+linear,10,FisherTopK_k128,FisherTopK_k128,-1,2,wnut,0.48313969373703003,0.9451825618743896,reused exact scaled result
+linear,10,FisherTopK_k128,FisherTopK_k128,-1,2,nrb,0.626531720161438,0.6071904301643372,reused exact scaled result
+linear,10,FisherTopK_k128,FisherTopK_k128,-1,2,wts,0.9105668067932129,0.9408705830574036,reused exact scaled result
+linear,10,PCATopK_k128,PCATopK_k128,-1,0,conll_test,0.8721604347229004,0.9767346382141113,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k128,PCATopK_k128,-1,0,wnut,0.4836897850036621,0.9459304809570312,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k128,PCATopK_k128,-1,0,nrb,0.6144706606864929,0.6128970980644226,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k128,PCATopK_k128,-1,0,wts,0.904541015625,0.9489599466323853,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k128,PCATopK_k128,-1,1,conll_test,0.8717144131660461,0.9767119288444519,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k128,PCATopK_k128,-1,1,wnut,0.48500198125839233,0.9460184574127197,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k128,PCATopK_k128,-1,1,nrb,0.6153832077980042,0.6134677529335022,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k128,PCATopK_k128,-1,1,wts,0.9041109085083008,0.9491525292396545,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k128,PCATopK_k128,-1,2,conll_test,0.8722445368766785,0.9767801761627197,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k128,PCATopK_k128,-1,2,wnut,0.4835227131843567,0.945886492729187,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k128,PCATopK_k128,-1,2,nrb,0.6153981685638428,0.6136579513549805,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k128,PCATopK_k128,-1,2,wts,0.9051668643951416,0.9497303366661072,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherTopK_k256,FisherTopK_k256,-1,0,conll_test,0.8839847445487976,0.9775761365890503,reused exact scaled result
+linear,10,FisherTopK_k256,FisherTopK_k256,-1,0,wnut,0.5021398663520813,0.9454025626182556,reused exact scaled result
+linear,10,FisherTopK_k256,FisherTopK_k256,-1,0,nrb,0.6680254936218262,0.6718660593032837,reused exact scaled result
+linear,10,FisherTopK_k256,FisherTopK_k256,-1,0,wts,0.8889893889427185,0.9412558078765869,reused exact scaled result
+linear,10,FisherTopK_k256,FisherTopK_k256,-1,1,conll_test,0.884010910987854,0.9775761365890503,reused exact scaled result
+linear,10,FisherTopK_k256,FisherTopK_k256,-1,1,wnut,0.5027745962142944,0.9454905390739441,reused exact scaled result
+linear,10,FisherTopK_k256,FisherTopK_k256,-1,1,nrb,0.6686339378356934,0.6726269721984863,reused exact scaled result
+linear,10,FisherTopK_k256,FisherTopK_k256,-1,1,wts,0.8892018795013428,0.9414483904838562,reused exact scaled result
+linear,10,FisherTopK_k256,FisherTopK_k256,-1,2,conll_test,0.8840416669845581,0.9775988459587097,reused exact scaled result
+linear,10,FisherTopK_k256,FisherTopK_k256,-1,2,wnut,0.5013009309768677,0.9454025626182556,reused exact scaled result
+linear,10,FisherTopK_k256,FisherTopK_k256,-1,2,nrb,0.6685070991516113,0.672246515750885,reused exact scaled result
+linear,10,FisherTopK_k256,FisherTopK_k256,-1,2,wts,0.8887693881988525,0.9412558078765869,reused exact scaled result
+linear,10,PCATopK_k256,PCATopK_k256,-1,0,conll_test,0.8899415731430054,0.9791681170463562,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k256,PCATopK_k256,-1,0,wnut,0.5112372636795044,0.949406087398529,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k256,PCATopK_k256,-1,0,nrb,0.6651053428649902,0.6718660593032837,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k256,PCATopK_k256,-1,0,wts,0.9245194792747498,0.9591679573059082,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k256,PCATopK_k256,-1,1,conll_test,0.8895378112792969,0.9790771007537842,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k256,PCATopK_k256,-1,1,wnut,0.511457085609436,0.9494500756263733,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k256,PCATopK_k256,-1,1,nrb,0.6668493151664734,0.6735780835151672,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k256,PCATopK_k256,-1,1,wts,0.9263818860054016,0.9599383473396301,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k256,PCATopK_k256,-1,2,conll_test,0.8899415731430054,0.9791681170463562,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k256,PCATopK_k256,-1,2,wnut,0.5112892389297485,0.9494500756263733,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k256,PCATopK_k256,-1,2,nrb,0.665961503982544,0.6726269721984863,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k256,PCATopK_k256,-1,2,wts,0.9257743954658508,0.9597457647323608,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherTopK_k384,FisherTopK_k384,-1,0,conll_test,0.8988574743270874,0.9803051948547363,reused exact scaled result
+linear,10,FisherTopK_k384,FisherTopK_k384,-1,0,wnut,0.4938035011291504,0.9441267251968384,reused exact scaled result
+linear,10,FisherTopK_k384,FisherTopK_k384,-1,0,nrb,0.6226321458816528,0.6113753318786621,reused exact scaled result
+linear,10,FisherTopK_k384,FisherTopK_k384,-1,0,wts,0.8776180148124695,0.9335516095161438,reused exact scaled result
+linear,10,FisherTopK_k384,FisherTopK_k384,-1,1,conll_test,0.8993522524833679,0.9804643988609314,reused exact scaled result
+linear,10,FisherTopK_k384,FisherTopK_k384,-1,1,wnut,0.4927513003349304,0.9439507126808167,reused exact scaled result
+linear,10,FisherTopK_k384,FisherTopK_k384,-1,1,nrb,0.6256201863288879,0.6151797771453857,reused exact scaled result
+linear,10,FisherTopK_k384,FisherTopK_k384,-1,1,wts,0.879479169845581,0.9341294169425964,reused exact scaled result
+linear,10,FisherTopK_k384,FisherTopK_k384,-1,2,conll_test,0.8989624977111816,0.9802824854850769,reused exact scaled result
+linear,10,FisherTopK_k384,FisherTopK_k384,-1,2,wnut,0.49342864751815796,0.9440827369689941,reused exact scaled result
+linear,10,FisherTopK_k384,FisherTopK_k384,-1,2,nrb,0.6233381628990173,0.6128970980644226,reused exact scaled result
+linear,10,FisherTopK_k384,FisherTopK_k384,-1,2,wts,0.8778041005134583,0.9333590269088745,reused exact scaled result
+linear,10,PCATopK_k384,PCATopK_k384,-1,0,conll_test,0.8991113901138306,0.9805326461791992,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k384,PCATopK_k384,-1,0,wnut,0.4865020215511322,0.9455785155296326,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k384,PCATopK_k384,-1,0,nrb,0.6940833926200867,0.711242139339447,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k384,PCATopK_k384,-1,0,wts,0.9396052360534668,0.9641756415367126,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k384,PCATopK_k384,-1,1,conll_test,0.8989951014518738,0.980509877204895,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k384,PCATopK_k384,-1,1,wnut,0.48677748441696167,0.9457105398178101,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k384,PCATopK_k384,-1,1,nrb,0.6935858726501465,0.7104812860488892,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k384,PCATopK_k384,-1,1,wts,0.9387609362602234,0.9637904763221741,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k384,PCATopK_k384,-1,2,conll_test,0.8991070985794067,0.9805326461791992,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k384,PCATopK_k384,-1,2,wnut,0.48629674315452576,0.9456225037574768,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k384,PCATopK_k384,-1,2,nrb,0.6931763291358948,0.7099105715751648,"new C=1 fit, full identical CoNLL training population"
+linear,10,PCATopK_k384,PCATopK_k384,-1,2,wts,0.9387609362602234,0.9637904763221741,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis0,RandomTopK_k256,0,0,conll_test,0.8774420619010925,0.9766209721565247,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis0,RandomTopK_k256,0,0,wnut,0.4809902608394623,0.9393312931060791,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis0,RandomTopK_k256,0,0,nrb,0.6366493105888367,0.6189842224121094,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis0,RandomTopK_k256,0,0,wts,0.9115055203437805,0.937403678894043,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis0,RandomTopK_k256,0,1,conll_test,0.8765350580215454,0.9764389991760254,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis0,RandomTopK_k256,0,1,wnut,0.47947168350219727,0.9388913512229919,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis0,RandomTopK_k256,0,1,nrb,0.6365091800689697,0.6187939643859863,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis0,RandomTopK_k256,0,1,wts,0.9112531542778015,0.936633288860321,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis0,RandomTopK_k256,0,2,conll_test,0.8778643608093262,0.9767119288444519,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis0,RandomTopK_k256,0,2,wnut,0.4802657961845398,0.9390673041343689,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis0,RandomTopK_k256,0,2,nrb,0.6363272666931152,0.6186037659645081,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis0,RandomTopK_k256,0,2,wts,0.9113914370536804,0.9370185136795044,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis1,RandomTopK_k256,1,0,conll_test,0.8725147247314453,0.9748015999794006,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis1,RandomTopK_k256,1,0,wnut,0.46230125427246094,0.9429828524589539,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis1,RandomTopK_k256,1,0,nrb,0.6082274317741394,0.6050979495048523,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis1,RandomTopK_k256,1,0,wts,0.8971934914588928,0.9295069575309753,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis1,RandomTopK_k256,1,1,conll_test,0.8719913363456726,0.9747333526611328,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis1,RandomTopK_k256,1,1,wnut,0.4620935916900635,0.9428508281707764,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis1,RandomTopK_k256,1,1,nrb,0.6061591506004333,0.6031957268714905,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis1,RandomTopK_k256,1,1,wts,0.8965547680854797,0.9293143153190613,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis1,RandomTopK_k256,1,2,conll_test,0.8726022839546204,0.9747788310050964,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis1,RandomTopK_k256,1,2,wnut,0.4629465639591217,0.9431148171424866,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis1,RandomTopK_k256,1,2,nrb,0.6068264842033386,0.6045272946357727,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis1,RandomTopK_k256,1,2,wts,0.896155059337616,0.9293143153190613,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis2,RandomTopK_k256,2,0,conll_test,0.8764129877090454,0.9755975604057312,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis2,RandomTopK_k256,2,0,wnut,0.46868768334388733,0.9381434321403503,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis2,RandomTopK_k256,2,0,nrb,0.594296932220459,0.5971086025238037,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis2,RandomTopK_k256,2,0,wts,0.8590090274810791,0.9119799733161926,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis2,RandomTopK_k256,2,1,conll_test,0.8762907981872559,0.975574791431427,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis2,RandomTopK_k256,2,1,wnut,0.46865805983543396,0.9382314085960388,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis2,RandomTopK_k256,2,1,nrb,0.5961881875991821,0.5992010831832886,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis2,RandomTopK_k256,2,1,wts,0.8595640063285828,0.9115947484970093,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis2,RandomTopK_k256,2,2,conll_test,0.8766849637031555,0.975665807723999,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis2,RandomTopK_k256,2,2,wnut,0.46910133957862854,0.9384073615074158,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis2,RandomTopK_k256,2,2,nrb,0.59592604637146,0.5988206267356873,"new C=1 fit, full identical CoNLL training population"
+linear,10,RandomTopK_k256_basis2,RandomTopK_k256,2,2,wts,0.8589455485343933,0.9117873907089233,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,0,conll_test,0.8971492052078247,0.9802142381668091,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,0,wnut,0.47642645239830017,0.9351077675819397,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,0,nrb,0.5840147733688354,0.582651674747467,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,0,wts,0.8869559168815613,0.9273883104324341,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,1,conll_test,0.8967601656913757,0.9801459908485413,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,1,wnut,0.4760225713253021,0.93479984998703,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,1,nrb,0.5874427556991577,0.5866463780403137,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,1,wts,0.8873193264007568,0.928158700466156,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,2,conll_test,0.8966003656387329,0.9801232814788818,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,2,wnut,0.4748782515525818,0.9343158602714539,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,2,nrb,0.5870595574378967,0.5856952667236328,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25,FisherMetric_norm_a0.25,-1,2,wts,0.8857597708702087,0.9268105030059814,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,0,conll_test,0.8971740007400513,0.9802369475364685,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,0,wnut,0.47256702184677124,0.9338319301605225,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,0,nrb,0.5893580317497253,0.5885486006736755,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,0,wts,0.8853595852851868,0.92719566822052,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,1,conll_test,0.8964844942092896,0.9801005125045776,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,1,wnut,0.4764014780521393,0.9350197911262512,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,1,nrb,0.583901584148407,0.5822712779045105,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,1,wts,0.8857026100158691,0.9270030856132507,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,2,conll_test,0.8964914083480835,0.9801232814788818,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,2,wnut,0.47560030221939087,0.9341838955879211,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,2,nrb,0.5859801769256592,0.5845539569854736,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.25_RawRMS,FisherMetric_norm_a0.25_RawRMS,-1,2,wts,0.8865916728973389,0.9277734756469727,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,0,conll_test,0.8996421098709106,0.9805781245231628,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,0,wnut,0.4735508859157562,0.9345358610153198,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,0,nrb,0.6026742458343506,0.6031957268714905,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,0,wts,0.9013421535491943,0.9372110962867737,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,1,conll_test,0.8997287750244141,0.9805781245231628,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,1,wnut,0.4741942286491394,0.9341399073600769,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,1,nrb,0.5997369885444641,0.5993912816047668,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,1,wts,0.8985934853553772,0.9352850317955017,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,2,conll_test,0.9001222848892212,0.9806690812110901,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,2,wnut,0.4749022424221039,0.9348438382148743,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,2,nrb,0.6036797165870667,0.604907751083374,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5,FisherMetric_norm_a0.5,-1,2,wts,0.8991938233375549,0.936633288860321,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,0,conll_test,0.9025737643241882,0.9811466932296753,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,0,wnut,0.488053560256958,0.9388033151626587,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,0,nrb,0.6198781728744507,0.6222180128097534,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,0,wts,0.9113156199455261,0.9460708498954773,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,1,conll_test,0.9023588299751282,0.9811011552810669,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,1,wnut,0.49262672662734985,0.9394192695617676,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,1,nrb,0.6234424710273743,0.6262126564979553,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,1,wts,0.914402961730957,0.9485747218132019,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,2,conll_test,0.903046727180481,0.9812148809432983,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,2,wnut,0.48965293169021606,0.9395952224731445,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,2,nrb,0.6229825615882874,0.6254518032073975,"new C=1 fit, full identical CoNLL training population"
+linear,10,FisherMetric_norm_a0.5_RawRMS,FisherMetric_norm_a0.5_RawRMS,-1,2,wts,0.9158976674079895,0.9495377540588379,"new C=1 fit, full identical CoNLL training population"

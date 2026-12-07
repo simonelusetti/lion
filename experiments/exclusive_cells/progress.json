@@ -1,0 +1,25 @@
+{
+  "complete_groups": 23605,
+  "original_focal_examples": 23605,
+  "augmented_focal_examples": 94420,
+  "total_focal_examples": 118025,
+  "warm_complete_groups": 7676,
+  "additional_completed_groups": 15929,
+  "new_proposals": 55389600,
+  "unique_new_scorer_encodings": 13330250,
+  "newly_found_cells": 104106,
+  "reused_cells": 189998,
+  "admitted_anchors": 131767,
+  "status_counts": {
+    "unprocessed": 0,
+    "complete": 23605,
+    "no_context": 33,
+    "word_budget_exhausted": 88446,
+    "context_budget_exhausted": 19683,
+    "in_progress": 0
+  },
+  "active_seconds": 81330.65586753609,
+  "seconds_since_last_complete_group": 4.35177206993103,
+  "source_anchors": "/home/simonelusetti/lion/results/crossfit_grid/prepare/anchors.pt",
+  "only_complete_four_cell_groups_exported": true
+}

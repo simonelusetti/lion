@@ -1,0 +1,20 @@
+{
+  "dataset": "Full native Few-NERD supervised train, 131767 rows from the existing pinned source bank; coarse IO labels, native dev used only for teacher checkpoint selection; tests untouched.",
+  "representation": "Frozen bert-base-cased block12, mean WordPiece features; reuse existing encoder features, never existing scorer weights.",
+  "teachers": "Fresh sentence-level 50/50 split. Train one MLP 768\u2192256\u21929 per half, seeds 0 and 1, original full-half labels, ten epochs, AdamW lr=.001 wd=.01, batch64 sentences, dropout .1, raw native-dev token macro-F1 selection. Each anchor judged only by opposite-half teacher.",
+  "anchors": "One focal uniformly sampled among retained labelled words per original training sentence; O included. No original-prediction-correctness filter.",
+  "cells": [
+    "word_same",
+    "word_flip",
+    "context_same",
+    "context_flip",
+    "both_same",
+    "both_flip"
+  ],
+  "same_flip": "Opposite teacher argmax compared to original gold; accept top-class probability >= .5; no fixed alternative target label, no probability-summing over flip classes.",
+  "generation": "Each attempt starts from the original input. Randomly select round-half-up 50% of nonfocal word slots, minimum one when context exists, for context-changing patterns. Replace selected word spans with one [MASK] each. One parallel MLM pass; independent full-vocabulary draws restricted to round-trip whole non-special/non-## WordPieces (punctuation retained), temperature 1, no top-k/p. Word-changing patterns also mask focal span to one slot; context-only preserves every focal piece. Untouched context pieces retained exactly.",
+  "draw_sharing": "Up to eight independent completions from the same masked-input distributions; new context mask on the next round. No scorer steering. Reject actual axis reconstructions; never redraw unboundedly.",
+  "labels_and_loss": "Original full sentences retain all original labels in the reusable source artifact. Every augmented row carries only its focal pseudo-label. No inferred labels for other words.",
+  "budget": "At most 64 proposals per anchor/transformation, shared across same/flip targets. Six-hour generation wall limit; incomplete and unprocessed cells explicitly reported; 7x is an upper target in focal-example units, not a guaranteed 7x supervised-word or sentence count.",
+  "downstream": "Entity-swap vs diverse size-matched cell subset is the next comparison, not executed by this corpus-build launch; its training population/mixture must be explicit."
+}

@@ -1,0 +1,11 @@
+{
+  "started_unix": 1796372830.7089171,
+  "reused_stages": [
+    "prepare",
+    "features",
+    "linear"
+  ],
+  "prior_run_archive": "fisher_erasure_pilot/numerical_debug/invalid_stage2_cg_alias",
+  "timing_scope": "Corrected Stage2 rerun and report; original valid Stage1 runtime retained separately in stage_times.json.",
+  "finished_unix": 1796390856.0900357
+}

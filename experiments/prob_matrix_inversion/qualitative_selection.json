@@ -1,0 +1,117 @@
+[
+  {
+    "kind": "SemCor homonym",
+    "title": "remain",
+    "indices": [
+      1027,
+      425
+    ]
+  },
+  {
+    "kind": "SemCor homonym",
+    "title": "read",
+    "indices": [
+      857,
+      1315
+    ]
+  },
+  {
+    "kind": "SemCor homonym",
+    "title": "refer",
+    "indices": [
+      90,
+      215
+    ]
+  },
+  {
+    "kind": "SemCor homonym",
+    "title": "love",
+    "indices": [
+      638,
+      256
+    ]
+  },
+  {
+    "kind": "SemCor homonym",
+    "title": "center",
+    "indices": [
+      962,
+      710
+    ]
+  },
+  {
+    "kind": "SWORDS swap",
+    "title": "human score=0.00",
+    "indices": [
+      2095,
+      2179
+    ]
+  },
+  {
+    "kind": "SWORDS swap",
+    "title": "human score=0.00",
+    "indices": [
+      2103,
+      2207
+    ]
+  },
+  {
+    "kind": "SWORDS swap",
+    "title": "human score=0.00",
+    "indices": [
+      2088,
+      2154
+    ]
+  },
+  {
+    "kind": "SWORDS swap",
+    "title": "human score=0.00",
+    "indices": [
+      2335,
+      2619
+    ]
+  },
+  {
+    "kind": "SWORDS swap",
+    "title": "human score=0.00",
+    "indices": [
+      2345,
+      2655
+    ]
+  },
+  {
+    "kind": "NRB Raw-error example",
+    "title": "gold=ORG, Raw=PER",
+    "indices": [
+      3759
+    ]
+  },
+  {
+    "kind": "NRB Raw-error example",
+    "title": "gold=PER, Raw=ORG",
+    "indices": [
+      3906
+    ]
+  },
+  {
+    "kind": "NRB Raw-error example",
+    "title": "gold=ORG, Raw=LOC",
+    "indices": [
+      3737
+    ]
+  },
+  {
+    "kind": "NRB Raw-error example",
+    "title": "gold=PER, Raw=ORG",
+    "indices": [
+      3828
+    ]
+  },
+  {
+    "kind": "NRB Raw-error example",
+    "title": "gold=LOC, Raw=PER",
+    "indices": [
+      3779
+    ]
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "primary_layer": 8,
+  "primary_rank": 256,
+  "verdict": "The Fisher advantage is stronger with a linear head and does not clearly persist with the nonlinear head. This is not a consistent architecture-independent Fisher-specific gain.",
+  "geometry": {
+    "layer": 8.0,
+    "rank": 256.0,
+    "Fisher_minus_PCA_Rlex": 0.03279438614845276,
+    "CI_low": 0.02933078445494175,
+    "CI_high": 0.0367402546107769,
+    "SWORDS_AUROC": 0.02403402328491211,
+    "SWORDS_Spearman": 0.012407208359488109,
+    "SCWS_Spearman": 0.03677403926849365,
+    "SCWS_different_word_Spearman": 0.04917120933532715
+  },
+  "linear_NRB": {
+    "layer": 8.0,
+    "rank": 256.0,
+    "dataset": "nrb",
+    "Fisher_minus_PCA_F1": 0.09967925399541855,
+    "paired_seed_SE": 0.0005858513759449124,
+    "seeds": 3.0
+  },
+  "MLP_NRB": {
+    "layer": 8.0,
+    "rank": 256.0,
+    "dataset": "nrb",
+    "Fisher_minus_PCA_F1": 0.02616739273071289,
+    "paired_seed_SE": 0.02376166358590126,
+    "seeds": 3.0
+  }
+}

@@ -1,0 +1,9 @@
+dataset,metric,best_band,best_gain,best_is_unseen_or_rare
+fewnerd,accuracy_gain,unseen,-3.5750766983255744e-05,True
+fewnerd,token_f1_gain,unseen,0.0002252357070158917,True
+conll2003,accuracy_gain,unseen,0.003735888990922831,True
+conll2003,token_f1_gain,unseen,0.007318282961114764,True
+wnut,accuracy_gain,rare_1_7,0.0003548616077750921,True
+wnut,token_f1_gain,rare_1_7,0.013398459920572203,True
+wikiann,accuracy_gain,rare_1_7,0.009479459247086198,True
+wikiann,token_f1_gain,frequent_8plus,0.011352979023412969,False

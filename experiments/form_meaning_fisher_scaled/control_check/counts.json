@@ -1,0 +1,16 @@
+{
+  "CoNLL_full_training_examples": 193077,
+  "MLP_fit_examples": 174329,
+  "MLP_validation_examples": 18748,
+  "validation_unique_sentence_groups": 1268,
+  "validation_original_source_sentences": 1387,
+  "total_original_source_sentences": 14041,
+  "linear_training_population": "full original CoNLL training examples, identical to scaled run",
+  "MLP_selection": "fixed 10% unique-input sentence-group holdout, identical token-ID sentences kept together; five-class macro-F1",
+  "random_bases": [
+    420,
+    421,
+    422
+  ],
+  "no_encoder_or_Fisher_calls": true
+}

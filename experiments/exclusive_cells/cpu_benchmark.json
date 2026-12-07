@@ -1,0 +1,65 @@
+{
+  "pid_temporarily_paused": 2691306,
+  "anchor_count": 16,
+  "source_piece_lengths": [
+    28,
+    28,
+    28,
+    29,
+    29,
+    29,
+    29,
+    29,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    31,
+    31
+  ],
+  "settings": [
+    {
+      "threads": 16,
+      "score_batch_size": 16,
+      "queries": 169,
+      "seconds": [
+        0.3895011986605823,
+        0.37274945992976427
+      ],
+      "queries_per_second": 443.42369034494993
+    },
+    {
+      "threads": 24,
+      "score_batch_size": 16,
+      "queries": 169,
+      "seconds": [
+        0.671831080224365,
+        0.6273889699950814
+      ],
+      "queries_per_second": 260.1560836002413
+    },
+    {
+      "threads": 16,
+      "score_batch_size": 32,
+      "queries": 169,
+      "seconds": [
+        0.2849701223894954,
+        0.26618413021788
+      ],
+      "queries_per_second": 613.2584451648609
+    },
+    {
+      "threads": 24,
+      "score_batch_size": 32,
+      "queries": 169,
+      "seconds": [
+        0.2921965988352895,
+        0.2864000699482858
+      ],
+      "queries_per_second": 584.1720463247763
+    }
+  ],
+  "scope": "Same actual word-only/context-only candidate queries from a read-only checkpoint; both frozen scorers, no generated corpus outputs or checkpoint mutations. Search resumed in finally. Other processes untouched."
+}

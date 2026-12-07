@@ -1,0 +1,8 @@
+arm,description,augmented_labels,distinct_source_sentences,augmentation_fraction,label_status,label_O,label_art,label_building,label_event,label_location,label_organization,label_other,label_person,label_product
+ALL,All four new cells,94420,23605,0.028422790972377335,opposite-half scorer pseudo-labels,33809,5867,5239,3282,11364,14135,6669,9313,4742
+word_same,"Different word, same context; same label",23605,23605,0.007260469855900974,opposite-half scorer pseudo-labels,7649,1086,1298,742,3128,3619,1568,3329,1186
+word_flip,"Different word, same context; flipped label",23605,23605,0.007260469855900974,opposite-half scorer pseudo-labels,12036,1003,1124,658,2574,2675,1529,1097,909
+context_same,"Same word, different context; same label",23605,23605,0.007260469855900974,opposite-half scorer pseudo-labels,7649,1086,1298,742,3128,3619,1568,3329,1186
+context_flip,"Same word, different context; flipped label",23605,23605,0.007260469855900974,opposite-half scorer pseudo-labels,6475,2692,1519,1140,2534,4222,2004,1558,1461
+RANDOM_LABEL,"Same new inputs, uniform-random labels",94420,23605,0.028422790972377335,uniform independent random,10408,10389,10549,10597,10580,10691,10411,10498,10297
+MENTION,Same-type entity-mention replacement,94420,94420,0.028422790972377335,same-type inherited labels,0,4711,6145,5270,21685,20902,9621,19677,6409

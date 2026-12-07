@@ -1,0 +1,6 @@
+arm,labelled_augmented_tokens,new_word_types,new_word_occurrences,label_risk_occurrences,label_risk_share,mean_augmented_piece_PLL,mean_original_piece_PLL,paired_PLL_change,status
+PARADIGM_SPAN,1932,376,422,1067,0.5522774327122153,-2.0305415034634575,-1.8047165868391748,-0.22582491662428317,computed on selected training pool; MENTION inputs reused
+PARADIGM_SPAN_STRICT,1932,739,939,0,0.0,-1.8277190104035776,-1.6813491103823295,-0.1463699000212479,computed on selected training pool; MENTION inputs reused
+PARADIGM_TOKEN,1932,318,356,384,0.19875776397515527,-2.1145841061134507,-2.102526778628479,-0.012057327484971972,computed on selected training pool; MENTION inputs reused
+LWTR_TOKEN,1932,0,0,158,0.08178053830227744,-2.646101501623809,-2.102526778628479,-0.5435747229953305,computed on selected training pool; MENTION inputs reused
+MENTION,1932,0,0,441,0.22826086956521738,-2.13733776495079,-1.8045543025374269,-0.33278346241336276,computed on selected training pool; MENTION inputs reused

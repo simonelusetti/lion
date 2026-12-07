@@ -1,0 +1,9 @@
+{
+  "rows": 512,
+  "mask_draws_per_row": 2,
+  "random_bases_averaged": 3,
+  "SE_unit": "unique recipient sentence paired with its unique independent donor sentence; average mask draws and random bases within row",
+  "donor": "Unmasked activation in a distinct held-out sentence, one-to-one independently shuffled donor pool. Donors are never estimation or NER training sentences.",
+  "inward_effect": "Centered lens on the same other-masked recipient activation before/after swap, against the focal-only masked target in its original sentence. Centering always uses the original recipient word mean.",
+  "manifold_caveat": "A projected mixture of two real activations is not guaranteed to lie on the activation manifold. These are subspace counterfactual swaps, not certified on-manifold edits."
+}

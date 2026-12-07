@@ -1,0 +1,68 @@
+[
+  {
+    "eta": 0.0025,
+    "median_stop_censored21": 21.0,
+    "stop_fraction": 0.0,
+    "median_final_confidence": 1.0
+  },
+  {
+    "eta": 0.005,
+    "median_stop_censored21": 21.0,
+    "stop_fraction": 0.0,
+    "median_final_confidence": 1.0
+  },
+  {
+    "eta": 0.01,
+    "median_stop_censored21": 21.0,
+    "stop_fraction": 0.0,
+    "median_final_confidence": 1.0
+  },
+  {
+    "eta": 0.02,
+    "median_stop_censored21": 21.0,
+    "stop_fraction": 0.0,
+    "median_final_confidence": 0.9999998807907104
+  },
+  {
+    "eta": 0.04,
+    "median_stop_censored21": 21.0,
+    "stop_fraction": 0.078125,
+    "median_final_confidence": 0.9999936819076538
+  },
+  {
+    "eta": 0.08,
+    "median_stop_censored21": 21.0,
+    "stop_fraction": 0.046875,
+    "median_final_confidence": 0.9391351938247681
+  },
+  {
+    "eta": 0.16,
+    "median_stop_censored21": 21.0,
+    "stop_fraction": 0.09375,
+    "median_final_confidence": 0.6589407324790955
+  },
+  {
+    "eta": 0.32,
+    "median_stop_censored21": 21.0,
+    "stop_fraction": 0.109375,
+    "median_final_confidence": 0.7304036021232605
+  },
+  {
+    "eta": 0.64,
+    "median_stop_censored21": 21.0,
+    "stop_fraction": 0.1875,
+    "median_final_confidence": 0.9473868012428284
+  },
+  {
+    "eta": 1.28,
+    "median_stop_censored21": 21.0,
+    "stop_fraction": 0.25,
+    "median_final_confidence": 0.9177581071853638
+  },
+  {
+    "eta": 2.56,
+    "median_stop_censored21": 21.0,
+    "stop_fraction": 0.34375,
+    "median_final_confidence": 0.7487207055091858
+  }
+]

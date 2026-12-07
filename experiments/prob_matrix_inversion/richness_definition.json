@@ -1,0 +1,7 @@
+{
+  "SemCor_threshold": 0.057819828391075134,
+  "SemCor_pair_score": "mean of both endpoint MASK other-KLs; threshold is median of native focal inputs",
+  "SWORDS_threshold": 0.011511292308568954,
+  "SWORDS_score": "original target MASK other-KL; all candidates of a target share stratum",
+  "rows_bins_weights_identical_for_all_arms": true
+}

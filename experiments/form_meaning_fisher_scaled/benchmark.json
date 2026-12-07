@@ -1,0 +1,81 @@
+{
+  "benchmark_word": "mole",
+  "word_instances": 686,
+  "full_word_feature_seconds": 2.6044762902893126,
+  "five_fold_word_probe_geometry_seconds": 7.707681666128337,
+  "word_baseline_metrics": {
+    "instances": 686,
+    "senses": 5,
+    "minimum_sense_count": 71,
+    "SL": 0.7540462017059326,
+    "PS": 0.6016737222671509,
+    "SL_minus_PS": 0.15237247943878174,
+    "NN_accuracy": 0.9650145769119263,
+    "silhouette": 0.2557675242424011,
+    "silhouette_n": 686,
+    "linear_accuracy": 0.9766764044761658,
+    "gradient_max": 5.287656676955521e-05,
+    "converged_gradient": true,
+    "iterations": 85
+  },
+  "MC_batch_inputs": 16,
+  "MC_batch_pieces": 21,
+  "MC_forward_16reverse_seconds": 0.19532207492738962,
+  "peak_GPU_MiB": 760.84814453125,
+  "SCWS_statistic_path_executed": true,
+  "note": "Single complete Raw layer6 CoarseWSD task plus a representative MC batch; diagnostic benchmark, not additional model selection.",
+  "batched_probe": {
+    "words": [
+      "club",
+      "mole"
+    ],
+    "instances": 1276,
+    "cold_seconds": 13.37796219671145,
+    "warm_seconds": 12.158979251980782,
+    "max_iterations": 200,
+    "values": {
+      "club": {
+        "linear_accuracy": 0.8305084705352783,
+        "gradient_max": 0.0009052623063325882,
+        "converged_gradient": false,
+        "iterations": 200
+      },
+      "mole": {
+        "linear_accuracy": 0.9766764044761658,
+        "gradient_max": 0.0006794524379074574,
+        "converged_gradient": false,
+        "iterations": 200
+      }
+    }
+  },
+  "centered_coordinate_CPU_probe": {
+    "words": [
+      "club",
+      "mole"
+    ],
+    "instances": 1276,
+    "cold_seconds": 0.5056975530460477,
+    "warm_seconds": 0.45459879701957107,
+    "device": "cpu",
+    "max_iterations": 200,
+    "values": {
+      "club": {
+        "linear_accuracy": 0.8305084705352783,
+        "gradient_max": 0.0003050843079108745,
+        "converged_gradient": false,
+        "iterations": 200
+      },
+      "mole": {
+        "linear_accuracy": 0.9766764044761658,
+        "gradient_max": 0.00014935305807739496,
+        "converged_gradient": false,
+        "iterations": 200
+      }
+    }
+  },
+  "projected_full_minutes": [
+    45,
+    90
+  ],
+  "projection_note": "Full six-dataset protocol, all1969 eligible SemCor lemmas, full frozen-feature corpus and downstream grid; shared GPU; max500 L-BFGS iterations with convergence diagnostics."
+}

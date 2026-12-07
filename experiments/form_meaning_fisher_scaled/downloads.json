@@ -1,0 +1,8 @@
+{
+  "CoarseWSD20": {"status": "downloaded", "source": "https://github.com/danlou/bert-disambiguation/tree/master/data/CoarseWSD-20", "format": "raw data/gold files; native WordNet mappings from data/wn_mappings.tsv"},
+  "SWORDS": {"status": "downloaded", "source": "https://github.com/p-lambda/swords/tree/main/assets/parsed", "files": ["swords-v1.1_dev.json.gz", "swords-v1.1_test.json.gz"]},
+  "SCWS": {"status": "downloaded", "source": "https://raw.githubusercontent.com/danlou/LMMS/master/external/scws/ratings.txt", "format": "unmodified 2003-line ratings.txt mirror"},
+  "NRB_WTS": {"status": "downloaded", "source": "https://drive.usercontent.google.com/download?id=1lOU6dfTyQ-R1Ie8UFDXwNQPNxeBTNIne&export=download&confirm=t", "reference": "https://github.com/SALT-NLP/RobustDemo", "files": ["NRB_WTS/en.nrb.conll", "NRB_WTS/en.wts.conll"], "failed_original_link": "http://rali.iro.umontreal.ca/rali/?q=en/wikipedia-nrb-ner", "failure": "Original RALI page redirects to unrelated Wikipedia-resource page; actual authors' archive link recovered from companion repository README."},
+  "SemCor_WordNet_BERT": {"status": "reused assets only", "source": "form_meaning_fisher_pilot", "previous_results_changed": false},
+  "CoNLL_WNUT": {"status": "cached original parquets", "repos": ["eriktks/conll2003", "leondz/wnut_17"], "revision": "refs/convert/parquet"}
+}

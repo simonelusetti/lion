@@ -1,0 +1,120 @@
+{
+  "sources": {
+    "fit": "/home/simonelusetti/.cache/huggingface/hub/datasets--eriktks--conll2003/snapshots/ce85b39f9dd99f552d0739d456814e95fb6a39b0/conll2003/train/0000.parquet",
+    "audit": "/home/simonelusetti/.cache/huggingface/hub/datasets--eriktks--conll2003/snapshots/ce85b39f9dd99f552d0739d456814e95fb6a39b0/conll2003/validation/0000.parquet",
+    "eval": "/home/simonelusetti/.cache/huggingface/hub/datasets--eriktks--conll2003/snapshots/ce85b39f9dd99f552d0739d456814e95fb6a39b0/conll2003/test/0000.parquet"
+  },
+  "dtypes": "BERT/prefix/Fisher/eraser: float32; strict preflight reference validation only: float64, user approved.",
+  "overlong_sentences_excluded": {
+    "fit": 0,
+    "audit": 0,
+    "eval": 0
+  },
+  "exact_input_duplicates_removed": {
+    "fit": 1366,
+    "audit": 313,
+    "eval": 358
+  },
+  "sentence_unit": "Exact uncased non-padding model input identity, globally deduplicated across and within official splits; no fitting on Audit/Eval.",
+  "capitalization": "Alphabetic words only, exclude original word index 0; positive iff first character uppercase, negative iff lowercase word.",
+  "coarse_POS_classes": [
+    "NOUN",
+    "VERB",
+    "ADJ",
+    "ADV",
+    "FUNC"
+  ],
+  "chunk_classes": [
+    "NP",
+    "VP",
+    "PP",
+    "OTHER"
+  ],
+  "NER_classes": [
+    "O",
+    "PER",
+    "ORG",
+    "LOC",
+    "MISC"
+  ],
+  "counts": {
+    "fit": {
+      "plurality": {
+        "n": 6000,
+        "labels": {
+          "0": 4164,
+          "1": 1836
+        }
+      },
+      "capitalized": {
+        "n": 6000,
+        "labels": {
+          "0": 3834,
+          "1": 2166
+        }
+      },
+      "coarse_POS": {
+        "n": 6000,
+        "labels": {
+          "0": 3344,
+          "4": 1379,
+          "1": 751,
+          "2": 373,
+          "3": 153
+        }
+      }
+    },
+    "audit": {
+      "plurality": {
+        "n": 1993,
+        "labels": {
+          "0": 1416,
+          "1": 577
+        }
+      },
+      "capitalized": {
+        "n": 2000,
+        "labels": {
+          "0": 1273,
+          "1": 727
+        }
+      },
+      "coarse_POS": {
+        "n": 2000,
+        "labels": {
+          "0": 1081,
+          "4": 479,
+          "1": 255,
+          "2": 131,
+          "3": 54
+        }
+      }
+    },
+    "eval": {
+      "plurality": {
+        "n": 1726,
+        "labels": {
+          "0": 1178,
+          "1": 548
+        }
+      },
+      "capitalized": {
+        "n": 2508,
+        "labels": {
+          "1": 1117,
+          "0": 1391
+        }
+      },
+      "coarse_POS": {
+        "n": 2885,
+        "labels": {
+          "1": 316,
+          "0": 1791,
+          "4": 551,
+          "2": 167,
+          "3": 60
+        }
+      }
+    }
+  }
+}

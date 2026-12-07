@@ -1,0 +1,5 @@
+arm,constructed_sentences,labelled_tokens_before_selection,fill_draws,identity_rejections,lexicon_rejections,anchors_drawn
+PARADIGM_SPAN,995,1957,1067,72,0,1067
+PARADIGM_SPAN_STRICT,1377,1932,4379,309,2693,4379
+PARADIGM_TOKEN,1932,1932,3837,1905,0,3837
+LWTR_TOKEN,1932,1932,1950,18,0,1932

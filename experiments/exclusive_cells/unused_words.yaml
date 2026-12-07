@@ -1,0 +1,49 @@
+# Resumable config for the long-running unused-words 4-cell XOR augmentation search.
+seed: 0
+encoder:
+  family: bert
+  name: bert-base-cased
+  max_length: 512
+  special_tokens: false
+tagger:
+  name: mlp
+  hidden: 256
+  dropout: 0.1
+runtime:
+  device: cpu
+  devices: null
+  parallel: false
+  threads: 16
+  workers: 0
+  batch_size: 16
+  amp: bf16
+  tf32: true
+  batch_pause_seconds: 0
+crossfit:
+  results: results/crossfit_grid
+  generation_seed: 20261201
+  teacher_seeds: [0, 1]
+  threshold: 0.5
+  context_fraction: 0.5
+  draws_per_mask: 8
+  anchor_batch_size: 16
+  score_batch_size: 32
+  attention_budget: 262144
+  masked_position_budget: 256
+  batch_pause_seconds: 0
+exclusive:
+  results: results/exclusive_unused_words
+  anchor_mode: unused_words
+  seed: 20261206
+  proposals_per_pattern: 512
+  active_slots: 128
+  checkpoint_seconds: 120
+  log_seconds: 60
+  no_success_minutes: 45
+  wall_hours: null
+forge:
+  store: results/forge
+  verbose: false
+  tags: []
+  on_finish: null
+  exclude: [forge.*]

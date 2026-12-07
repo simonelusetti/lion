@@ -1,0 +1,19 @@
+{
+  "anchors": 128,
+  "seconds": 19.193773784209043,
+  "proposals": 5808,
+  "proposals_per_second": 302.5981271477897,
+  "found_by_cell": {
+    "word_same": 85,
+    "word_flip": 23,
+    "context_same": 124,
+    "context_flip": 14,
+    "both_same": 112,
+    "both_flip": 49
+  },
+  "benchmark_attempt_cap_per_pattern": 16,
+  "conservative_proposal_budget_hours_at_measured_rate": 23.224113776160447,
+  "minimum_6N_hours_at_measured_rate": 0.725753555505014,
+  "configured_generation_wall_hours": 6,
+  "note": "Empirical throughput, not completion guarantee. Shared GPU contention and rare cells matter. Main run starts independently; benchmark observations are not added to the corpus."
+}

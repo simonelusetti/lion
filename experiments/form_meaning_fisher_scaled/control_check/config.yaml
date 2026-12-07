@@ -1,0 +1,44 @@
+seed: 42
+stage: report
+layers:
+- 6
+- 8
+- 10
+seeds:
+- 0
+- 1
+- 2
+random_basis_seeds:
+- 420
+- 421
+- 422
+primary:
+  layer: 8
+  rank: 256
+evaluation:
+  bootstrap: 500
+linear:
+  max_iterations: 500
+  tolerance: 0.0001
+  fit_batch_size: 16384
+tagger:
+  name: mlp
+  hidden: 256
+  dropout: 0.1
+mlp:
+  lr: 0.001
+  weight_decay: 0.01
+  batch_size: 2048
+  eval_batch_size: 8192
+  max_epochs: 20
+  patience: 3
+  validation_fraction: 0.1
+  clip: 1.0
+runtime:
+  device: cuda:0
+  threads: 4
+  gpu_memory_gib: 6
+  workers: 0
+forge:
+  store: /home/simonelusetti/lion/form_meaning_fisher_scaled/control_check/forge
+  verbose: false

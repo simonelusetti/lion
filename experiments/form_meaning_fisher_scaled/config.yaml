@@ -1,0 +1,81 @@
+seed: 42
+stage: report
+layers:
+- 2
+- 4
+- 6
+- 8
+- 10
+ablation_layers:
+- 4
+- 6
+- 8
+ner_layers:
+- 6
+- 8
+- 10
+assets_source: /home/simonelusetti/lion/form_meaning_fisher_pilot
+fisher:
+  sentences: 4096
+  ablation_sentences: 2048
+  positions: 3
+  samples: 16
+  validation_sentences: 256
+  validation_layers:
+  - 4
+  - 6
+  directions: 16
+geometry:
+  ridge: 0.0001
+  powers:
+  - 0.25
+  - 0.5
+  - 0.75
+  - 1.0
+  top_k:
+  - 128
+  - 256
+  - 384
+  - 512
+  pca_k:
+  - 3
+  - 10
+  - 20
+  oracle_k:
+  - 10
+  - 20
+  - 50
+data:
+  max_length: 512
+  semcor_pairs_per_cell: 100
+  local_pairs: 250
+evaluation:
+  bootstrap: 500
+  folds: 5
+  coarse_pair_cap: 1000
+  silhouette_per_word: 1500
+linear:
+  C:
+  - 1.0
+  - 0.1
+  seeds:
+  - 0
+  - 1
+  - 2
+  max_iterations: 500
+  tolerance: 0.0001
+  fit_batch_size: 16384
+runtime:
+  device: cuda:0
+  threads: 4
+  batch_size: 16
+  feature_batch_size: 48
+  attention_budget: 524288
+  gpu_memory_gib: 6
+  workers: 0
+  batch_pause: 0.005
+  wsd_probe_device: cpu
+  wsd_words_per_batch: 5
+forge:
+  store: /home/simonelusetti/lion/form_meaning_fisher_scaled/forge
+  verbose: false

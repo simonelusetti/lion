@@ -1,0 +1,33 @@
+{
+  "all_results": "New statistics computed from reused original features, logits, token metadata and pool identities. Original span results copied unchanged with reused status. No model inference, generation, training, new annotations or GPU.",
+  "metadata": [
+    {
+      "target": "conll2003",
+      "metadata_source": "/home/simonelusetti/lion/data/cache/tokens/c6e1a4f3aec0",
+      "word_metadata": "reused existing token cache"
+    },
+    {
+      "target": "wnut",
+      "metadata_source": "/home/simonelusetti/lion/data/cache/tokens/50032a0b4051",
+      "word_metadata": "reused existing token cache"
+    },
+    {
+      "target": "wikiann",
+      "metadata_source": "/home/simonelusetti/lion/data/cache/tokens/a7343c5c3da6",
+      "word_metadata": "reused existing token cache"
+    }
+  ],
+  "native_metadata": "Raw cached Few-NERD test tokens retokenized only for alignment; no encoder pass. Exact label vectors checked against feature cache. Training case-sensitive forms use the same native prefix convention as natural-pairs code.",
+  "ambiguity": "Native 9 labels for Few-NERD; existing shared PER/ORG/LOC/O mapping for transfer. Train counts are recomputed in each label space. Raw positive labels versus labels with frequency >=10 percent. O counts; unseen has zero training occurrences.",
+  "predictions": "Native argmax unchanged; shared token predictions use existing evaluate() probability-sum projection before argmax. This matches existing token metrics; category token-F1 is not span F1.",
+  "attribution": "Exact Shapley decomposition over three disjoint categories: replace baseline TP/FP/FN counts by arm counts for each subset, average marginal F1 changes over all category orders. Contributions sum exactly to total token-micro-F1 change. Shares are signed; can exceed 100 percent or be negative; undefined at zero total, flagged unstable below 0.1 pp.",
+  "features": "Cached block12 original word-level mean-WordPiece inputs, no additional layers. Words with >=2 original occurrences, cap50 without replacement seed0. Entity stratum restricts sampled gold-entity tokens. TSS=BSS+WSS; all divided by n-1. ICC here is descriptive between/total, not a fitted random-effects reliability parameter. Word-ID permutation preserves stratum group sizes; one seeded control, no permutation p-value.",
+  "within_word": "Ambiguity selected using full original training counts, centroids estimated on the capped sample. Label explains between word-label means divided by within-word SS. LOO subtracts focal observation from its gold label centroid; missing gold-centroid support is reported; leave-one-out within-word majority is a control.",
+  "coverage": "Actual selected checkpoint prefix of original Steps stream reconstructed. If presentations cover one shuffled pool pass all entries are seen; otherwise exact seed+1000 permutation prefix is used. Full source/focal assigned label matches use actual saved parent/selection indices. Baselines compared on the same arm-specific C masks.",
+  "rare_extension": "Additional requested-identity diagnostic: rare seen means 1\u20135 original occurrences; frequent means >=6. These slices supplement, not replace, the requested ambiguity categories.",
+  "missing_caches": [],
+  "deviations": [
+    "No layers6/9 because no encoder pass was needed, as instructed. Category gain shares use explicit nonlinear Shapley attribution rather than an invalid weighted average of F1 values."
+  ],
+  "variance_status": "computed; source feature tensors reused"
+}

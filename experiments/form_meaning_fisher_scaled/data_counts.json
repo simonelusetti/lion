@@ -1,0 +1,122 @@
+{
+  "semcor": {
+    "available": true,
+    "eligible_polysemous_lemmas": 1969,
+    "all_occurrences": 172251,
+    "pairs_by_cell": {
+      "SL": 166694,
+      "PS": 170552,
+      "SYN": 90724,
+      "CL": 196900
+    },
+    "used_occurrences": 151075,
+    "source_sentences": 37176,
+    "oracle_fit_token_types": 1456,
+    "held_pairs_excluded_fit_token_overlap": 6622,
+    "oracle_disjointness": "50/50 lemma partition, plus zero actual fit-WordPiece identity in held endpoints"
+  },
+  "coarsewsd": {
+    "available": true,
+    "words": 20,
+    "instances": 33566,
+    "splits": {
+      "train": 23370,
+      "test": 10196
+    },
+    "wordnet_mapped_instances": 26187
+  },
+  "swords": {
+    "available": true,
+    "dev_all_targets": 370,
+    "dev_scored_candidates": 13234,
+    "test_all_targets": 762,
+    "test_scored_candidates": 25671,
+    "binary_candidates": 27301,
+    "targets_kept": 1100
+  },
+  "scws": {
+    "available": true,
+    "pairs": 2003,
+    "same_word": 241,
+    "single_piece_pairs": 1734
+  },
+  "conll_train": {
+    "available": true,
+    "sentences": 14041,
+    "focal_examples": 193077,
+    "labels": {
+      "ORG": 6321,
+      "O": 169578,
+      "MISC": 3438,
+      "PER": 6600,
+      "LOC": 7140
+    },
+    "source": "/home/simonelusetti/.cache/huggingface/hub/datasets--eriktks--conll2003/snapshots/ce85b39f9dd99f552d0739d456814e95fb6a39b0/conll2003/train/0000.parquet"
+  },
+  "conll_test": {
+    "available": true,
+    "sentences": 3453,
+    "focal_examples": 43971,
+    "labels": {
+      "O": 38323,
+      "LOC": 1668,
+      "PER": 1617,
+      "MISC": 702,
+      "ORG": 1661
+    },
+    "source": "/home/simonelusetti/.cache/huggingface/hub/datasets--eriktks--conll2003/snapshots/ce85b39f9dd99f552d0739d456814e95fb6a39b0/conll2003/test/0000.parquet"
+  },
+  "wnut": {
+    "available": true,
+    "sentences": 1287,
+    "focal_examples": 22730,
+    "labels": {
+      "O": 21651,
+      "LOC": 150,
+      "ORG": 231,
+      "PER": 429,
+      "MISC": 269
+    },
+    "source": "/home/simonelusetti/.cache/huggingface/hub/datasets--leondz--wnut_17/snapshots/1ac0b6d18c8a1a1d1606b24bef78b8af2f92d2d9/wnut_17/test/0000.parquet"
+  },
+  "nrb": {
+    "available": true,
+    "sentences": 5257,
+    "focal_examples": 5257,
+    "labels": {
+      "ORG": 930,
+      "LOC": 2634,
+      "PER": 1693
+    },
+    "source": "/home/simonelusetti/lion/form_meaning_fisher_scaled/assets/nrb.conll"
+  },
+  "wts": {
+    "available": true,
+    "sentences": 5192,
+    "focal_examples": 5192,
+    "labels": {
+      "PER": 3815,
+      "ORG": 442,
+      "LOC": 935
+    },
+    "source": "/home/simonelusetti/lion/form_meaning_fisher_scaled/assets/wts.conll"
+  },
+  "fisher": {
+    "sentences": 4096,
+    "overlap_sentences_excluded": 80,
+    "evaluation_overlap_selected": 0,
+    "labels_used": false,
+    "source_columns": [
+      "tokens"
+    ],
+    "focal_rule": "alphabetic single-WordPiece non-stopword; fixed sklearn English stopword lexicon"
+  },
+  "bank": {
+    "rows": 491578,
+    "cropped_calls_by_dataset": {},
+    "targets_with_no_WordPiece_excluded": {
+      "wnut": 3
+    },
+    "estimated_feature_GiB": 14.064159393310547
+  }
+}

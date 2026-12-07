@@ -1,0 +1,20 @@
+{
+  "pool": "/home/simonelusetti/lion/results/exclusive_classification_full/features/ALL.pt",
+  "augmented_focal_examples": 94420,
+  "original_sentences": 131767,
+  "original_labelled_words": 3227562,
+  "fractions": [
+    0.1,
+    0.2
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "pool_selection": "Use every pooled four-cell example from the completed full-pool classification snapshot, with unchanged pseudo-labels.",
+  "sampling": "Same permutation/cycling sampler, seed and original stream as before. Set the augmented-token fraction explicitly; round cumulative counts at each step. The two arms share an augmented permutation prefix.",
+  "budgets": "Same total labelled-token presentations and optimizer steps as the original full-data comparison. Increasing augmented exposure reduces original-token exposure. Loss is the mean over labelled tokens, without an extra augmented loss weight.",
+  "evaluation": "Same raw native-dev token macro-F1 checkpoint selection, and untouched native Few-NERD and shared-label CoNLL/WNUT/WikiANN span metrics. No test-based selection.",
+  "controls": "Reuse original-only baseline predictions and the completed CPU ALL arm at its natural 2.842% mix. No new generation, encoder inference or scorer fitting."
+}

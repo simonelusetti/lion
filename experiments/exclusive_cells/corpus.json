@@ -1,0 +1,19 @@
+{
+  "source_run": "/home/simonelusetti/lion/results/crossfit_grid",
+  "source_anchors": "/home/simonelusetti/lion/results/crossfit_grid/prepare/anchors.pt",
+  "cell_names": [
+    "word_same",
+    "word_flip",
+    "context_same",
+    "context_flip"
+  ],
+  "group_format": "one referenced original focal gold example plus exactly four exported augmented focal pseudo-label examples",
+  "scorer_checkpoints": [
+    "/home/simonelusetti/lion/results/crossfit_grid/teachers/half0/seed0/model.pt",
+    "/home/simonelusetti/lion/results/crossfit_grid/teachers/half1/seed1/model.pt"
+  ],
+  "label_rule": "opposite-half teacher top class >=0.5 compared against original gold; no new source filter",
+  "reuse": "compatible first-four-cell outputs from the old run; no both-changed variants",
+  "generation_device": "cpu",
+  "selection": "only anchors with all four cells; failed anchors discarded after finite budgets"
+}

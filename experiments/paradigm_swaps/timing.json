@@ -1,0 +1,7 @@
+{
+  "started_unix": 1795864083.1481524,
+  "restart_unix": 1795873255.864242,
+  "restart_reason": "Initial token identity loop retried same anchors; interrupted. Re-run draws fresh uniform anchors after rejected MLM identity fills and shares accepted anchors with LWTR.",
+  "ended_unix": 1795875645.546954,
+  "seconds": 11562.39880156517
+}

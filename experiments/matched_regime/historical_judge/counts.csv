@@ -1,0 +1,12 @@
+arm,accepted,agreed
+greedy,19526,9231
+lambda0.001,20087,9844
+lambda0.01,20254,10874
+lambda0.1,15097,10565
+nearby20,284,151
+nearby50,1374,915
+nearby70,2587,1855
+sentence20,411,261
+sentence50,2221,1577
+sentence70,6676,5261
+uniform,13370,9850

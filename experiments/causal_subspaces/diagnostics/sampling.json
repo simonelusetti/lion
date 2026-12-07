@@ -1,0 +1,12 @@
+{
+  "unit": "One random single-piece focal per candidate test sentence, then balanced sampling over entity/O \u00d7 unseen/rare/frequent word strata. Descriptive sample correlations, not population-weighted estimates.",
+  "N_per_dataset": 512,
+  "rare_threshold": 7,
+  "layers": [
+    10,
+    12
+  ],
+  "masks_averaged_within_row": 2,
+  "error_prediction": "Raw NER baseline; native argmax mapped to shared types for OOD, matching span evaluation.",
+  "constant_final_broadcast": "Report AUROC 0.5 and undefined Spearman for exact-zero boundary, without inventing a ranking."
+}

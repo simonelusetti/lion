@@ -1,0 +1,5 @@
+definition,metric,comparisons,ambiguous_better,passes_majority
+raw,accuracy_gain,40,22,True
+raw,token_f1_gain,40,27,True
+labels_at_least_10pct,accuracy_gain,40,21,True
+labels_at_least_10pct,token_f1_gain,40,36,True

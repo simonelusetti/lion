@@ -1,0 +1,9 @@
+dataset,definition,unseen_accuracy_gain,unseen_beats_identity,frequent_unambiguous_abs_accuracy_gap,closest_gap_bin,frequent_unambiguous_closest,ambiguous_share_sample,ambiguous_share_paradigm_errors,error_overrepresentation,PASS
+fewnerd,raw,0.15572232645403378,True,0.0056285178236398226,5,False,0.533375,0.7376294591484465,True,False
+fewnerd,labels_at_least_10pct,0.15572232645403378,True,0.004681647940074862,6,True,0.33325,0.6283084004602992,True,True
+conll2003,raw,0.11702127659574468,True,0.001686340640809525,6,True,0.493875,0.7351485148514851,True,True
+conll2003,labels_at_least_10pct,0.11702127659574468,True,0.0,6,True,0.2975,0.6782178217821783,True,True
+wnut,raw,0.0014524328249818446,True,0.0010460251046024993,6,True,0.281,0.3953488372093023,True,True
+wnut,labels_at_least_10pct,0.0014524328249818446,True,0.0019129603060736855,2,False,0.098,0.35400516795865633,True,False
+wikiann,raw,0.2564102564102564,True,0.003731343283582045,6,True,0.530875,0.6651627457299387,True,True
+wikiann,labels_at_least_10pct,0.2564102564102564,True,0.0009276437847866026,6,True,0.334,0.5178859168546568,True,True

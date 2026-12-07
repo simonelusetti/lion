@@ -1,0 +1,11 @@
+{
+  "original_sentences": 2400,
+  "original_tokens": 60321,
+  "eligible_source_correct_tokens": 57326,
+  "anchors": 40000,
+  "attempts_per_design": 200000,
+  "majority_pool": "Exactly the 2400 originals, not the 105414-sentence A/B fitting pool. Case-sensitive; smallest saved-label index wins ties.",
+  "source_correctness": "Applied before anchor sampling/generation, including ALL. Uniform with replacement among eligible original word occurrences. Shared 40000 sampled anchors across designs, five attempts each.",
+  "calibration": "Unmodified independent_judge calibration focal identities, A probabilities and B probabilities reused. Never student training/dev.",
+  "dependencies": "Five draws share anchors and many anchors share original source sentences. Report sentence counts; token-count CP mass intervals are nominal for generator populations unless the requisite independence is additionally assumed. No unqualified 95% guarantee is asserted."
+}

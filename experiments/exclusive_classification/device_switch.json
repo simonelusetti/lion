@@ -1,0 +1,9 @@
+{
+  "switched_unix": 1796231873.2669423,
+  "from": "cuda:0",
+  "to": "cpu",
+  "threads": 16,
+  "restart_stage": "features",
+  "completed_prepare_reused": true,
+  "gpu_training_had_started": false
+}

@@ -1,0 +1,7 @@
+seed,head,augmentation_pool_size,optimizer_steps,labelled_token_presentations,original_token_presentations,augmented_token_presentations,mixing_proportion,realized_mixing_proportion
+0,ALL_10pct,94420,20590,32275620,29048058,3227562,0.1,0.1
+0,ALL_20pct,94420,20590,32275620,25820496,6455124,0.2,0.2
+1,ALL_10pct,94420,20590,32275620,29048058,3227562,0.1,0.1
+1,ALL_20pct,94420,20590,32275620,25820496,6455124,0.2,0.2
+2,ALL_10pct,94420,20590,32275620,29048058,3227562,0.1,0.1
+2,ALL_20pct,94420,20590,32275620,25820496,6455124,0.2,0.2

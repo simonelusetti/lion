@@ -1,0 +1,23 @@
+{
+  "source_cache": "/home/simonelusetti/lion/results/fewnerd_full_grid/source",
+  "source_sentences": 131767,
+  "source_labelled_words": 3227562,
+  "half_sentences": [
+    65883,
+    65884
+  ],
+  "half_words": [
+    1609679,
+    1617883
+  ],
+  "anchors": 131767,
+  "requested_augmented_focals": 790602,
+  "base_focals": 131767,
+  "single_word_sentences": 33,
+  "exact_input_strings_shared_between_halves": 3279,
+  "split_unit": "sentence row, random 50/50, no source-correctness or old scorer-fit/calibration filtering; duplicate strings can cross halves and are counted",
+  "free_disk_GiB": 20.059703826904297,
+  "conservative_output_upper_GiB": 2.9304958507418633,
+  "estimated_ids_and_word_alignment_GiB": 0.18795718252658844,
+  "feature_caching": "No generated focal features cached for whole corpus; token IDs and metadata only."
+}

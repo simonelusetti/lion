@@ -1,0 +1,6 @@
+seed,head,selected_epoch,dev_token_macro_f1
+0,raw_plus_masked,7,0.7527007460594177
+1,raw_plus_masked,6,0.7482178807258606
+2,raw_plus_masked,7,0.7500379085540771
+3,raw_plus_masked,9,0.7469568252563477
+4,raw_plus_masked,5,0.751255452632904

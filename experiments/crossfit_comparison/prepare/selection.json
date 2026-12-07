@@ -1,0 +1,56 @@
+{
+  "full_original_sentences": 131767,
+  "full_original_gold_tokens": 3227562,
+  "student_seeds": [
+    0,
+    1,
+    2
+  ],
+  "source_cell_corpus": "/home/simonelusetti/lion/results/crossfit_grid",
+  "source_corpus_processed_anchors": 86709,
+  "entity_mentions": 340180,
+  "eligible_mention_swaps": 340180,
+  "mention_tokens_before_subsample": 681417,
+  "skipped_no_different_string_donor": 0,
+  "skipped_overlength_swaps": 0,
+  "cell_raw_focals": 330710,
+  "cell_unique_input_focal_examples": 330420,
+  "duplicate_label_disagreements": 0,
+  "matched_augmented_tokens": 330420,
+  "mention_distinct_source_sentences": 100804,
+  "cell_distinct_source_sentences": 86675,
+  "cell_counts": [
+    67800,
+    20515,
+    84716,
+    16824,
+    84376,
+    56189
+  ],
+  "mention_label_counts": [
+    0,
+    21469,
+    23760,
+    19913,
+    69469,
+    78803,
+    31058,
+    64249,
+    21699
+  ],
+  "cell_label_counts": [
+    219960,
+    8276,
+    6608,
+    5220,
+    26924,
+    24252,
+    10511,
+    21415,
+    7254
+  ],
+  "pool_selection": "MENTION: one uniformly occurrence-sampled same-type donor with a different exact mention string for every eligible gold mention; no scorer filtering. Sample labelled replacement words uniformly to N. CELLS: deduplicate exact input plus focal span, then seeded randomized source-first round-robin selection to N. If all unique cells fit, use them all. Duplicate-label conflicts choose a seeded representative, not based on confidence.",
+  "student_training": "All 131767 originals and all original labels in baseline and both augmented arms. Same initialization/original stream, optimizer steps and total labelled-token budgets; augmented loss at selected replacement/focal positions only. Native-dev token macro-F1 selects checkpoints. Three paired seeds.",
+  "teacher_policy": "MENTION labels from same-type gold source/donor spans, no A/B filter. CELLS labels unchanged from opposite-half scorer. These are different label sources by design; no generated true-label claim.",
+  "scope": "Finished partial corpus only; no resumed grid generation. Source coverage and O/entity distributions can differ even at matched N. Old 2400-original baseline/results not used."
+}

@@ -1,0 +1,4 @@
+{
+  "correction": "Set raw MLP heads to eval mode during zero-retraining inference; disable dropout. Recomputed all typing predictions and dependent qualitative/report outputs. No retraining, re-encoding or inversion.",
+  "seconds": 4.155338400043547
+}

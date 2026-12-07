@@ -1,0 +1,51 @@
+seed: 42
+stage: report
+layers:
+- 6
+- 10
+- 12
+tasks:
+- plurality
+- capitalized
+- coarse_POS
+samples:
+  fit: 6000
+  audit: 2000
+  eval: 3000
+  nonlinear_audit: 600
+  nonlinear_eval: 400
+  average_fisher: 512
+  calibration: 64
+probe:
+  epochs: 40
+  batch_size: 128
+  lr: 0.001
+  seeds:
+  - 0
+  - 1
+  - 2
+nonlinear:
+  snapshots:
+  - 1
+  - 3
+  - 5
+  - 10
+  - 20
+  cg_iterations: 8
+  damping: 0.01
+  sensitivity_damping: 0.1
+  neighbors: 50
+  manifold_rank: 32
+  affine_tokens: 1024
+  affine_epochs: 8
+runtime:
+  device: cuda:0
+  threads: 4
+  gpu_memory_gib: 8
+  batch_size: 16
+  last_layer_batch_size: 256
+  attention_budget: 262144
+  workers: 0
+forge:
+  store: /home/simonelusetti/lion/fisher_erasure_pilot/forge
+  verbose: false

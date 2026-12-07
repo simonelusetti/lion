@@ -1,0 +1,8 @@
+{
+  "benchmark_feature_rows": 228486,
+  "complete_SemCor_targets": 1358,
+  "held_complete_targets": 480,
+  "modern_mapped_complete_targets": 3,
+  "all_eligible_targets_considered": true,
+  "missing_cell_words_excluded_from_Rlex_only": true
+}

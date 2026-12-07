@@ -1,0 +1,8 @@
+arm,description,available_labels,selected_labels,distinct_source_sentences,O_labels,entity_labels,pool_status,label_O,label_art,label_building,label_event,label_location,label_organization,label_other,label_person,label_product
+word_same,"Word changed, context original; same label",67800,16824,16824,13451,3373,reused cached crossfit_comparison pool/features,13451,224,228,142,753,758,266,802,200
+word_flip,"Word changed, context original; flipped label",20515,16824,16824,6506,10318,reused cached crossfit_comparison pool/features,6506,648,737,412,2937,2216,1061,1543,764
+context_same,"Word original, context changed; same label",84716,16824,16824,13652,3172,reused cached crossfit_comparison pool/features,13652,186,222,164,716,771,276,657,180
+context_flip,"Word original, context changed; flipped label",16824,16824,16824,5199,11625,reused cached crossfit_comparison pool/features,5199,1479,1073,829,1990,3035,1330,1023,866
+both_same,"Word changed, context changed; same label",84376,16824,16824,13607,3217,reused cached crossfit_comparison pool/features,13607,196,229,181,660,827,262,677,185
+both_flip,"Word changed, context changed; flipped label",56189,16824,16824,4650,12174,reused cached crossfit_comparison pool/features,4650,982,421,496,3493,2250,1186,2559,787
+MENTION,Same-type entity-mention replacement,330420,16824,16824,0,16824,reused cached crossfit_comparison pool/features,0,851,1094,924,3922,3663,1740,3470,1160

@@ -1,0 +1,25 @@
+head,layer,seed,training_examples,provenance,selected_epoch,native_dev_macro_F1
+linear,6,0,193077,/home/simonelusetti/lion/form_meaning_fisher_scaled/downstream_models/l6_Raw_C1.0_seed0.pt,,
+linear,6,1,193077,/home/simonelusetti/lion/form_meaning_fisher_scaled/downstream_models/l6_Raw_C1.0_seed1.pt,,
+linear,6,2,193077,/home/simonelusetti/lion/form_meaning_fisher_scaled/downstream_models/l6_Raw_C1.0_seed2.pt,,
+linear,8,0,193077,/home/simonelusetti/lion/form_meaning_fisher_scaled/downstream_models/l8_Raw_C1.0_seed0.pt,,
+linear,8,1,193077,/home/simonelusetti/lion/form_meaning_fisher_scaled/downstream_models/l8_Raw_C1.0_seed1.pt,,
+linear,8,2,193077,/home/simonelusetti/lion/form_meaning_fisher_scaled/downstream_models/l8_Raw_C1.0_seed2.pt,,
+linear,10,0,193077,/home/simonelusetti/lion/form_meaning_fisher_scaled/downstream_models/l10_Raw_C1.0_seed0.pt,,
+linear,10,1,193077,/home/simonelusetti/lion/form_meaning_fisher_scaled/downstream_models/l10_Raw_C1.0_seed1.pt,,
+linear,10,2,193077,/home/simonelusetti/lion/form_meaning_fisher_scaled/downstream_models/l10_Raw_C1.0_seed2.pt,,
+linear,12,0,193077,new full-CoNLL raw-feature fit,,
+linear,12,1,193077,new full-CoNLL raw-feature fit,,
+linear,12,2,193077,new full-CoNLL raw-feature fit,,
+MLP,6,0,193077,"new full-CoNLL fit, native-dev checkpoint selection",8,0.9629818201065063
+MLP,8,0,193077,"new full-CoNLL fit, native-dev checkpoint selection",12,0.9656319618225098
+MLP,10,0,193077,"new full-CoNLL fit, native-dev checkpoint selection",8,0.9643303155899048
+MLP,12,0,193077,"new full-CoNLL fit, native-dev checkpoint selection",33,0.9593475461006165
+MLP,6,1,193077,"new full-CoNLL fit, native-dev checkpoint selection",32,0.9654855728149414
+MLP,8,1,193077,"new full-CoNLL fit, native-dev checkpoint selection",14,0.9655036926269531
+MLP,10,1,193077,"new full-CoNLL fit, native-dev checkpoint selection",9,0.9630357623100281
+MLP,12,1,193077,"new full-CoNLL fit, native-dev checkpoint selection",14,0.958807647228241
+MLP,6,2,193077,"new full-CoNLL fit, native-dev checkpoint selection",13,0.9647684097290039
+MLP,8,2,193077,"new full-CoNLL fit, native-dev checkpoint selection",9,0.9658627510070801
+MLP,10,2,193077,"new full-CoNLL fit, native-dev checkpoint selection",12,0.9625228643417358
+MLP,12,2,193077,"new full-CoNLL fit, native-dev checkpoint selection",9,0.9563096165657043

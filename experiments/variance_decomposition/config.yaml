@@ -1,0 +1,275 @@
+data:
+  name: fewnerd
+  seed: 0
+  validation_fraction: 0.1
+  cap:
+    train: null
+    validation: null
+    test: null
+encoder:
+  family: bert
+  max_length: 512
+  special_tokens: false
+  name: bert-base-cased
+method:
+  name: last
+  kind: layers
+  layer: 12
+tagger:
+  name: mlp
+  hidden: 256
+  dropout: 0.1
+stage:
+  name: augmentation
+  experiment: prepare
+  fold: null
+runtime:
+  device: cpu
+  devices: null
+  parallel: false
+  amp: none
+  tf32: true
+  threads: 4
+  workers: 0
+  batch_size: 16
+  focal_chunk: 32
+  attention_budget: 2000000
+  activation_checkpointing: true
+  selector_cpu_groups: null
+  selector_score_batch_size: 32
+  mlm_position_budget: 2048
+  crt_prefetch_max_positions: 2
+seed: 0
+paths:
+  cache: data/cache
+cache:
+  enabled: true
+  dtype: float16
+train:
+  epochs: 10
+  batch_size: 64
+  shuffle: true
+  bucket: false
+  lr: 0.001
+  weight_decay: 0.01
+  method_decay: 0.0
+  clip: 1.0
+  classifier_source: null
+  selector_source: null
+  freeze: []
+evaluation:
+  source: null
+  split: test
+analysis:
+  sources: []
+masks:
+  sources: []
+  split: train
+  metric: cosine
+  criterion: knn
+  k: 3
+  min_per_label: 5
+  max_types: 10
+  focals: 1000
+  exhaustive_context: 12
+  samples: 512
+  policy: representative
+forge:
+  store: /home/simonelusetti/lion/outputs
+  verbose: false
+  tags: []
+  on_finish: null
+  exclude:
+  - forge.*
+  - paths.*
+certification:
+  results: results/augmentation/source
+  source: fewnerd
+  target: en_gum
+  tasks:
+  - ner
+  ner_targets:
+  - conll2003
+  - wnut
+  - wikiann
+  discourse_ood_genre: fiction
+  timing_reference_seconds: 7200
+  timing_chunks: 16
+  scorer_fraction: 0.25
+  scorer_validation_fraction: 0.2
+  hidden:
+  - 128
+  - 64
+  selector_epochs: 5
+  train_sentence_cap: null
+  selector_train_focals_per_fold: 1024
+  selector_lr: 0.001
+  rank_temperature: 0.1
+  gate_temperature: 0.5
+  training_draws: 4
+  calibration_draws: 10
+  cleaning_draws: 3
+  epsilon: 0.05
+  delta: 0.1
+  grid_step: 0.05
+  calibration_share: 0.7
+  draws: 50
+  max_proposals: 1024
+  proposal_batch_size: 64
+  test_batch_size: 8
+  test_documents: 80
+  test_budget_seconds: 1800
+  gamma: 0.01
+  gate_z: 1.645
+  run_path: results/fewnerd_full_grid/source
+augmentation:
+  results: results/augmentation
+  seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  generation_seed: 20261120
+  resume: true
+  run_path: results/fewnerd_full_grid
+label_change:
+  results: results/fewnerd_full_grid
+  source_bank: results/augmentation_full/source/28b4f1db440a
+  calibration_fraction: 0.2
+  calibration_draws: 4000
+  tau: 0.9
+  alpha: 0.05
+  desired_precision: 0.95
+  seed: 20261123
+  feature_dtype: float16
+grid_pilot:
+  results: results/fewnerd_full_grid/grid
+  fractions:
+  - 0.2
+  - 0.5
+  - 0.7
+  thresholds:
+  - 0.7
+  - 0.8
+  - 0.9
+  radius: 5
+  seed: 20261125
+  heldout_generators: results/fewnerd_full_grid/heldout_generators
+  evaluation_cache: results/fewnerd_full_grid/test_cache/evaluation.pt
+generators:
+  results: results/fewnerd_full_grid/heldout_generators
+  windows:
+  - nearby
+  fractions:
+  - 0.2
+  - 0.5
+  - 0.7
+  radius: 5
+  seed: 20261213
+  sample_per_generator: 10
+  include_reference: false
+natural_pairs:
+  results: results/fewnerd_full_grid/natural_pairs
+  pilot_reference: results/natural_pairs/predictions.pt
+mechanisms:
+  results: results/proposal_mechanisms
+  sources: 4000
+  draws: 5
+  benchmark_sources: 128
+  tau: 0.7
+  refinement_rounds: 4
+  refinement_fraction: 0.25
+  full_seed: 20261226
+  cache_accepted_features: true
+  cache_all_features: true
+guided:
+  results: results/guided_refinement
+  arms:
+  - uniform
+  main_arm: lambda0.01
+  completions: 8
+  rounds: 4
+  mask_fraction: 0.25
+  tau: 0.7
+  target_seed: 20261228
+  selection_seed: 20261227
+  bootstrap_seed: 20261130
+  bootstrap_draws: 2000
+  benchmark_sources: 64
+  benchmark_replicates: 1
+  cache_accepted_features: true
+  cache_all_features: true
+  log_uniform_scores: false
+mechanism_pilot:
+  results: results/matched_regime
+  sentences: 2400
+  subset_seed: 20261127
+  arms:
+  - uniform_FLIP
+  - uniform_AGREED
+  - uniform_ALL
+  - sentence70_FLIP
+  - sentence70_AGREED
+  - sentence70_ALL
+  - local70_FLIP
+  - local70_AGREED
+  - local70_ALL
+  - MENTION
+  - uniform_FLIP_full
+  - sentence70_FLIP_full
+  - local70_FLIP_full
+  feature_draws: 1
+guided_training:
+  anchors: 40000
+  anchor_seed: 20261201
+population:
+  save_raw: true
+  proposals: 20000
+  proposal_seed: 20261214
+  natural_seed: 20261215
+  focal_seed: 20261216
+  design_sentences: 4000
+  bins: 5
+  alpha_cal: 0.025
+  alpha_in: 0.025
+  old_error: 0.028
+joint:
+  task: ner
+  results: results/independent_judge
+  judge_name: google/electra-base-discriminator
+  judge_cache: data/models
+  judge_seed: 0
+  proposal_count: 20000
+  source_seed: 20261229
+  calibration_seed: 20261230
+  alpha_cal: 0.025
+  alpha_mass: 0.025
+  tau: 0.7
+  source_correct: true
+  benchmark_sources: 16
+  benchmark_judge_sentences: 32
+  expected_notes_path: /home/simonelusetti/Documents/obsidian/phd/modelling/causal/contextualization.md
+matched:
+  results: results/matched_regime
+  historical_run: results/augmentation_size_grid
+  judge_run: results/independent_judge
+  originals_run: results/mechanism_training_pilot
+  designs:
+  - uniform
+  - sentence70
+  - local70
+  source_seed: 20261231
+  subsample_seed: 20261301
+  mention_seed: 20261302
+  majority_pool: originals2400
+  alpha_cal: 0.025
+  alpha_mass: 0.025
+variance_analysis:
+  results: results/variance_decomposition
+  seed: 0
+  cap_per_word: 50
+  ambiguity_thresholds:
+  - 0.0
+  - 0.1
+  rare_max_count: 5

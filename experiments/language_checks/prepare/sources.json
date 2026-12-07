@@ -1,0 +1,28 @@
+{
+  "status": "computed metadata from reused caches",
+  "metadata_sources": [
+    {
+      "target": "conll2003",
+      "metadata_source": "/home/simonelusetti/lion/data/cache/tokens/c6e1a4f3aec0",
+      "word_metadata": "reused existing token cache"
+    },
+    {
+      "target": "wnut",
+      "metadata_source": "/home/simonelusetti/lion/data/cache/tokens/50032a0b4051",
+      "word_metadata": "reused existing token cache"
+    },
+    {
+      "target": "wikiann",
+      "metadata_source": "/home/simonelusetti/lion/data/cache/tokens/a7343c5c3da6",
+      "word_metadata": "reused existing token cache"
+    }
+  ],
+  "scorer_A": "Actual full-data A cached natural_pairs predictions used for native occurrences where present. No matching cached A transfer predictions found; existing student baselines are not A and are not substituted.",
+  "missing_A_transfer": [
+    "conll2003",
+    "wnut",
+    "wikiann"
+  ],
+  "model_inference_except_MLM": false,
+  "stratification": "Equal initial quotas over nonempty frequency \u00d7 raw-ambiguity \u00d7 robust-ambiguity strata, then random unused-token fill to cap. Without replacement. Metrics describe this stratified sample, not a self-weighting test-population sample."
+}

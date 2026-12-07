@@ -1,0 +1,11 @@
+{
+  "originals": 2400,
+  "original_labelled_tokens": 60321,
+  "mention_anchors_recovered": 948,
+  "MENTION": "Reused unchanged. Its historical source-correct anchor eligibility is inherited by B/C because the exact same mentions are requested; no new scorer calls or source filters. D/E have no such eligibility.",
+  "fill": "New minimal left-to-right sequential fill: collapse each replaced word to one [MASK] slot; draw one non-continuation, non-special WordPiece per slot from the complete restricted MLM softmax. Earlier paradigm whole-word vocabulary convention retained, including punctuation. Previous pipeline fill was parallel, not sequential. No top-k/p, temperature 1. Later slots remain masked, earlier fills visible.",
+  "labels": "Original source coarse IO entity type or focal gold label; new span BIO boundaries are derived from the unchanged coarse-label convention at evaluation. Only selected replaced-token features receive augmentation loss.",
+  "span_anchors": "Replay all recovered MENTION source mention occurrences in generation order. If 1932 source-span tokens require additional mentions, sample with replacement from this same anchor list; each strict rejection advances to the next anchor. Overshoot sampled down uniformly with fixed seed.",
+  "token_anchors": "Uniform with replacement over 60321 original word occurrences; D/E share every anchor. PARADIGM_TOKEN rejects identity and draws a fresh uniform anchor; the final accepted anchor set is shared with LWTR, which redraws identity donors at those anchors. LWTR samples original token occurrences of the gold label uniformly, preserving donor frequency.",
+  "seeds": "One fixed generation pool reused for every training seed; no scorer/pseudo-label/agreement filter."
+}

@@ -1,0 +1,50 @@
+{
+  "Inv-MaskPrior": {
+    "self": 0.05,
+    "trust": 0.0,
+    "lr": 0.08,
+    "lr_end": 0.008,
+    "criteria_met": true,
+    "selection_rule": "min final other KL among finite >=60% restoration and >=80% self suppression; if none, finite self-suppressing fallback, explicitly flagged"
+  },
+  "Inv-Unigram": {
+    "self": 0.05,
+    "trust": 0.1,
+    "lr": 0.08,
+    "lr_end": 0.008,
+    "criteria_met": true,
+    "selection_rule": "min final other KL among finite >=60% restoration and >=80% self suppression; if none, finite self-suppressing fallback, explicitly flagged"
+  },
+  "Inv-OtherOnly": {
+    "self": 0.0,
+    "trust": 0.0,
+    "lr": 0.08,
+    "lr_end": 0.008,
+    "selection_rule": "min final other KL among finite >=60% restoration and >=80% self suppression; if none, finite self-suppressing fallback, explicitly flagged",
+    "focused_criteria_met": true
+  },
+  "Inv-Simplex": {
+    "self": 0.05,
+    "trust": 0.0,
+    "lr": 0.08,
+    "lr_end": 0.008,
+    "selection_rule": "min final other KL among finite >=60% restoration and >=80% self suppression; if none, finite self-suppressing fallback, explicitly flagged",
+    "focused_criteria_met": false
+  },
+  "Simplex-ExclSelf": {
+    "self": 0.05,
+    "trust": 0.0,
+    "lr": 0.08,
+    "lr_end": 0.008,
+    "selection_rule": "min final other KL among finite >=60% restoration and >=80% self suppression; if none, finite self-suppressing fallback, explicitly flagged",
+    "focused_criteria_met": false
+  },
+  "Inv-FromRaw": {
+    "self": 0.05,
+    "trust": 0.0,
+    "lr": 0.08,
+    "lr_end": 0.008,
+    "selection_rule": "min final other KL among finite >=60% restoration and >=80% self suppression; if none, finite self-suppressing fallback, explicitly flagged",
+    "focused_criteria_met": false
+  }
+}

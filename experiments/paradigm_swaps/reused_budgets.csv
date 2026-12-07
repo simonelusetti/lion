@@ -1,0 +1,11 @@
+seed,head,optimizer_steps,labelled_token_presentations,original_token_presentations,augmented_token_presentations,augmentation_pool_size,status
+0,baseline,380,603210,603210,0,0,reused unchanged historical budget
+0,MENTION,380,603210,584490,18720,1932,reused unchanged historical budget
+1,baseline,380,603210,603210,0,0,reused unchanged historical budget
+1,MENTION,380,603210,584490,18720,1932,reused unchanged historical budget
+2,baseline,380,603210,603210,0,0,reused unchanged historical budget
+2,MENTION,380,603210,584490,18720,1932,reused unchanged historical budget
+3,baseline,380,603210,603210,0,0,reused unchanged historical budget
+3,MENTION,380,603210,584490,18720,1932,reused unchanged historical budget
+4,baseline,380,603210,603210,0,0,reused unchanged historical budget
+4,MENTION,380,603210,584490,18720,1932,reused unchanged historical budget

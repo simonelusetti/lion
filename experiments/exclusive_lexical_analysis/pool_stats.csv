@@ -1,0 +1,8 @@
+arm,augmented_labels,labelled_focal_types,new_labelled_focal_types,new_context_types,new_context_only_types,unknown_piece_word_occurrences
+ALL,63692,15102,66,394,363,182
+word_same,15923,6465,31,0,0,55
+word_flip,15923,6145,42,0,0,55
+context_same,15923,9261,0,232,232,33
+context_flip,15923,9261,0,249,249,39
+RANDOM_LABEL,63692,15102,66,394,363,182
+MENTION,63692,24805,0,0,0,175
