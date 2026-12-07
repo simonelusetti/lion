@@ -1,4 +1,4 @@
-"""Classifiers see word vectors; representation methods live in lion.methods."""
+"""Classifiers see word vectors; representation code lives in library/."""
 from torch import nn
 
 

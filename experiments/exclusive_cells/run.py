@@ -14,10 +14,9 @@ from omegaconf import OmegaConf
 from torch.utils.data import DataLoader, Dataset
 from transformers import AutoTokenizer
 
-from library.augmentation import collate_cells, propose_cell, score_new_cells
+from library.augmentation import collate_cells, mlm_vocab_mask, propose_cell, score_new_cells
 from library.encoder import load_masked_encoder
 from library.io import absolute, atomic_save, load_pt, save_json
-from library.pools import mlm_vocab_mask
 from library.runtime import configure
 from library.taggers.ensemble import IndependentReadouts
 

@@ -8,19 +8,20 @@ import torch
 
 from .data import attention_batches
 from .encoder import load_eager_mlm
-from .eval import stable_kl
 from .io import atomic_save, load_pt
+from .metrics import stable_kl
 
 
 class InversionEngine:
     """Optimize a single Layer-0 embedding (or vocab simplex) to match leave-one-out MLM columns."""
 
-    def __init__(self, cfg, q0, *, model=None, attn_implementation="sdpa"):
+    def __init__(self, cfg, q0, *, model=None, attn_implementation="sdpa", mask_id=103):
         self.cfg = cfg
         self.device = cfg.runtime.device
+        self.mask_id = mask_id
         self.model = model or load_eager_mlm(cfg, attn_implementation=attn_implementation)
         self.E = self.model.bert.embeddings.word_embeddings.weight.detach()
-        self.mask = self.E[103]
+        self.mask = self.E[mask_id]
         self.q0 = q0.to(self.device).log()
         self.E2 = self.E.square().sum(-1)
 
@@ -28,23 +29,16 @@ class InversionEngine:
         owners, output, self_flag, column = [], [], [], []
         for b, row in enumerate(rows):
             if include_self:
-                owners.append(b)
-                output.append(row["i"])
-                self_flag.append(True)
-                column.append(-1)
+                owners.append(b); output.append(row["i"]); self_flag.append(True); column.append(-1)
             for c, j in enumerate(row[mode]):
-                owners.append(b)
-                output.append(j)
-                self_flag.append(False)
-                column.append(c)
+                owners.append(b); output.append(j); self_flag.append(False); column.append(c)
         owner = torch.tensor(owners, device=self.device)
         out = torch.tensor(output, device=self.device)
         is_self = torch.tensor(self_flag, dtype=torch.bool, device=self.device)
         column = torch.tensor(column, device=self.device)
         copied = ids.to(self.device)[owner].clone()
         attention = attention.to(self.device)[owner]
-        bi = torch.arange(len(copied), device=self.device)
-        copied[bi[~is_self], out[~is_self]] = 103
+        copied[torch.arange(len(copied), device=self.device)[~is_self], out[~is_self]] = self.mask_id
         focal = torch.tensor([row["i"] for row in rows], device=self.device)[owner]
         visible = self.model.bert.embeddings.word_embeddings(copied).detach()
         selector = torch.arange(copied.shape[1], device=self.device)[None] == focal[:, None]
@@ -57,8 +51,7 @@ class InversionEngine:
         embedded = torch.where(pack["selector"][..., None], embedding[pack["owner"], None, :], pack["base"])
         output = self.model.bert(inputs_embeds=embedded, attention_mask=pack["attention"], output_hidden_states=states)
         hidden = output.last_hidden_state
-        index = torch.arange(len(hidden), device=self.device)
-        logits = self.model.cls(hidden[index, pack["out"]])
+        logits = self.model.cls(hidden[torch.arange(len(hidden), device=self.device), pack["out"]])
         features = None
         if states:
             self_index = pack["self"].nonzero().flatten()
@@ -69,17 +62,15 @@ class InversionEngine:
     def nearest(self, embedding, k=5):
         distances = (embedding.square().sum(-1, keepdim=True) + self.E2[None] - 2 * embedding @ self.E.T).clamp_min(0)
         _, ids = distances.topk(k, largest=False)
-        exact = (embedding[:, None] - self.E[ids]).norm(dim=-1)
-        return ids, exact
+        return ids, (embedding[:, None] - self.E[ids]).norm(dim=-1)
 
     @torch.no_grad()
     def reference(self, rows, ids, attention, mode="far"):
         pack = self.pack(rows, ids, attention, mode)
         token = torch.tensor([r["ids"][r["i"]] for r in rows], device=self.device)
         raw = self.E[token]
-        masked = self.mask[None].expand_as(raw)
         original, raw_features = self.forward(raw, pack, True)
-        mask_logits, mask_features = self.forward(masked, pack, True)
+        mask_logits, mask_features = self.forward(self.mask[None].expand_as(raw), pack, True)
         n, M = len(rows), max(len(r[mode]) for r in rows)
         other = torch.zeros(n, M, self.E.shape[0], device=self.device)
         select = ~pack["self"]
@@ -91,13 +82,14 @@ class InversionEngine:
         counts = torch.tensor([len(r[mode]) for r in rows], device=self.device)
         nn, _ = self.nearest(raw, self.cfg.inversion.simplex_neighbors)
         top = self_mask.topk(self.cfg.inversion.simplex_prior_tokens, -1).indices
-        candidate = [torch.unique(torch.cat([torch.tensor([103], device=self.device), top[b], nn[b]])) for b in range(n)]
+        mask_tok = torch.tensor([self.mask_id], device=self.device)
+        candidates = [torch.unique(torch.cat([mask_tok, top[b], nn[b]])).cpu() for b in range(n)]
         return {
             "indices": torch.tensor([r["index"] for r in rows]),
             "other": other.cpu(), "self_raw": self_raw.cpu(), "self_mask": self_mask.cpu(),
             "MASK_other": (mask_other / counts).cpu(),
             "raw_features": raw_features.cpu(), "mask_features": mask_features.cpu(),
-            "candidates": [c.cpu() for c in candidate],
+            "candidates": candidates,
         }
 
     def losses(self, embedding, pack, reference, prior):
@@ -111,8 +103,7 @@ class InversionEngine:
         if pack["self"].any():
             wanted = self.q0[None].expand(len(embedding), -1) if prior == "unigram" else reference["self_mask"].to(self.device)
             self_kl = stable_kl(logits[pack["self"]], wanted)
-        trust = (embedding - self.mask).square().sum(-1)
-        return other, self_kl, trust
+        return other, self_kl, (embedding - self.mask).square().sum(-1)
 
     @torch.no_grad()
     def diagnose(self, embedding, rows, pack, reference, prior="mask", initial=None):
@@ -131,40 +122,40 @@ class InversionEngine:
         wanted = self.q0[None].expand(n, -1) if prior == "unigram" else reference["self_mask"].to(self.device)
         nn, dist = self.nearest(embedding, 5)
         prob, top = p.topk(5, -1)
-        physics = {
-            "L_other": other.cpu(),
-            "L_other_MASK_reference": reference["MASK_other"],
-            "L_other_initial_actual": initial if initial is not None else reference["MASK_other"],
-            "self_KL_to_target": stable_kl(self_logits, wanted).cpu(),
-            "self_probability": p.gather(1, token[:, None]).squeeze(1).cpu(),
-            "self_echo": (p.argmax(-1) == token).float().cpu(),
-            "self_entropy": (-(p * logp).sum(-1)).cpu(),
-            "distance_to_MASK": (embedding - self.mask).norm(dim=-1).cpu(),
-            "distance_to_Raw": (embedding - raw).norm(dim=-1).cpu(),
-            "cosine_to_Raw": torch.nn.functional.cosine_similarity(embedding, raw, dim=-1).cpu(),
-            "nearest_embedding_distance": dist[:, 0].cpu(),
-        }
         return {
             "indices": reference["indices"], "features": features.cpu(), "embedding": embedding.cpu(),
-            "physics": physics, "top_ids": top.cpu(), "top_probabilities": prob.cpu(),
+            "physics": {
+                "L_other": other.cpu(),
+                "L_other_MASK_reference": reference["MASK_other"],
+                "L_other_initial_actual": initial if initial is not None else reference["MASK_other"],
+                "self_KL_to_target": stable_kl(self_logits, wanted).cpu(),
+                "self_probability": p.gather(1, token[:, None]).squeeze(1).cpu(),
+                "self_echo": (p.argmax(-1) == token).float().cpu(),
+                "self_entropy": (-(p * logp).sum(-1)).cpu(),
+                "distance_to_MASK": (embedding - self.mask).norm(dim=-1).cpu(),
+                "distance_to_Raw": (embedding - raw).norm(dim=-1).cpu(),
+                "cosine_to_Raw": torch.nn.functional.cosine_similarity(embedding, raw, dim=-1).cpu(),
+                "nearest_embedding_distance": dist[:, 0].cpu(),
+            },
+            "top_ids": top.cpu(), "top_probabilities": prob.cpu(),
             "nearest_ids": nn.cpu(), "nearest_distances": dist.cpu(),
         }
 
     def optimize(self, arm, rows, ids, attention, reference, parameters, mode="far"):
         reference = {**reference, "other": reference["other"].to(self.device), "self_mask": reference["self_mask"].to(self.device)}
-        do_self = arm != "Inv-OtherOnly"
-        pack = self.pack(rows, ids, attention, mode, include_self=do_self)
+        pack = self.pack(rows, ids, attention, mode, include_self=arm != "Inv-OtherOnly")
         token = torch.tensor([r["ids"][r["i"]] for r in rows], device=self.device)
         raw = self.E[token]
         simplex = arm in ("Inv-Simplex", "Simplex-ExclSelf")
         prior = "unigram" if arm == "Inv-Unigram" else "mask"
         if simplex:
+            mask_tok = torch.tensor([self.mask_id], device=self.device)
             candidates = []
             for b, c in enumerate(reference["candidates"]):
                 c = c.to(self.device)
                 if arm == "Simplex-ExclSelf":
                     c = c[c != token[b]]
-                candidates.append(torch.cat([torch.tensor([103], device=self.device), c[c != 103]]))
+                candidates.append(torch.cat([mask_tok, c[c != self.mask_id]]))
             width = max(map(len, candidates))
             candidate_ids = torch.zeros(len(rows), width, dtype=torch.long, device=self.device)
             valid = torch.zeros_like(candidate_ids, dtype=torch.bool)
@@ -176,24 +167,19 @@ class InversionEngine:
                 start[b, 0] = math.log(self.cfg.inversion.simplex_mask_mass)
             parameter = torch.nn.Parameter(start)
             candidate_embeddings = self.E[candidate_ids]
-            def value():
-                return torch.einsum("bc,bcd->bd", parameter.masked_fill(~valid, -1e9).softmax(-1), candidate_embeddings)
+            value = lambda: torch.einsum("bc,bcd->bd", parameter.masked_fill(~valid, -1e9).softmax(-1), candidate_embeddings)
         else:
-            start = raw.clone() if arm == "Inv-FromRaw" else self.mask[None].expand_as(raw).clone()
-            parameter = torch.nn.Parameter(start)
-            def value():
-                return parameter
+            parameter = torch.nn.Parameter(raw.clone() if arm == "Inv-FromRaw" else self.mask[None].expand_as(raw).clone())
+            value = lambda: parameter
         optimizer = torch.optim.Adam([parameter], lr=parameters["lr"])
         curves, initial, started = [], None, time.monotonic()
         lam = 0.0 if arm == "Inv-OtherOnly" else parameters["self"]
-        gamma = parameters["trust"]
-        steps = self.cfg.inversion.steps
+        gamma, steps = parameters["trust"], self.cfg.inversion.steps
         for step in range(steps):
             lr = parameters["lr_end"] + 0.5 * (parameters["lr"] - parameters["lr_end"]) * (1 + math.cos(math.pi * step / (steps - 1)))
             optimizer.param_groups[0]["lr"] = lr
             optimizer.zero_grad(set_to_none=True)
-            embedding = value()
-            other, self_kl, trust = self.losses(embedding, pack, reference, prior)
+            other, self_kl, trust = self.losses(value(), pack, reference, prior)
             if step == 0:
                 initial = other.detach().cpu()
             objective = other + lam * self_kl + gamma * trust
@@ -206,13 +192,10 @@ class InversionEngine:
                 })
             objective.sum().backward()
             optimizer.step()
-        final = value().detach()
-        result = self.diagnose(final, rows, self.pack(rows, ids, attention, mode), reference, prior, initial)
-        result["curves"] = curves
-        result["seconds"] = time.monotonic() - started
+        result = self.diagnose(value().detach(), rows, self.pack(rows, ids, attention, mode), reference, prior, initial)
+        result["curves"], result["seconds"] = curves, time.monotonic() - started
         if simplex:
-            alpha = parameter.detach().masked_fill(~valid, -1e9).softmax(-1)
-            result["simplex"] = {"candidate_ids": candidate_ids.cpu(), "weights": alpha.cpu()}
+            result["simplex"] = {"candidate_ids": candidate_ids.cpu(), "weights": parameter.detach().masked_fill(~valid, -1e9).softmax(-1).cpu()}
         return result
 
 
@@ -238,9 +221,10 @@ def merge_parts(parts, n):
         result[name] = torch.empty(n, *sample[name].shape[1:], dtype=sample[name].dtype)
         for part in parts:
             result[name][part["indices"]] = part[name]
-    result["physics"] = {}
-    for name in sample["physics"]:
-        result["physics"][name] = torch.empty(n)
+    result["physics"] = {
+        name: torch.empty(n) for name in sample["physics"]
+    }
+    for name in result["physics"]:
         for part in parts:
             result["physics"][name][part["indices"]] = part["physics"][name]
     result["curves"] = [{"batch_indices": p["indices"].tolist(), "history": p.get("curves", [])} for p in parts]

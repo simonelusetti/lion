@@ -16,12 +16,12 @@ Research toolkit for frozen-encoder representation geometry, pullback Fisher ana
 
 ## Reusable Library (`library/`)
 
-- **Core:** `library/io.py`, `library/runtime.py`, `library/labels.py`, `library/datasets.py`, `library/data.py` (`TokenBank`, SemCor/CoarseWSD/SWORDS/SCWS/NRB/WTS loaders, attention-budget batching, `collect_metadata`), `library/encoder.py` (frozen BERT/ELECTRA, memmap `.bin` extraction), `library/pools.py` (MLM filling, matched-budget `PairedSteps`, `fit_readouts`, `fit_mlp`), `library/eval.py` (span/token/transfer metrics, geometry/ranking/lexical benchmarks, `stable_kl`, `shapley`, `isotonic`).
+- **Core:** `library/io.py`, `library/runtime.py`, `library/labels.py`, `library/datasets.py` (HF/NLTK sequence datasets + SemCor/CoarseWSD/SWORDS/SCWS/NRB/WTS benchmark parsers), `library/data.py` (`pad_rows`, `TokenBank`, attention-budget batching, readout loaders), `library/encoder.py` (frozen BERT/ELECTRA, shared `attention_bias`/`continue_layers`, memmap `.bin` extraction), `library/train.py` (matched-budget `PairedSteps`, unified `_train_scheduled` for `fit_readouts`/`fit_feature_views`, `fit_mlp`, `encode_pool`), `library/metrics.py` (pure-tensor span/token/transfer/classification metrics, unified `midranks` for AUC/Spearman/bootstrap, geometry/lexical benchmarks, `stable_kl`).
 - **Classifiers & Lenses (`library/taggers/`):** `model.py` (`LinearTagger`, `MLPTagger`), `ensemble.py` (`IndependentReadouts`, `load_readouts`), `linear.py` (multi-fold L2 L-BFGS + 1-NN), `masked_lens.py` (`MaskedLenses`).
 - **Pillar 1 — Pullback Fisher & Spectral Geometry:** `library/fisher.py` (`LayerTail` exact JVP/VJP, unbiased MC score Fisher, `leace`, `curved_solver`) and `library/geometry.py` (`spectral`, `pca_remove`, `top_k_basis`, `random_basis`, `fisher_metric`, `generalized_fisher`, `ProjectionView`, `ConcatenatedView`).
 - **Pillar 2 — Causal Subspace Interventions:** `library/interventions.py` (`BertInterventions`: outward MLM gradients, `continue_from`, mid-layer swaps).
 - **Pillar 3 — Probability-Matrix Inversion:** `library/inversion.py` (`InversionEngine` for Layer-0 vector and candidate-vocab simplex optimization).
-- **Pillar 4 — MLM Augmentation & Certificates:** `library/augmentation.py` (parallel MLM fills, steering probabilities, duplicate/source-first sampling, cross-fitted word/context cells) and `library/certificates.py` (Clopper-Pearson bounds, bounded-simplex LP).
+- **Pillar 4 — MLM Augmentation & Certificates:** `library/augmentation.py` (MLM vocab/probability helpers, parallel & sequential MLM fills, steering probabilities, duplicate/source-first sampling, cross-fitted word/context cells) and `library/certificates.py` (Clopper-Pearson bounds, bounded-simplex LP).
 
 ## Convention for New Experiments
 

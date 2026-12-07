@@ -12,6 +12,19 @@ def folds(labels, count, seed):
     return result
 
 
+def _lbfgs(params, cfg, origin_scale):
+    return torch.optim.LBFGS(
+        params, lr=1.0, max_iter=cfg.linear.max_iterations,
+        tolerance_grad=cfg.linear.tolerance / (1 + origin_scale),
+        tolerance_change=1e-9, history_size=10, line_search_fn="strong_wolfe",
+    )
+
+
+def _original_grad_max(weight_grad, bias_grad, origin):
+    original = weight_grad + origin[None, :, None] * bias_grad[:, None, :]
+    return max(float(original.abs().max()), float(bias_grad.abs().max()))
+
+
 def fit(x, y, C, cfg, seed=0, assignment=None):
     device = x.device
     origin = x.mean(0)
@@ -22,16 +35,11 @@ def fit(x, y, C, cfg, seed=0, assignment=None):
     torch.manual_seed(seed)
     weight = (torch.randn(nf, x.shape[1], classes, device=device) * 0.001).requires_grad_()
     bias = torch.zeros(nf, classes, device=device, requires_grad=True)
-    if assignment is None:
-        mask = torch.ones(nf, len(y), device=device)
-    else:
-        mask = (torch.arange(nf, device=device)[:, None] != assignment.to(device)[None]).float()
+    mask = torch.ones(nf, len(y), device=device) if assignment is None else (
+        torch.arange(nf, device=device)[:, None] != assignment.to(device)[None]
+    ).float()
     counts = mask.sum(-1)
-    optimizer = torch.optim.LBFGS(
-        [weight, bias], lr=1.0, max_iter=cfg.linear.max_iterations,
-        tolerance_grad=cfg.linear.tolerance / (1 + float(origin.abs().max())),
-        tolerance_change=1e-9, history_size=10, line_search_fn="strong_wolfe",
-    )
+    optimizer = _lbfgs([weight, bias], cfg, float(origin.abs().max()))
     last = {}
 
     def closure():
@@ -47,17 +55,15 @@ def fit(x, y, C, cfg, seed=0, assignment=None):
         penalty = (weight.square().sum((1, 2)) / (2 * C * counts)).sum()
         penalty.backward()
         value += float(penalty.detach())
-        original_gradient = weight.grad + origin[None, :, None] * bias.grad[:, None, :]
-        last["gradient_max"] = max(float(original_gradient.abs().max()), float(bias.grad.abs().max()))
+        last["gradient_max"] = _original_grad_max(weight.grad, bias.grad, origin)
         return torch.tensor(value, device=device)
 
     optimizer.step(closure)
     closure()
     state = optimizer.state[weight]
-    original_bias = bias.detach() - torch.einsum("d,fdk->fk", origin, weight.detach())
     return {
         "weight": weight.detach(),
-        "bias": original_bias,
+        "bias": bias.detach() - torch.einsum("d,fdk->fk", origin, weight.detach()),
         "gradient_max": last["gradient_max"],
         "iterations": int(state.get("n_iter", 0)),
         "function_evaluations": int(state.get("func_evals", 0)),
@@ -69,25 +75,14 @@ def predict(model, x, assignment=None):
     w, b = model["weight"], model["bias"]
     output = []
     for start in range(0, len(x), 8192):
-        end = start + 8192
+        chunk = x[start:start + 8192]
         if assignment is None:
-            logits = x[start:end] @ w[0] + b[0]
+            logits = chunk @ w[0] + b[0]
         else:
-            which = assignment[start:end].to(x.device)
-            logits = torch.einsum("nd,ndk->nk", x[start:end], w[which]) + b[which]
+            which = assignment[start:start + 8192].to(x.device)
+            logits = torch.einsum("nd,ndk->nk", chunk, w[which]) + b[which]
         output.append(logits.argmax(-1).cpu())
     return torch.cat(output)
-
-
-def classification(gold, pred, labels):
-    accuracy = float((gold == pred).float().mean())
-    scores = []
-    for label in labels:
-        tp = ((gold == label) & (pred == label)).sum().float()
-        fp = ((gold != label) & (pred == label)).sum().float()
-        fn = ((gold == label) & (pred != label)).sum().float()
-        scores.append(2 * tp / (2 * tp + fp + fn).clamp_min(1))
-    return {"accuracy": accuracy, "macro_F1": float(torch.stack(scores).mean())}
 
 
 def nearest_neighbor(x, labels, assignment):
@@ -98,8 +93,7 @@ def nearest_neighbor(x, labels, assignment):
         test_idx = (assignment == fold).nonzero().flatten()
         for start in range(0, len(test_idx), 256):
             selected = test_idx[start:start + 256]
-            score = normalized[selected] @ normalized[fit_idx].T
-            predicted[selected] = labels[fit_idx[score.argmax(-1).cpu()]]
+            predicted[selected] = labels[fit_idx[(normalized[selected] @ normalized[fit_idx].T).argmax(-1).cpu()]]
     return predicted
 
 
@@ -129,14 +123,12 @@ def _fit_word_batch(x, items, cfg):
     assignment = torch.full((W, N), -1, dtype=torch.long, device=device)
     origins = torch.zeros(W, D, device=device)
     for wi, group in enumerate(groups):
-        ix = torch.tensor([p["bank"] for p in group])
+        values = x[torch.tensor([p["bank"] for p in group])].to(device)
         labels = torch.tensor([p["label"] for p in group])
         size = len(group)
-        values = x[ix].to(device)
         origins[wi] = values.mean(0)
         padded[wi, :size] = values - origins[wi]
-        gold[wi, :size] = labels.to(device)
-        valid[wi, :size] = True
+        gold[wi, :size], valid[wi, :size] = labels.to(device), True
         assignment[wi, :size] = folds(labels, F, cfg.seed).to(device)
     train = (torch.arange(F, device=device)[None, :, None] != assignment[:, None]) & valid[:, None]
     counts = train.sum(-1).float()
@@ -144,16 +136,11 @@ def _fit_word_batch(x, items, cfg):
     weight = (torch.randn(W, F, D, K, device=device) * 0.001).requires_grad_()
     bias = torch.zeros(W, F, K, device=device, requires_grad=True)
     permitted = torch.arange(K, device=device)[None, None, None, :] < torch.tensor(classes, device=device)[:, None, None, None]
-    optimizer = torch.optim.LBFGS(
-        [weight, bias], lr=1.0, max_iter=cfg.linear.max_iterations,
-        tolerance_grad=cfg.linear.tolerance / (1 + float(origins.abs().max())),
-        tolerance_change=1e-9, history_size=10, line_search_fn="strong_wolfe",
-    )
+    optimizer = _lbfgs([weight, bias], cfg, float(origins.abs().max()))
 
     def logits():
         w = weight.permute(0, 2, 1, 3).reshape(W, D, F * K)
-        z = (padded @ w).reshape(W, N, F, K).permute(0, 2, 1, 3) + bias[:, :, None]
-        return z.masked_fill(~permitted, -1e9)
+        return ((padded @ w).reshape(W, N, F, K).permute(0, 2, 1, 3) + bias[:, :, None]).masked_fill(~permitted, -1e9)
 
     def closure():
         optimizer.zero_grad()
@@ -170,20 +157,16 @@ def _fit_word_batch(x, items, cfg):
         results = {}
         for wi, (word, group) in enumerate(zip(words, groups)):
             size = len(group)
-            which = assignment[wi, :size]
-            row = torch.arange(size, device=device)
-            predicted = z[wi, which, row].argmax(-1)
-            original_gradient = weight.grad[wi] + origins[wi][None, :, None] * bias.grad[wi][:, None, :]
-            gradient = max(float(original_gradient.abs().max()), float(bias.grad[wi].abs().max()))
+            predicted = z[wi, assignment[wi, :size], torch.arange(size, device=device)].argmax(-1)
+            gradient = _original_grad_max(weight.grad[wi], bias.grad[wi], origins[wi])
             results[word] = {
                 "linear_accuracy": float((predicted == gold[wi, :size]).float().mean()),
                 "gradient_max": gradient,
                 "converged_gradient": gradient <= cfg.linear.tolerance,
                 "iterations": int(optimizer.state[weight].get("n_iter", 0)),
             }
-    original_bias = bias.detach() - torch.einsum("wd,wfdk->wfk", origins, weight.detach())
     return results, {
-        "words": words, "weight": weight.detach().cpu(), "bias": original_bias.cpu(),
-        "assignment": assignment.cpu(), "sizes": [len(g) for g in groups], "classes": classes,
-        "results": results,
+        "words": words, "weight": weight.detach().cpu(),
+        "bias": (bias.detach() - torch.einsum("wd,wfdk->wfk", origins, weight.detach())).cpu(),
+        "assignment": assignment.cpu(), "sizes": [len(g) for g in groups], "classes": classes, "results": results,
     }

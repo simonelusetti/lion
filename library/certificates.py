@@ -1,4 +1,4 @@
-"""Clopper-Pearson bounds, rank correlations, and bounded-simplex worst-case optimization."""
+"""Clopper-Pearson binomial intervals and bounded-simplex worst-case LP optimization."""
 import torch
 from scipy.optimize import linprog
 from scipy.stats import beta
@@ -12,25 +12,9 @@ def cp(k, n, tail):
     return low, high
 
 
-def ranks(x):
-    _, inverse, counts = torch.unique(x, sorted=True, return_inverse=True, return_counts=True)
-    return (counts.cumsum(0) - counts + (counts.double() - 1) / 2)[inverse]
-
-
-def correlation(x, y, rank=False):
-    if not torch.isfinite(x).all() or not torch.isfinite(y).all():
-        return None, "non-finite values"
-    if x.unique().numel() < 2 or y.unique().numel() < 2:
-        return None, "constant metric"
-    if rank:
-        x, y = ranks(x), ranks(y)
-    return float(torch.corrcoef(torch.stack((x, y)))[0, 1]), ""
-
-
 def minimize_simplex_bound(lower, upper, correctness):
     """Minimize q @ correctness over the simplex subject to lower <= q <= upper."""
-    feasible = bool((lower <= upper).all() and lower.sum() <= 1 + 1e-12 and upper.sum() >= 1 - 1e-12)
-    if not feasible:
+    if not bool((lower <= upper).all() and lower.sum() <= 1 + 1e-12 and upper.sum() >= 1 - 1e-12):
         return 0.0, None, None
     q = lower.clone()
     remaining = 1.0 - float(q.sum())

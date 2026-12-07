@@ -1,122 +1,78 @@
-"""MLM context augmentation, steering probabilities, duplicate/source-first sampling, and cross-fitted cells."""
+"""MLM masking/filling, steering probabilities, duplicate/source-first sampling, and cross-fitted cells."""
 import time
+
 import torch
-from torch.nn import functional as F
-from torch.utils.checkpoint import checkpoint
 from torch.utils.data import DataLoader
 
-from .data import BucketBatches
-from .encoder import focal_vectors
-from .runtime import autocast
+from .data import BucketBatches, collate_sequences, pad_rows
+from .runtime import autocast, pause
 
 PATTERNS = ("word", "context", "both")
 CELLS = tuple(f"{p}_{y}" for p in PATTERNS for y in ("same", "flip"))
 
 
-def word_to_pieces(values, word_ids, special):
-    return torch.where(word_ids >= 0, values.gather(1, word_ids.clamp_min(0)), special)
+# ---------------------------------------------------------------------------
+# MLM vocabulary masks, filling, steering & sampling utilities
+# ---------------------------------------------------------------------------
 
-
-def chunk_size(ids, cfg, max_rows=None):
-    limit = cfg.runtime.focal_chunk if max_rows is None else max_rows
-    return max(1, min(limit, cfg.runtime.attention_budget // ids.shape[1]**2))
-
-
-def focal_batches(batches, task, cfg):
-    device = cfg.runtime.device
-    for batch in batches:
-        labeled = batch["gold"][task] >= 0
-        focals = batch["focal"][labeled].to(device, non_blocking=True)
-        owners = batch["owner"][labeled]
-        lengths = batch["lengths"][owners]
-        word_lengths = batch["word_counts"][owners]
-        sentences = batch["sentence"][labeled]
-        groups = batch["group"][labeled].to(device, non_blocking=True) if "group" in batch else None
-        gold = batch["gold"][task][labeled].to(device, non_blocking=True)
-        ids, attention, word_ids, hidden, counts = (
-            batch[key].to(device, non_blocking=True) for key in ("ids", "attention", "word_ids", "hidden", "word_counts")
-        )
-        chunk = chunk_size(ids, cfg)
-        pad = -len(focals) % chunk
-        widths = F.pad(lengths, (0, pad)).view(-1, chunk).amax(dim=1).tolist()
-        word_widths = F.pad(word_lengths, (0, pad)).view(-1, chunk).amax(dim=1).tolist()
-        source = owners.tolist()
-        owners = owners.to(device, non_blocking=True)
-        for start, width, word_width in zip(range(0, len(focals), chunk), widths, word_widths):
-            stop = min(start + chunk, len(focals))
-            part = slice(start, stop)
-            first, last = source[start], source[stop - 1]
-            owner = owners[part]
-            yield {
-                "ids": ids[owner, :width], "attention": attention[owner, :width],
-                "word_ids": word_ids[owner, :width], "hidden": hidden[first:last + 1, :word_width],
-                "focal": focals[part], "owner": owner - first, "counts": counts[owner],
-                "sentence": sentences[part], "gold": gold[part],
-                "group": None if groups is None else groups[part],
-            }
+def mlm_vocab_mask(tokenizer, device, roundtrip=True):
+    """Whole-word, non-special MLM vocabulary mask (optionally round-trip exact)."""
+    vocab = tokenizer.convert_ids_to_tokens(list(range(len(tokenizer))))
+    specials = set(tokenizer.all_special_ids)
+    if roundtrip:
+        rt = tokenizer(vocab, add_special_tokens=False)["input_ids"]
+        mask = [not t.startswith("##") and i not in specials and rt[i] == [i] for i, t in enumerate(vocab)]
+    else:
+        mask = [not t.startswith("##") and i not in specials for i, t in enumerate(vocab)]
+    return torch.tensor(mask, device=device), vocab
 
 
 @torch.no_grad()
-def mlm_probabilities(encoder, ids, attention, positions, special, cfg):
+def mlm_probabilities(encoder, ids, attention, positions, excluded, cfg):
     with autocast(cfg):
         logits = encoder(ids, attention, positions, mlm=True)["logits"].float()
-    logits[..., special["excluded"]] = -torch.inf
+    logits[..., excluded] = -torch.inf
     return logits.softmax(-1)
 
 
 @torch.no_grad()
 def independent_fills(encoder, ids, attention, drop, draws, special, cfg, rng):
-    """Sample from kept pieces and same-length mask slots in one parallel MLM pass."""
+    """Sample all dropped positions simultaneously in one parallel MLM pass."""
     fill = ids[:, None].expand(-1, draws, -1).transpose(1, 2).clone()
     active = drop.any(-1).nonzero().flatten()
-    batch_rows = min(chunk_size(ids, cfg), max(1, cfg.runtime.mlm_position_budget // ids.shape[1]))
+    budget = cfg.runtime.get("mlm_position_budget", cfg.runtime.attention_budget)
+    batch_rows = max(1, min(cfg.runtime.focal_chunk, cfg.runtime.attention_budget // ids.shape[1]**2, budget // ids.shape[1]))
     for rows in active.split(batch_rows):
         if not len(rows):
             continue
         masked = ids[rows].masked_fill(drop[rows], special["mask"])
         positions = drop[rows]
-        probabilities = mlm_probabilities(encoder, masked, attention[rows], positions, special, cfg)
+        probabilities = mlm_probabilities(encoder, masked, attention[rows], positions, special["excluded"], cfg)
         owner, column = positions.nonzero(as_tuple=True)
         fill[rows[owner], column] = torch.multinomial(probabilities, draws, replacement=True, generator=rng)
     return fill.transpose(1, 2)
 
 
-def scorer_log_probs(scorer, features, cfg):
-    with autocast(cfg):
-        logits = scorer(features.float()[:, None]).squeeze(1).float()
-    return logits.log_softmax(-1)
-
-
-def draw_features(encoder, ids, attention, word_ids, focal, fills, cfg, gates=None, raw=None):
-    n, draws, _ = fills.shape
-    owners = torch.arange(n, device=ids.device).repeat_interleave(draws)
-    size = chunk_size(ids, cfg, cfg.runtime.selector_score_batch_size)
-    parts = []
-
-    def interpolate(ids, attention, word_ids, focal, replacements, gates):
-        with autocast(cfg):
-            return focal_vectors(encoder, ids, attention, word_ids, focal, replacements, gates)
-
-    if raw is not None:
-        features = raw[:, None].expand(-1, draws, -1).clone()
-        owner, draw = (fills != ids[:, None]).any(-1).nonzero(as_tuple=True)
-        if len(owner):
-            keys = torch.cat((owner[:, None], fills[owner, draw]), dim=-1)
-            queries, inverse = torch.unique(keys, dim=0, return_inverse=True)
-            for query in queries.split(size):
-                row = query[:, 0]
-                with autocast(cfg):
-                    parts.append(focal_vectors(encoder, query[:, 1:].contiguous(), attention[row], word_ids[row], focal[row]))
-            features[owner, draw] = torch.cat(parts)[inverse]
-        return features
-    for owner, replacement in zip(owners.split(size), fills.flatten(0, 1).split(size)):
-        if gates is None:
+@torch.no_grad()
+def sequential_mlm_fill(encoder, templates, allowed, cfg, rng, batch_size=32):
+    """Left-to-right conditional MLM sampling over contiguous [MASK] slots."""
+    results = []
+    for rows, ids, attention in DataLoader(
+        templates, batch_size=batch_size, collate_fn=collate_sequences, num_workers=cfg.runtime.workers,
+    ):
+        ids, attention = ids.to(cfg.runtime.device), attention.to(cfg.runtime.device)
+        length = torch.tensor([r["slots"] for r in rows])
+        starts = torch.tensor([r["mask_start"] for r in rows], device=ids.device)
+        for j in range(int(length.max())):
+            active = (length > j).nonzero().flatten().to(ids.device)
+            positions = starts[active] + j
             with autocast(cfg):
-                parts.append(focal_vectors(encoder, replacement, attention[owner], word_ids[owner], focal[owner]))
-        else:
-            args = (ids[owner], attention[owner], word_ids[owner], focal[owner], replacement, gates[owner])
-            parts.append(checkpoint(interpolate, *args, use_reentrant=False) if cfg.runtime.activation_checkpointing else interpolate(*args))
-    return torch.cat(parts).reshape(n, draws, -1)
+                logits = encoder(ids[active], attention[active], positions, mlm=True)["logits"].float()
+            logits[:, ~allowed] = -torch.inf
+            ids[active, positions] = torch.multinomial(logits.softmax(-1), 1, generator=rng)[:, 0]
+        for i, r in enumerate(rows):
+            results.append(ids[i, int(r["mask_start"]):int(r["mask_start"]) + r["slots"]].cpu())
+    return results
 
 
 def steering_probabilities(reward, rule):
@@ -139,17 +95,7 @@ def steering_probabilities(reward, rule):
         p = (r - nu).clamp_min(0) / (2 * lam * m)
         error = (p.sum(-1) - 1).abs()
         p /= p.sum(-1, keepdim=True)
-    divergence = ((p - 1 / m).square() * m).sum(-1)
-    effective = 1 / p.square().sum(-1)
-    return p, divergence, effective, error
-
-
-def exact_original(current, original, attention):
-    return ((current == original) | ~attention).all(-1)
-
-
-def input_key(row):
-    return tuple(row["ids"].tolist())
+    return p, ((p - 1 / m).square() * m).sum(-1), 1 / p.square().sum(-1), error
 
 
 def duplicate_counts(input_keys, source_ids, focal_spans):
@@ -187,21 +133,10 @@ def source_first_sample(candidates, sources, count, rng):
 # ---------------------------------------------------------------------------
 
 def collate_cells(rows):
-    width = max(len(r["ids"]) for r in rows)
-    ids = torch.zeros(len(rows), width, dtype=torch.long)
-    wid = torch.full_like(ids, -1)
-    for i, r in enumerate(rows):
-        n = len(r["ids"])
-        ids[i, :n] = r["ids"]
-        wid[i, :n] = r["word_ids"]
-    return {
-        "ids": ids, "word_ids": wid,
-        "lengths": torch.tensor([len(r["ids"]) for r in rows]),
-        "focal": torch.tensor([r["focal"] for r in rows]),
-        "gold": torch.tensor([r["gold"] for r in rows]),
-        "fold": torch.tensor([r["fold"] for r in rows]),
-        "anchor": torch.tensor([r["anchor"] for r in rows]),
-    }
+    batch = pad_rows(rows, {"ids": 0, "word_ids": -1})
+    for key in ("focal", "gold", "fold", "anchor"):
+        batch[key] = torch.tensor([r[key] for r in rows])
+    return batch
 
 
 def cell_batches(rows, cfg):
@@ -223,12 +158,11 @@ def cell_batches(rows, cfg):
 
 
 @torch.no_grad()
-def propose_cell(batch, pattern, encoder, allowed, cfg, rng, draws, word_cache=None):
+def propose_cell(batch, pattern, encoder, allowed, cfg, rng, draws, word_cache=None, *, mask_id=103):
     ids, wid = batch["ids"], batch["word_ids"]
     B, L = ids.shape
     device = ids.device
-    positions = torch.arange(L, device=device)[None]
-    attention = positions < batch["lengths"][:, None]
+    attention = torch.arange(L, device=device)[None] < batch["lengths"][:, None]
     ordinary = wid >= 0
     focal = batch["focal"]
     W = int(wid.max()) + 1
@@ -253,7 +187,7 @@ def propose_cell(batch, pattern, encoder, allowed, cfg, rng, draws, word_cache=N
     masked = torch.zeros(B, width, device=device, dtype=torch.long)
     new_wid = torch.full_like(masked, -1)
     mask = torch.zeros_like(masked, dtype=torch.bool)
-    masked[owner[keep], new_position[keep]] = torch.where(dropped, torch.full_like(ids, 103), ids)[keep]
+    masked[owner[keep], new_position[keep]] = torch.where(dropped, torch.full_like(ids, mask_id), ids)[keep]
     new_wid[owner[keep], new_position[keep]] = wid[keep]
     mask[owner[keep], new_position[keep]] = (dropped & first)[keep]
     new_attention = torch.arange(width, device=device)[None] < lengths[:, None]
@@ -261,17 +195,13 @@ def propose_cell(batch, pattern, encoder, allowed, cfg, rng, draws, word_cache=N
         slots = word_cache["slots"]
         missing = ~word_cache["ready"][slots]
         if missing.any():
-            with autocast(cfg):
-                logits = encoder(masked[missing], new_attention[missing], mask[missing], mlm=True)["logits"].float()
-            logits[:, ~allowed] = -torch.inf
-            word_cache["probabilities"][slots[missing]] = logits.softmax(-1)
+            word_cache["probabilities"][slots[missing]] = mlm_probabilities(
+                encoder, masked[missing], new_attention[missing], mask[missing], ~allowed, cfg,
+            )
             word_cache["ready"][slots[missing]] = True
         probabilities = word_cache["probabilities"][slots]
     else:
-        with autocast(cfg):
-            logits = encoder(masked, new_attention, mask, mlm=True)["logits"].float()
-        logits[:, ~allowed] = -torch.inf
-        probabilities = logits.softmax(-1)
+        probabilities = mlm_probabilities(encoder, masked, new_attention, mask, ~allowed, cfg)
     sample = torch.multinomial(probabilities, draws, replacement=True, generator=rng)
     candidates = masked[:, None].expand(-1, draws, -1).clone()
     mo, mp = mask.nonzero(as_tuple=True)
@@ -308,8 +238,7 @@ def score_cells(candidates, wid, lengths, focal, fold, encoder, teachers, cfg):
             take = teacher[start:end] == t
             if take.any():
                 with autocast(cfg):
-                    p = model(x[take, None]).squeeze(1).float().softmax(-1)
-                probabilities[start:end][take] = p
+                    probabilities[start:end][take] = model(x[take, None]).squeeze(1).float().softmax(-1)
     confidence, prediction = probabilities.max(-1)
     return prediction.reshape(B, K), confidence.reshape(B, K)
 
@@ -335,9 +264,7 @@ def score_new_cells(candidates, wid, lengths, focal, fold, valid, encoder, teach
     position = (wid == focal[:, None]).long().argmax(-1)
     tokens = candidates.gather(2, position[:, None, None].expand(-1, K, 1)).squeeze(-1)
     slots = cache["slots"]
-    known = cache["prediction"][slots[:, None], tokens]
-    unknown = valid & (known < 0)
-    new = unknown.nonzero()
+    new = (valid & (cache["prediction"][slots[:, None], tokens] < 0)).nonzero()
     encoded = 0
     if len(new):
         keys = slots[new[:, 0]] * cache["prediction"].shape[1] + tokens[new[:, 0], new[:, 1]]
@@ -374,8 +301,7 @@ def fill_cell_batch(batch, encoder, teachers, allowed, cfg, rng, max_proposals):
     for pattern in range(3):
         possible = torch.ones(B, device=device, dtype=torch.bool) if pattern == 0 else b["word_ids"].max(-1).values >= 1
         for step in range(0, max_proposals, cfg.crossfit.draws_per_mask):
-            pending = (~found[:, 2 * pattern:2 * pattern + 2].all(-1)) & possible
-            active = pending.nonzero().flatten()
+            active = ((~found[:, 2 * pattern:2 * pattern + 2].all(-1)) & possible).nonzero().flatten()
             if not len(active):
                 break
             sub = {k: v[active] for k, v in b.items()}
@@ -395,25 +321,20 @@ def fill_cell_batch(batch, encoder, teachers, allowed, cfg, rng, max_proposals):
                 found[a, cell] = True
                 output_ids[a, cell, :width] = candidates[local, j].int()
                 output_wid[a, cell, :width] = wid[local].int()
-                lengths[a, cell] = lens[local]
-                labels[a, cell] = pred[local, j]
-                confidence[a, cell] = conf[local, j]
+                lengths[a, cell], labels[a, cell], confidence[a, cell] = lens[local], pred[local, j], conf[local, j]
                 accepted_at[a, cell] = step + j + 1
-            if str(cfg.runtime.device).startswith("cuda"):
-                torch.cuda.synchronize()
-            if cfg.crossfit.batch_pause_seconds:
-                time.sleep(cfg.crossfit.batch_pause_seconds)
+            pause(cfg)
     anchor, cell = found.nonzero(as_tuple=True)
     lens = lengths[anchor, cell]
     valid = torch.arange(L, device=device)[None] < lens[:, None]
-    offsets = torch.cat((lens.new_zeros(1), lens.cumsum(0)))
     return {
         "anchor": b["anchor"][anchor].cpu(), "cell": cell.cpu(), "focal": b["focal"][anchor].cpu(),
         "source_gold": b["gold"][anchor].cpu(), "teacher": (1 - b["fold"][anchor]).cpu(),
         "y": labels[anchor, cell].cpu(), "confidence": confidence[anchor, cell].cpu(),
         "accepted_at": accepted_at[anchor, cell].cpu(),
         "input_ids": output_ids[anchor, cell][valid].cpu(), "word_ids": output_wid[anchor, cell][valid].cpu(),
-        "offsets": offsets.cpu(), "batch_anchors": b["anchor"].cpu(), "found": found.cpu(),
-        "attempts": attempts.cpu(), "change_rejections": changed_rejections.cpu(),
-        "low_confidence": low_confidence.cpu(), "seconds": time.monotonic() - start,
+        "offsets": torch.cat((lens.new_zeros(1), lens.cumsum(0))).cpu(),
+        "batch_anchors": b["anchor"].cpu(), "found": found.cpu(), "attempts": attempts.cpu(),
+        "change_rejections": changed_rejections.cpu(), "low_confidence": low_confidence.cpu(),
+        "seconds": time.monotonic() - start,
     }
