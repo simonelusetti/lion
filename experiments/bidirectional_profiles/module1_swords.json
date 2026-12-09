@@ -1,0 +1,56 @@
+{
+  "n_instances_completed": 942,
+  "K_used": 64,
+  "lags": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "build_info": {
+    "counts": {
+      "raw_targets": 1132,
+      "kept_instances": 1072,
+      "ver_ORIG": 1072,
+      "ver_MEANING": 2081,
+      "ver_FORM": 793,
+      "ver_PURE_FORM": 672,
+      "skip_target_multi_wp": 57,
+      "skip_align_fail": 1,
+      "skip_no_edits": 2
+    },
+    "form_score_threshold": 0.8,
+    "form_score_fallback": 0.7,
+    "meaning_freq_source": "wordnet_lemma_counts",
+    "meaning_log_freq_gap_median": 0.26878212132129686,
+    "meaning_log_freq_gap_p75": 0.5843084005257939,
+    "pure_form_breakdown": {
+      "case_only": 664,
+      "uk_us": 8
+    }
+  },
+  "pilot_info": {
+    "n_pilot": 20,
+    "pilot_sec": 114.6490172650665,
+    "sec_per_instance": 5.732450863253325,
+    "projected_full_min": 102.41978875679274,
+    "allowance_min": 90.0,
+    "target_n": 942,
+    "K_used": 64,
+    "reduction": "sample 1072->942"
+  },
+  "recv_multi_wp_skip_frac": 0.05430227374052608,
+  "qmass_recv_mean": 0.9491176897787201,
+  "qmass_emit_vis_mean": 0.915870985184163,
+  "qmass_emit_msk_mean": 0.8999043809710722,
+  "elapsed_seconds": 1125.4319585859776,
+  "artefact_path": "/mnt/storage/simonelusetti/lion/forge/xps/1125b87c/87877727/module1_swords.pt"
+}

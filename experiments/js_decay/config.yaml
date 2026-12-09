@@ -1,0 +1,38 @@
+seed: 20261209
+
+encoder:
+  family: bert
+  name: bert-base-cased
+  max_length: 128
+
+runtime:
+  device: cuda:0
+  amp: fp16
+  tf32: false
+  threads: 8
+  batch_size: 512
+
+paths:
+  source_run: results/forge/xps/2f4377de/dd6db924
+  semcor_js_path: /mnt/storage/simonelusetti/lion/forge/xps/340acc16/33e904ed/semcor_per_slot_js.pt
+  swords_js_path: /mnt/storage/simonelusetti/lion/forge/xps/340acc16/33e904ed/swords_per_slot_js.pt
+  exp1_targets_path: /mnt/storage/simonelusetti/lion/forge/xps/e4963a02/d4682c93/exp1_targets_and_records.pt
+  results_dir: results/js_decay
+  report_dir: experiments/js_decay
+
+decay:
+  max_abs_k: 20
+  edge_margin: 2
+  n_noise_targets: 20
+  k_candidates: 32
+  min_q: 0.005
+  k_j_fillers: 8
+  accept_threshold: 0.5
+  n_bootstrap: 2000
+
+forge:
+  store: results/forge
+  verbose: false
+  tags: [js_decay]
+  on_finish: null
+  exclude: [forge.*, paths.*]

@@ -1,0 +1,44 @@
+seed: 20261209
+
+encoder:
+  family: bert
+  name: bert-base-cased
+  max_length: 128
+
+runtime:
+  device: cuda:0
+  amp: fp16
+  tf32: false
+  threads: 8
+  batch_size: 512
+
+paths:
+  source_run: results/forge/xps/2f4377de/dd6db924
+  exp1_artefact: /mnt/storage/simonelusetti/lion/forge/xps/e4963a02/d4682c93/exp1_targets_and_records.pt
+  exp2_artefact: /mnt/storage/simonelusetti/lion/forge/xps/8224da70/1652f814/exp2_swords_records.pt
+  exp2_results_json: experiments/meaning_swords/results.json
+  assets_dir: data/assets
+  nltk_data: data/nltk_data
+  results_dir: results/range_spectrum
+  report_dir: experiments/range_spectrum
+
+rs:
+  k_candidates: 32
+  min_q: 0.005
+  k_j_fillers: 8
+  pilot_targets: 30
+  budget_hours: 1.4
+  percentiles: [10, 25, 50]
+  n_shuffle_perms: 50
+  c_star_list: [2, 3, 4, 6]
+  collapse_check_cs: [4, 6, 8]
+  curve_c_min_max: 8
+  accept_threshold: 0.5
+  n_bootstrap: 2000
+
+forge:
+  store: results/forge
+  verbose: false
+  tags: [range_spectrum]
+  on_finish: null
+  exclude: [forge.*, paths.*]

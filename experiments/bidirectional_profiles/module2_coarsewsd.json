@@ -1,0 +1,377 @@
+{
+  "n_instances_completed": 6773,
+  "K_used": 64,
+  "lags": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "sample_info": {
+    "per_sense_cap": 180,
+    "total_sampled": 6773,
+    "skip_stats": {
+      "target_multi_wp": 6433
+    },
+    "words": {
+      "apple": {
+        "n_senses": 2,
+        "classes": {
+          "0": "apple_apple_inc.",
+          "1": "apple_apple"
+        },
+        "available_per_sense": {
+          "0": 2100,
+          "1": 1290
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 180
+        }
+      },
+      "arm": {
+        "n_senses": 2,
+        "classes": {
+          "0": "arm_arm_architecture",
+          "1": "arm_arm"
+        },
+        "available_per_sense": {
+          "0": 432,
+          "1": 155
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 155
+        }
+      },
+      "bank": {
+        "n_senses": 2,
+        "classes": {
+          "0": "bank_bank",
+          "1": "bank_bank_(geography)"
+        },
+        "available_per_sense": {
+          "0": 1494,
+          "1": 68
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 68
+        }
+      },
+      "bass": {
+        "n_senses": 3,
+        "classes": {
+          "0": "bass_bass_guitar",
+          "1": "bass_bass_(voice_type)",
+          "2": "bass_double_bass"
+        },
+        "available_per_sense": {
+          "0": 3361,
+          "1": 907,
+          "2": 296
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 180,
+          "2": 180
+        }
+      },
+      "bow": {
+        "n_senses": 3,
+        "classes": {
+          "0": "bow_bow_(ship)",
+          "1": "bow_bow_and_arrow",
+          "2": "bow_bow_(music)"
+        },
+        "available_per_sense": {
+          "0": 383,
+          "1": 257,
+          "2": 98
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 180,
+          "2": 98
+        }
+      },
+      "chair": {
+        "n_senses": 2,
+        "classes": {
+          "0": "chair_chairman",
+          "1": "chair_chair"
+        },
+        "available_per_sense": {
+          "0": 244,
+          "1": 157
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 157
+        }
+      },
+      "club": {
+        "n_senses": 3,
+        "classes": {
+          "0": "club_club",
+          "1": "club_nightclub",
+          "2": "club_club_(weapon)"
+        },
+        "available_per_sense": {
+          "0": 294,
+          "1": 221,
+          "2": 75
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 180,
+          "2": 75
+        }
+      },
+      "crane": {
+        "n_senses": 2,
+        "classes": {
+          "0": "crane_crane_(machine)",
+          "1": "crane_crane_(bird)"
+        },
+        "available_per_sense": {
+          "0": 292,
+          "1": 237
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 180
+        }
+      },
+      "deck": {
+        "n_senses": 2,
+        "classes": {
+          "0": "deck_deck_(ship)",
+          "1": "deck_deck_(building)"
+        },
+        "available_per_sense": {
+          "0": 244,
+          "1": 25
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 25
+        }
+      },
+      "digit": {
+        "n_senses": 2,
+        "classes": {
+          "0": "digit_numerical_digit",
+          "1": "digit_digit_(anatomy)"
+        },
+        "available_per_sense": {
+          "0": 80,
+          "1": 30
+        },
+        "sampled_per_sense": {
+          "0": 80,
+          "1": 30
+        }
+      },
+      "hood": {
+        "n_senses": 3,
+        "classes": {
+          "0": "hood_hood_(comics)",
+          "1": "hood_hood_(vehicle)",
+          "2": "hood_hood_(headgear)"
+        },
+        "available_per_sense": {
+          "0": 152,
+          "1": 55,
+          "2": 46
+        },
+        "sampled_per_sense": {
+          "0": 152,
+          "1": 55,
+          "2": 46
+        }
+      },
+      "java": {
+        "n_senses": 2,
+        "classes": {
+          "0": "java_java",
+          "1": "java_java_(programming_language)"
+        },
+        "available_per_sense": {},
+        "sampled_per_sense": {}
+      },
+      "mole": {
+        "n_senses": 5,
+        "classes": {
+          "0": "mole_mole_(animal)",
+          "1": "mole_mole_(espionage)",
+          "2": "mole_mole_(unit)",
+          "3": "mole_mole_sauce",
+          "4": "mole_mole_(architecture)"
+        },
+        "available_per_sense": {
+          "0": 225,
+          "1": 164,
+          "2": 150,
+          "3": 76,
+          "4": 71
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 164,
+          "2": 150,
+          "3": 76,
+          "4": 71
+        }
+      },
+      "pitcher": {
+        "n_senses": 2,
+        "classes": {
+          "0": "pitcher_pitcher",
+          "1": "pitcher_pitcher_(container)"
+        },
+        "available_per_sense": {
+          "0": 9209,
+          "1": 31
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 31
+        }
+      },
+      "pound": {
+        "n_senses": 2,
+        "classes": {
+          "0": "pound_pound_(mass)",
+          "1": "pound_pound_(currency)"
+        },
+        "available_per_sense": {
+          "0": 247,
+          "1": 36
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 36
+        }
+      },
+      "seal": {
+        "n_senses": 4,
+        "classes": {
+          "0": "seal_pinniped",
+          "1": "seal_seal_(musician)",
+          "2": "seal_seal_(emblem)",
+          "3": "seal_seal_(mechanical)"
+        },
+        "available_per_sense": {
+          "0": 436,
+          "1": 373,
+          "2": 379,
+          "3": 50
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 180,
+          "2": 180,
+          "3": 50
+        }
+      },
+      "spring": {
+        "n_senses": 3,
+        "classes": {
+          "0": "spring_spring_(hydrology)",
+          "1": "spring_spring_(season)",
+          "2": "spring_spring_(device)"
+        },
+        "available_per_sense": {
+          "0": 752,
+          "1": 537,
+          "2": 232
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 180,
+          "2": 180
+        }
+      },
+      "square": {
+        "n_senses": 4,
+        "classes": {
+          "0": "square_square",
+          "1": "square_square_(company)",
+          "2": "square_town_square",
+          "3": "square_square_number"
+        },
+        "available_per_sense": {
+          "0": 367,
+          "1": 229,
+          "2": 85,
+          "3": 34
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 180,
+          "2": 85,
+          "3": 34
+        }
+      },
+      "trunk": {
+        "n_senses": 3,
+        "classes": {
+          "0": "trunk_trunk_(botany)",
+          "1": "trunk_trunk_(automobile)",
+          "2": "trunk_trunk_(anatomy)"
+        },
+        "available_per_sense": {
+          "0": 140,
+          "1": 52,
+          "2": 49
+        },
+        "sampled_per_sense": {
+          "0": 140,
+          "1": 52,
+          "2": 49
+        }
+      },
+      "yard": {
+        "n_senses": 2,
+        "classes": {
+          "0": "yard_yard",
+          "1": "yard_yard_(sailing)"
+        },
+        "available_per_sense": {
+          "0": 182,
+          "1": 34
+        },
+        "sampled_per_sense": {
+          "0": 180,
+          "1": 34
+        }
+      }
+    }
+  },
+  "pilot_info": {
+    "n_pilot": 60,
+    "pilot_sec": 12.68814651761204,
+    "sec_per_instance": 0.21146910862686732,
+    "projected_full_min": 23.87133787882954,
+    "allowance_min": 90.0,
+    "per_sense_cap_used": 180,
+    "N_target": 6773,
+    "K_used": 64,
+    "reduction": "none"
+  },
+  "recv_multi_wp_skip_frac": 0.14948808336727384,
+  "qmass_recv_mean": 0.9382905949079166,
+  "qmass_emit_vis_mean": 0.8144772922683885,
+  "qmass_emit_msk_mean": 0.7958166948657291,
+  "elapsed_seconds": 2889.978230648674,
+  "artefact_path": "/mnt/storage/simonelusetti/lion/forge/xps/1125b87c/87877727/module2_coarsewsd.pt"
+}

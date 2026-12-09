@@ -1,0 +1,94 @@
+{
+  "input_run": "/home/simonelusetti/lion/results/forge/xps/2f4377de/dd6db924",
+  "fields": {
+    "sent_idx": {
+      "shape": [
+        2172948
+      ],
+      "dtype": "torch.int32"
+    },
+    "sent_len": {
+      "shape": [
+        2172948
+      ],
+      "dtype": "torch.int16"
+    },
+    "focal_word": {
+      "shape": [
+        2172948
+      ],
+      "dtype": "torch.int16"
+    },
+    "edit_word": {
+      "shape": [
+        2172948
+      ],
+      "dtype": "torch.int16"
+    },
+    "lag_idx": {
+      "shape": [
+        2172948
+      ],
+      "dtype": "torch.uint8"
+    },
+    "type_id": {
+      "shape": [
+        2172948
+      ],
+      "dtype": "torch.uint8"
+    },
+    "orig_tok": {
+      "shape": [
+        2172948
+      ],
+      "dtype": "torch.int32"
+    },
+    "alt_tok": {
+      "shape": [
+        2172948
+      ],
+      "dtype": "torch.int32"
+    },
+    "is_punct": {
+      "shape": [
+        2172948
+      ],
+      "dtype": "torch.uint8"
+    },
+    "fold": {
+      "shape": [
+        2172948
+      ],
+      "dtype": "torch.uint8"
+    },
+    "chunk": {
+      "shape": [
+        2172948
+      ],
+      "dtype": "torch.uint8"
+    },
+    "delta_sq": {
+      "shape": [
+        2172948
+      ],
+      "dtype": "torch.float32"
+    }
+  },
+  "delta_sq_space": "1024-dim PCA basis B (capturing 99.97% of full |S|=6000 centered-logit energy)",
+  "edit_grouping_available": true,
+  "edit_grouping_keys": [
+    "sent_idx",
+    "edit_word",
+    "alt_tok"
+  ],
+  "focal_identity_available": true,
+  "disabled_modules": [],
+  "total_samples": 2172948,
+  "main_samples": 1897404,
+  "main_median_dq": 757.1537170410156,
+  "main_eps": 0.0007571537170410156,
+  "main_within_10x_eps": 0,
+  "sec_median_dq": 810.7125244140625,
+  "sec_eps": 0.0008107125244140624,
+  "sec_within_10x_eps": 0
+}

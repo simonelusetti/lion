@@ -1,0 +1,38 @@
+seed: 20261209
+
+encoder:
+  family: bert
+  name: bert-base-cased
+  max_length: 128
+
+runtime:
+  device: cuda:0
+  amp: fp16
+  tf32: false
+  threads: 8
+  batch_size: 512
+
+paths:
+  source_run: results/forge/xps/2f4377de/dd6db924
+  exp1_latest: results/meaning_far_classes/latest.json
+  results_dir: results/meaning_coupling
+  report_dir: experiments/meaning_coupling
+
+exp3:
+  lags: [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]
+  k_candidates: 16
+  min_q: 0.005
+  n_joint_draws: 8
+  default_c: 4
+  m_grid: [3, 4]
+  pilot_targets: 30
+  max_targets: 200
+  budget_hours: 3.6
+  n_bootstrap: 2000
+
+forge:
+  store: results/forge
+  verbose: false
+  tags: [meaning_coupling]
+  on_finish: null
+  exclude: [forge.*, paths.*]

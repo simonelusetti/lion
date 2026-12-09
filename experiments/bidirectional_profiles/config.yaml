@@ -1,0 +1,61 @@
+seed: 20261209
+
+encoder:
+  family: bert
+  name: bert-base-cased
+  max_length: 128
+  ner_max_length: 256
+
+runtime:
+  device: cuda:0
+  amp: fp16
+  tf32: false
+  threads: 8
+  batch_size: 512
+
+paths:
+  source_run: results/forge/xps/2f4377de/dd6db924
+  pmi_run: results/forge/xps/41e8ff81/ec373922
+  assets_dir: data/assets
+  nltk_data: data/nltk_data
+  results_dir: results/bidirectional_profiles
+  report_dir: experiments/bidirectional_profiles
+
+budget:
+  total_hours: 9.5
+  checkpoint_minutes: 15.0
+  mod1_hours: 1.5
+  mod2_hours: 1.5
+  mod4_hours: 2.5
+  mod5_hours: 1.5
+  mod3_hours: 1.0
+
+profiles:
+  lags: [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]
+  k_swords: 64
+  k_wsd: 64
+  k_ner: 32
+  min_k: 32
+  swords_form_thresh: 0.8
+  swords_form_fallback: 0.7
+  swords_max_per_cell: 2
+  wsd_per_sense_target: 180
+  wsd_per_sense_min: 150
+  bootstrap_resamples: 1000
+
+ner:
+  ridge_grid: [1.0e-4, 1.0e-2, 1.0]
+  lr: 1.0e-3
+  batch_tokens: 512
+  max_epochs: 30
+  patience: 5
+  seeds: [0, 1, 2]
+  log_every_steps: 50
+  eval_batch_tokens: 4096
+
+forge:
+  store: results/forge
+  verbose: false
+  tags: [bidirectional_profiles]
+  on_finish: null
+  exclude: [forge.*, paths.*, budget.*]

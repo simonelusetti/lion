@@ -1,0 +1,57 @@
+seed: 20261209
+encoder:
+  family: bert
+  name: bert-base-cased
+  max_length: 128
+runtime:
+  device: cuda:0
+  amp: fp16
+  tf32: false
+  threads: 8
+  batch_size: 512
+paths:
+  source_run: results/forge/xps/2f4377de/dd6db924
+  nltk_data: data/nltk_data
+  results_dir: results/meaning_far_classes
+  report_dir: experiments/meaning_far_classes
+exp1:
+  min_words: 20
+  max_words: 45
+  k_candidates: 32
+  min_q: 0.005
+  k_j_fillers: 8
+  content_frac: 0.75
+  pilot_targets: 30
+  max_targets: 400
+  budget_hours: 2.7
+  m_grid:
+  - 2
+  - 3
+  - 4
+  - 6
+  c_grid:
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  tau_mults:
+  - 0.5
+  - 1.0
+  - 2.0
+  default_c: 4
+  default_rho: 0.2
+  default_f: 4
+  n_null_ari: 200
+  n_bootstrap: 2000
+  identity_check_targets: 20
+forge:
+  store: /home/simonelusetti/lion/results/forge
+  verbose: false
+  tags:
+  - meaning_far_classes
+  on_finish: null
+  exclude:
+  - forge.*
+  - paths.*

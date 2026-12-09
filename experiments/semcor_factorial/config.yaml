@@ -1,0 +1,59 @@
+seed: 20261209
+
+encoder:
+  family: bert
+  name: bert-base-cased
+  max_length: 128
+  ner_max_length: 256
+
+runtime:
+  device: cuda:0
+  amp: fp16
+  tf32: false
+  threads: 8
+  batch_size: 512
+
+paths:
+  source_run: results/forge/xps/2f4377de/dd6db924
+  assets_dir: data/assets
+  nltk_data: data/nltk_data
+  results_dir: results/semcor_factorial
+  report_dir: experiments/semcor_factorial
+
+budget:
+  total_hours: 6.0
+  checkpoint_minutes: 15.0
+  partA_hours: 3.0
+  partB_hours: 2.5
+
+partA:
+  lags: [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]
+  k_proposals: 32
+  min_words: 10
+  max_words: 60
+  target_quadruplets: 3000
+  n_permutations: 2000
+  bootstrap_resamples: 1000
+
+partB:
+  k_proposals: 32
+  tagger_name: mlp
+  hidden: 256
+  dropout: 0.1
+  lr: 1.0e-3
+  weight_decay: 1.0e-2
+  clip: 1.0
+  batch_tokens: 512
+  eval_batch_tokens: 4096
+  epochs: 30
+  seeds: [0, 1, 2]
+  log_every_steps: 50
+  diag_tokens: 5000
+  bootstrap_resamples: 1000
+
+forge:
+  store: results/forge
+  verbose: false
+  tags: [semcor_factorial]
+  on_finish: null
+  exclude: [forge.*, paths.*, budget.*]

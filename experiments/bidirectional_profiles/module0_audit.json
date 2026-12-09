@@ -1,0 +1,460 @@
+{
+  "downloads_performed": [],
+  "swords": {
+    "dev": {
+      "path": "/home/simonelusetti/lion/data/assets/swords-v1.1_dev.json.gz",
+      "contexts": 370,
+      "targets": 370,
+      "substitutes": 22978,
+      "target_fields": [
+        "context_id",
+        "target",
+        "offset",
+        "pos",
+        "extra"
+      ],
+      "substitute_fields": [
+        "target_id",
+        "substitute",
+        "extra"
+      ],
+      "pos_counts": {
+        "NOUN": 138,
+        "VERB": 148,
+        "ADJ": 51,
+        "ADV": 33
+      },
+      "n_score_ge_0.8": 408,
+      "n_score_eq_0.0": 15406
+    },
+    "test": {
+      "path": "/home/simonelusetti/lion/data/assets/swords-v1.1_test.json.gz",
+      "contexts": 762,
+      "targets": 762,
+      "substitutes": 45705,
+      "target_fields": [
+        "context_id",
+        "target",
+        "offset",
+        "pos",
+        "extra"
+      ],
+      "substitute_fields": [
+        "target_id",
+        "substitute",
+        "extra"
+      ],
+      "pos_counts": {
+        "NOUN": 280,
+        "VERB": 294,
+        "ADV": 63,
+        "ADJ": 125
+      },
+      "n_score_ge_0.8": 489,
+      "n_score_eq_0.0": 29019
+    }
+  },
+  "coarsewsd20": {
+    "path": "/home/simonelusetti/lion/data/assets/data/CoarseWSD-20",
+    "n_words": 20,
+    "total_instances": 33566,
+    "fields": [
+      "position",
+      "whitespace_tokens",
+      "gold_sense_id",
+      "classes_map"
+    ],
+    "words": {
+      "apple": {
+        "n_senses": 2,
+        "classes": {
+          "0": "apple_apple_inc.",
+          "1": "apple_apple"
+        },
+        "split_counts": {
+          "train": 2358,
+          "test": 1032
+        },
+        "sense_counts": {
+          "0": 2100,
+          "1": 1290
+        }
+      },
+      "arm": {
+        "n_senses": 2,
+        "classes": {
+          "0": "arm_arm_architecture",
+          "1": "arm_arm"
+        },
+        "split_counts": {
+          "train": 423,
+          "test": 164
+        },
+        "sense_counts": {
+          "0": 432,
+          "1": 155
+        }
+      },
+      "bank": {
+        "n_senses": 2,
+        "classes": {
+          "0": "bank_bank",
+          "1": "bank_bank_(geography)"
+        },
+        "split_counts": {
+          "train": 1107,
+          "test": 455
+        },
+        "sense_counts": {
+          "0": 1494,
+          "1": 68
+        }
+      },
+      "bass": {
+        "n_senses": 3,
+        "classes": {
+          "0": "bass_bass_guitar",
+          "1": "bass_bass_(voice_type)",
+          "2": "bass_double_bass"
+        },
+        "split_counts": {
+          "train": 3173,
+          "test": 1391
+        },
+        "sense_counts": {
+          "0": 3361,
+          "1": 907,
+          "2": 296
+        }
+      },
+      "bow": {
+        "n_senses": 3,
+        "classes": {
+          "0": "bow_bow_(ship)",
+          "1": "bow_bow_and_arrow",
+          "2": "bow_bow_(music)"
+        },
+        "split_counts": {
+          "train": 523,
+          "test": 215
+        },
+        "sense_counts": {
+          "0": 383,
+          "1": 257,
+          "2": 98
+        }
+      },
+      "chair": {
+        "n_senses": 2,
+        "classes": {
+          "0": "chair_chairman",
+          "1": "chair_chair"
+        },
+        "split_counts": {
+          "train": 271,
+          "test": 130
+        },
+        "sense_counts": {
+          "0": 244,
+          "1": 157
+        }
+      },
+      "club": {
+        "n_senses": 3,
+        "classes": {
+          "0": "club_club",
+          "1": "club_nightclub",
+          "2": "club_club_(weapon)"
+        },
+        "split_counts": {
+          "train": 388,
+          "test": 202
+        },
+        "sense_counts": {
+          "0": 294,
+          "1": 221,
+          "2": 75
+        }
+      },
+      "crane": {
+        "n_senses": 2,
+        "classes": {
+          "0": "crane_crane_(machine)",
+          "1": "crane_crane_(bird)"
+        },
+        "split_counts": {
+          "train": 372,
+          "test": 157
+        },
+        "sense_counts": {
+          "0": 292,
+          "1": 237
+        }
+      },
+      "deck": {
+        "n_senses": 2,
+        "classes": {
+          "0": "deck_deck_(ship)",
+          "1": "deck_deck_(building)"
+        },
+        "split_counts": {
+          "train": 170,
+          "test": 99
+        },
+        "sense_counts": {
+          "0": 244,
+          "1": 25
+        }
+      },
+      "digit": {
+        "n_senses": 2,
+        "classes": {
+          "0": "digit_numerical_digit",
+          "1": "digit_digit_(anatomy)"
+        },
+        "split_counts": {
+          "train": 68,
+          "test": 42
+        },
+        "sense_counts": {
+          "0": 80,
+          "1": 30
+        }
+      },
+      "hood": {
+        "n_senses": 3,
+        "classes": {
+          "0": "hood_hood_(comics)",
+          "1": "hood_hood_(vehicle)",
+          "2": "hood_hood_(headgear)"
+        },
+        "split_counts": {
+          "train": 171,
+          "test": 82
+        },
+        "sense_counts": {
+          "0": 152,
+          "1": 55,
+          "2": 46
+        }
+      },
+      "java": {
+        "n_senses": 2,
+        "classes": {
+          "0": "java_java",
+          "1": "java_java_(programming_language)"
+        },
+        "split_counts": {
+          "train": 4504,
+          "test": 1929
+        },
+        "sense_counts": {
+          "0": 3821,
+          "1": 2612
+        }
+      },
+      "mole": {
+        "n_senses": 5,
+        "classes": {
+          "0": "mole_mole_(animal)",
+          "1": "mole_mole_(espionage)",
+          "2": "mole_mole_(unit)",
+          "3": "mole_mole_sauce",
+          "4": "mole_mole_(architecture)"
+        },
+        "split_counts": {
+          "train": 480,
+          "test": 206
+        },
+        "sense_counts": {
+          "0": 225,
+          "1": 164,
+          "2": 150,
+          "3": 76,
+          "4": 71
+        }
+      },
+      "pitcher": {
+        "n_senses": 2,
+        "classes": {
+          "0": "pitcher_pitcher",
+          "1": "pitcher_pitcher_(container)"
+        },
+        "split_counts": {
+          "train": 6421,
+          "test": 2819
+        },
+        "sense_counts": {
+          "0": 9209,
+          "1": 31
+        }
+      },
+      "pound": {
+        "n_senses": 2,
+        "classes": {
+          "0": "pound_pound_(mass)",
+          "1": "pound_pound_(currency)"
+        },
+        "split_counts": {
+          "train": 186,
+          "test": 97
+        },
+        "sense_counts": {
+          "0": 247,
+          "1": 36
+        }
+      },
+      "seal": {
+        "n_senses": 4,
+        "classes": {
+          "0": "seal_pinniped",
+          "1": "seal_seal_(musician)",
+          "2": "seal_seal_(emblem)",
+          "3": "seal_seal_(mechanical)"
+        },
+        "split_counts": {
+          "train": 875,
+          "test": 363
+        },
+        "sense_counts": {
+          "0": 436,
+          "1": 373,
+          "2": 379,
+          "3": 50
+        }
+      },
+      "spring": {
+        "n_senses": 3,
+        "classes": {
+          "0": "spring_spring_(hydrology)",
+          "1": "spring_spring_(season)",
+          "2": "spring_spring_(device)"
+        },
+        "split_counts": {
+          "train": 1064,
+          "test": 457
+        },
+        "sense_counts": {
+          "0": 752,
+          "1": 537,
+          "2": 232
+        }
+      },
+      "square": {
+        "n_senses": 4,
+        "classes": {
+          "0": "square_square",
+          "1": "square_square_(company)",
+          "2": "square_town_square",
+          "3": "square_square_number"
+        },
+        "split_counts": {
+          "train": 508,
+          "test": 207
+        },
+        "sense_counts": {
+          "0": 367,
+          "1": 229,
+          "2": 85,
+          "3": 34
+        }
+      },
+      "trunk": {
+        "n_senses": 3,
+        "classes": {
+          "0": "trunk_trunk_(botany)",
+          "1": "trunk_trunk_(automobile)",
+          "2": "trunk_trunk_(anatomy)"
+        },
+        "split_counts": {
+          "train": 164,
+          "test": 77
+        },
+        "sense_counts": {
+          "0": 140,
+          "1": 52,
+          "2": 49
+        }
+      },
+      "yard": {
+        "n_senses": 2,
+        "classes": {
+          "0": "yard_yard",
+          "1": "yard_yard_(sailing)"
+        },
+        "split_counts": {
+          "train": 144,
+          "test": 72
+        },
+        "sense_counts": {
+          "0": 182,
+          "1": 34
+        }
+      }
+    }
+  },
+  "conll2003": {
+    "train": {
+      "sentences": 14041,
+      "tokens": 203621,
+      "fields": [
+        "tokens",
+        "labels"
+      ]
+    },
+    "validation": {
+      "sentences": 3250,
+      "tokens": 51362,
+      "fields": [
+        "tokens",
+        "labels"
+      ]
+    },
+    "test": {
+      "sentences": 3453,
+      "tokens": 46435,
+      "fields": [
+        "tokens",
+        "labels"
+      ]
+    }
+  },
+  "nrb": {
+    "present": true,
+    "path": "/home/simonelusetti/lion/data/assets/nrb.conll",
+    "sentences": 5257,
+    "tokens": 119146,
+    "annotated_entity_tags": {
+      "B-ORG": 930,
+      "B-LOC": 2634,
+      "B-PER": 1693
+    },
+    "fields": [
+      "token",
+      "bio_tag (single target entity annotated per sentence)"
+    ]
+  },
+  "wts": {
+    "present": true,
+    "path": "/home/simonelusetti/lion/data/assets/wts.conll",
+    "sentences": 5192,
+    "tokens": 132480,
+    "annotated_entity_tags": {
+      "B-PER": 3815,
+      "B-ORG": 442,
+      "B-LOC": 935
+    },
+    "fields": [
+      "token",
+      "bio_tag (single target entity annotated per sentence)"
+    ]
+  },
+  "gpu_throughput": {
+    "batch_size": 512,
+    "seq_len": 48,
+    "seq_per_sec": 3475.233642484025,
+    "reference_marginal_expansion_seq_per_sec": 5400.0,
+    "note": "BERT fp16 + support-sliced MLM head (6000 tokens)"
+  },
+  "elapsed_seconds": 5.6490749614313245
+}

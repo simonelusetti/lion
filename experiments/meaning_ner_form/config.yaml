@@ -1,0 +1,49 @@
+seed: 20261209
+
+encoder:
+  family: bert
+  name: bert-base-cased
+  ner_max_length: 256
+
+runtime:
+  device: cuda:0
+  amp: fp16
+  tf32: false
+  threads: 8
+  batch_size: 512
+
+paths:
+  source_run: results/forge/xps/2f4377de/dd6db924
+  semcor_partB_json: experiments/semcor_factorial/partB_ner.json
+  assets_dir: data/assets
+  results_dir: results/meaning_ner_form
+  report_dir: experiments/meaning_ner_form
+
+exp4:
+  k_candidates: 8
+  min_q: 0.005
+  max_far_slots: 6
+  default_c: 4
+  m_clusters: 3
+  pilot_sents: 30
+  budget_hours: 5.5
+  checkpoint_minutes: 15.0
+  diag_tokens: 5000
+  hidden: 256
+  dropout: 0.1
+  lr: 1.0e-3
+  weight_decay: 1.0e-2
+  clip: 1.0
+  batch_tokens: 512
+  eval_batch_tokens: 4096
+  epochs: 30
+  seeds: [0, 1, 2]
+  log_every_steps: 50
+  n_bootstrap: 2000
+
+forge:
+  store: results/forge
+  verbose: false
+  tags: [meaning_ner_form]
+  on_finish: null
+  exclude: [forge.*, paths.*]

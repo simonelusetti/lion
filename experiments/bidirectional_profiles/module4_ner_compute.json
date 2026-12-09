@@ -1,0 +1,210 @@
+{
+  "K_used": 32,
+  "ridge_grid": [
+    0.0001,
+    0.01,
+    1.0
+  ],
+  "label_names": [
+    "O",
+    "B-PER",
+    "I-PER",
+    "B-ORG",
+    "I-ORG",
+    "B-LOC",
+    "I-LOC",
+    "B-MISC",
+    "I-MISC"
+  ],
+  "truncation_counts": {
+    "conll_train": 0,
+    "conll_dev": 0,
+    "conll_test": 0,
+    "nrb": 0,
+    "wts": 0
+  },
+  "pilot_info": {
+    "pilot_sents": 140,
+    "pilot_toks": 2444,
+    "pilot_sec": 13.548184563405812,
+    "tok_per_sec": 180.3931728684404,
+    "projected_all_min": 51.09616873761732,
+    "allowance_min": 150.0,
+    "reduction": "none"
+  },
+  "solver": "exact_fp32_batched_gpu_fisher_ridge",
+  "splits": {
+    "conll_dev": {
+      "split": "conll_dev",
+      "sentences": 3250,
+      "tokens": 51362,
+      "K_used": 32,
+      "solver": "exact_fp32_batched_gpu_fisher_ridge",
+      "multi_wp_skip_frac": 0.1602157236867723,
+      "qmass_mean": 0.9117290841863351,
+      "fisher_r2": {
+        "0.0001": {
+          "change_N_median": 0.9903479218482971,
+          "change_N_mean": 0.9774894118309021,
+          "total_N_median": 0.9994157552719116,
+          "total_N_mean": 0.9977138638496399,
+          "change_F_median": 0.9918733835220337
+        },
+        "0.01": {
+          "change_N_median": 0.8296163082122803,
+          "change_N_mean": 0.778695821762085,
+          "total_N_median": 0.9907415509223938,
+          "total_N_mean": 0.962832510471344,
+          "change_F_median": 0.843161940574646
+        },
+        "1.0": {
+          "change_N_median": 0.110725998878479,
+          "change_N_mean": 0.1316019594669342,
+          "total_N_median": 0.9471462368965149,
+          "total_N_mean": 0.7887086868286133,
+          "change_F_median": 0.11656713485717773
+        }
+      },
+      "elapsed_seconds": 227.39928091224283,
+      "artefact_path": "/mnt/storage/simonelusetti/lion/forge/xps/1125b87c/87877727/module4_ner/conll_dev.pt"
+    },
+    "conll_test": {
+      "split": "conll_test",
+      "sentences": 3453,
+      "tokens": 46435,
+      "K_used": 32,
+      "solver": "exact_fp32_batched_gpu_fisher_ridge",
+      "multi_wp_skip_frac": 0.17846452029718962,
+      "qmass_mean": 0.8977628153361883,
+      "fisher_r2": {
+        "0.0001": {
+          "change_N_median": 0.990584671497345,
+          "change_N_mean": 0.9779351353645325,
+          "total_N_median": 0.9993272423744202,
+          "total_N_mean": 0.9975385069847107,
+          "change_F_median": 0.9919921159744263
+        },
+        "0.01": {
+          "change_N_median": 0.828425407409668,
+          "change_N_mean": 0.7780959606170654,
+          "total_N_median": 0.989067792892456,
+          "total_N_mean": 0.9566171169281006,
+          "change_F_median": 0.8414926528930664
+        },
+        "1.0": {
+          "change_N_median": 0.10740584135055542,
+          "change_N_mean": 0.12904976308345795,
+          "total_N_median": 0.9380152821540833,
+          "total_N_mean": 0.7606989145278931,
+          "change_F_median": 0.11210429668426514
+        }
+      },
+      "elapsed_seconds": 191.99340192135423,
+      "artefact_path": "/mnt/storage/simonelusetti/lion/forge/xps/1125b87c/87877727/module4_ner/conll_test.pt"
+    },
+    "nrb": {
+      "split": "nrb",
+      "sentences": 5257,
+      "tokens": 119146,
+      "K_used": 32,
+      "solver": "exact_fp32_batched_gpu_fisher_ridge",
+      "multi_wp_skip_frac": 0.09547949574471656,
+      "qmass_mean": 0.9399824106361006,
+      "fisher_r2": {
+        "0.0001": {
+          "change_N_median": 0.9893930554389954,
+          "change_N_mean": 0.973649263381958,
+          "total_N_median": 0.9997191429138184,
+          "total_N_mean": 0.9986133575439453,
+          "change_F_median": 0.9911232590675354
+        },
+        "0.01": {
+          "change_N_median": 0.8200973272323608,
+          "change_N_mean": 0.7645805478096008,
+          "total_N_median": 0.9958778619766235,
+          "total_N_mean": 0.9769330620765686,
+          "change_F_median": 0.8331685066223145
+        },
+        "1.0": {
+          "change_N_median": 0.10597750544548035,
+          "change_N_mean": 0.12731808423995972,
+          "total_N_median": 0.9785823822021484,
+          "total_N_mean": 0.8727723360061646,
+          "change_F_median": 0.11206245422363281
+        }
+      },
+      "elapsed_seconds": 551.1093147033826,
+      "artefact_path": "/mnt/storage/simonelusetti/lion/forge/xps/1125b87c/87877727/module4_ner/nrb.pt"
+    },
+    "wts": {
+      "split": "wts",
+      "sentences": 5192,
+      "tokens": 132480,
+      "K_used": 32,
+      "solver": "exact_fp32_batched_gpu_fisher_ridge",
+      "multi_wp_skip_frac": 0.08220863526570048,
+      "qmass_mean": 0.9388563732054663,
+      "fisher_r2": {
+        "0.0001": {
+          "change_N_median": 0.9897456765174866,
+          "change_N_mean": 0.976078450679779,
+          "total_N_median": 0.999631941318512,
+          "total_N_mean": 0.9984318614006042,
+          "change_F_median": 0.9914011359214783
+        },
+        "0.01": {
+          "change_N_median": 0.8239763975143433,
+          "change_N_mean": 0.7716135382652283,
+          "total_N_median": 0.9944738745689392,
+          "total_N_mean": 0.9753410220146179,
+          "change_F_median": 0.8379090428352356
+        },
+        "1.0": {
+          "change_N_median": 0.10884028673171997,
+          "change_N_mean": 0.13022279739379883,
+          "total_N_median": 0.9701371788978577,
+          "total_N_mean": 0.8593560457229614,
+          "change_F_median": 0.11446088552474976
+        }
+      },
+      "elapsed_seconds": 2175.8480016151443,
+      "artefact_path": "/mnt/storage/simonelusetti/lion/forge/xps/1125b87c/87877727/module4_ner/wts.pt"
+    },
+    "conll_train": {
+      "split": "conll_train",
+      "sentences": 14041,
+      "tokens": 203621,
+      "K_used": 32,
+      "solver": "exact_fp32_batched_gpu_fisher_ridge",
+      "multi_wp_skip_frac": 0.16844529788184912,
+      "qmass_mean": 0.9089311335159279,
+      "fisher_r2": {
+        "0.0001": {
+          "change_N_median": 0.9903017282485962,
+          "change_N_mean": 0.9772447943687439,
+          "total_N_median": 0.9993762373924255,
+          "total_N_mean": 0.997577428817749,
+          "change_F_median": 0.9918147921562195
+        },
+        "0.01": {
+          "change_N_median": 0.8289492130279541,
+          "change_N_mean": 0.7771133780479431,
+          "total_N_median": 0.9901695251464844,
+          "total_N_mean": 0.9599871039390564,
+          "change_F_median": 0.8420856595039368
+        },
+        "1.0": {
+          "change_N_median": 0.11011826992034912,
+          "change_N_mean": 0.13112275302410126,
+          "total_N_median": 0.9443526268005371,
+          "total_N_mean": 0.7748928070068359,
+          "change_F_median": 0.11584734916687012
+        }
+      },
+      "elapsed_seconds": 852.6542378803715,
+      "artefact_path": "/mnt/storage/simonelusetti/lion/forge/xps/1125b87c/87877727/module4_ner/conll_train.pt"
+    }
+  },
+  "split_dir": "/mnt/storage/simonelusetti/lion/forge/xps/1125b87c/87877727/module4_ner",
+  "elapsed_seconds": 4070.429348418489
+}

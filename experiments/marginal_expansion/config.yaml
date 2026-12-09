@@ -1,0 +1,42 @@
+seed: 20261208
+
+encoder:
+  family: bert
+  name: bert-base-cased
+  max_length: 128
+
+runtime:
+  device: cuda:0
+  amp: fp16
+  tf32: false
+  threads: 8
+  batch_size: 512
+
+paths:
+  source_run: results/forge/xps/2f4377de/dd6db924
+  nltk_data: data/nltk_data
+  results_dir: results/marginal_expansion
+  report_dir: experiments/marginal_expansion
+
+marginal:
+  min_words: 15
+  max_words: 40
+  max_wordpieces: 128
+  max_corpus_sentences: 250000
+  n_focals: 1000
+  lags: [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]
+  single_k: 64
+  m1_focals: 200
+  m1_k_grid: [16, 32, 64, 128]
+  m2_focals: 200
+  m2_triple_k: 8
+  m3_focals: 300
+  m3_pair_k: 16
+  m4_focals: 200
+
+forge:
+  store: results/forge
+  verbose: false
+  tags: [marginal_expansion]
+  on_finish: null
+  exclude: [forge.*, paths.*]

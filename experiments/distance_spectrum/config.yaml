@@ -1,0 +1,54 @@
+seed: 20261208
+
+encoder:
+  family: bert
+  name: bert-base-cased
+  max_length: 128
+
+runtime:
+  device: cuda:0
+  devices: null
+  parallel: false
+  amp: null
+  tf32: false
+  threads: 8
+  workers: 0
+  batch_size: 128
+  proposal_batch_size: 128
+  response_batch_size: 128
+  attention_budget: 2097152
+
+paths:
+  assets: data/assets
+  nltk_data: data/nltk_data
+  results_dir: results/distance_spectrum
+  report_dir: experiments/distance_spectrum
+
+distance_spectrum:
+  lags: [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]
+  min_words: 15
+  max_words: 60
+  max_wordpieces: 128
+  types_per_stratum: 40
+  min_occ_per_type: 300
+  fallback_min_occ: 150
+  max_occ_per_type: 400
+  max_corpus_sentences: 250000
+  proposal_top_k: 50
+  samples_per_edit: 4
+  support_size: 512
+  num_folds: 20
+  off_manifold_occurrences: 2000
+  superposition_occurrences: 5000
+  superposition_pairs: [[-1, 1], [1, 2], [-2, 3], [1, 4]]
+  g5_top_k_directions: 20
+  g5_shuffle_replicates: 5
+  time_budget_hours: 3.0
+  cleanup_deltas: true
+
+forge:
+  store: results/forge
+  verbose: false
+  tags: [distance_spectrum]
+  on_finish: null
+  exclude: [forge.*, paths.*]

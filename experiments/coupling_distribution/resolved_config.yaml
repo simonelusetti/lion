@@ -1,0 +1,58 @@
+seed: 20261208
+runtime:
+  device: cpu
+  threads: 16
+  workers: 16
+paths:
+  input_run: results/forge/xps/2f4377de/dd6db924
+  results_dir: results/coupling_distribution
+  report_dir: experiments/coupling_distribution
+coupling:
+  max_corpus_sentences: 250000
+  min_words: 15
+  max_words: 60
+  max_wordpieces: 128
+  bootstrap_resamples: 1000
+  cv_folds: 5
+  quantiles:
+  - 0.05
+  - 0.1
+  - 0.15
+  - 0.2
+  - 0.25
+  - 0.3
+  - 0.4
+  - 0.5
+  - 0.6
+  - 0.7
+  - 0.75
+  - 0.8
+  - 0.85
+  - 0.9
+  - 0.92
+  - 0.94
+  - 0.95
+  - 0.96
+  - 0.97
+  - 0.98
+  - 0.985
+  - 0.99
+  - 0.993
+  - 0.995
+  - 0.997
+  - 0.998
+  - 0.999
+  em_hist_bins: 1000
+  em_max_iter: 200
+  em_boot_iter: 40
+  em_tol: 1.0e-07
+  shuffle_reps: 20
+forge:
+  store: /home/simonelusetti/lion/results/forge
+  verbose: false
+  tags:
+  - coupling_distribution
+  on_finish: null
+  exclude:
+  - forge.*
+  - paths.*

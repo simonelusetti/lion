@@ -1,0 +1,962 @@
+[
+  {
+    "word": "the",
+    "token_id": 1103,
+    "stratum": "function",
+    "corpus_eligible_count": 212965,
+    "type_id": 0,
+    "used_count": 400
+  },
+  {
+    "word": "and",
+    "token_id": 1105,
+    "stratum": "function",
+    "corpus_eligible_count": 109148,
+    "type_id": 1,
+    "used_count": 400
+  },
+  {
+    "word": "of",
+    "token_id": 1104,
+    "stratum": "function",
+    "corpus_eligible_count": 102962,
+    "type_id": 2,
+    "used_count": 400
+  },
+  {
+    "word": "to",
+    "token_id": 1106,
+    "stratum": "function",
+    "corpus_eligible_count": 78666,
+    "type_id": 3,
+    "used_count": 400
+  },
+  {
+    "word": "in",
+    "token_id": 1107,
+    "stratum": "function",
+    "corpus_eligible_count": 71608,
+    "type_id": 4,
+    "used_count": 400
+  },
+  {
+    "word": "a",
+    "token_id": 170,
+    "stratum": "function",
+    "corpus_eligible_count": 68816,
+    "type_id": 5,
+    "used_count": 400
+  },
+  {
+    "word": "was",
+    "token_id": 1108,
+    "stratum": "function",
+    "corpus_eligible_count": 35503,
+    "type_id": 6,
+    "used_count": 400
+  },
+  {
+    "word": "as",
+    "token_id": 1112,
+    "stratum": "function",
+    "corpus_eligible_count": 29823,
+    "type_id": 7,
+    "used_count": 400
+  },
+  {
+    "word": "that",
+    "token_id": 1115,
+    "stratum": "function",
+    "corpus_eligible_count": 29741,
+    "type_id": 8,
+    "used_count": 400
+  },
+  {
+    "word": "with",
+    "token_id": 1114,
+    "stratum": "function",
+    "corpus_eligible_count": 26766,
+    "type_id": 9,
+    "used_count": 400
+  },
+  {
+    "word": "for",
+    "token_id": 1111,
+    "stratum": "function",
+    "corpus_eligible_count": 25621,
+    "type_id": 10,
+    "used_count": 400
+  },
+  {
+    "word": "on",
+    "token_id": 1113,
+    "stratum": "function",
+    "corpus_eligible_count": 24955,
+    "type_id": 11,
+    "used_count": 400
+  },
+  {
+    "word": "by",
+    "token_id": 1118,
+    "stratum": "function",
+    "corpus_eligible_count": 23628,
+    "type_id": 12,
+    "used_count": 400
+  },
+  {
+    "word": "at",
+    "token_id": 1120,
+    "stratum": "function",
+    "corpus_eligible_count": 16679,
+    "type_id": 13,
+    "used_count": 400
+  },
+  {
+    "word": "from",
+    "token_id": 1121,
+    "stratum": "function",
+    "corpus_eligible_count": 16528,
+    "type_id": 14,
+    "used_count": 400
+  },
+  {
+    "word": "is",
+    "token_id": 1110,
+    "stratum": "function",
+    "corpus_eligible_count": 16321,
+    "type_id": 15,
+    "used_count": 400
+  },
+  {
+    "word": "his",
+    "token_id": 1117,
+    "stratum": "function",
+    "corpus_eligible_count": 15391,
+    "type_id": 16,
+    "used_count": 400
+  },
+  {
+    "word": "which",
+    "token_id": 1134,
+    "stratum": "function",
+    "corpus_eligible_count": 14664,
+    "type_id": 17,
+    "used_count": 400
+  },
+  {
+    "word": "it",
+    "token_id": 1122,
+    "stratum": "function",
+    "corpus_eligible_count": 13528,
+    "type_id": 18,
+    "used_count": 400
+  },
+  {
+    "word": "he",
+    "token_id": 1119,
+    "stratum": "function",
+    "corpus_eligible_count": 13472,
+    "type_id": 19,
+    "used_count": 400
+  },
+  {
+    "word": "were",
+    "token_id": 1127,
+    "stratum": "function",
+    "corpus_eligible_count": 12483,
+    "type_id": 20,
+    "used_count": 400
+  },
+  {
+    "word": "an",
+    "token_id": 1126,
+    "stratum": "function",
+    "corpus_eligible_count": 12362,
+    "type_id": 21,
+    "used_count": 400
+  },
+  {
+    "word": "had",
+    "token_id": 1125,
+    "stratum": "function",
+    "corpus_eligible_count": 11331,
+    "type_id": 22,
+    "used_count": 400
+  },
+  {
+    "word": "but",
+    "token_id": 1133,
+    "stratum": "function",
+    "corpus_eligible_count": 11292,
+    "type_id": 23,
+    "used_count": 400
+  },
+  {
+    "word": "be",
+    "token_id": 1129,
+    "stratum": "function",
+    "corpus_eligible_count": 9707,
+    "type_id": 24,
+    "used_count": 400
+  },
+  {
+    "word": "who",
+    "token_id": 1150,
+    "stratum": "function",
+    "corpus_eligible_count": 7575,
+    "type_id": 25,
+    "used_count": 400
+  },
+  {
+    "word": "not",
+    "token_id": 1136,
+    "stratum": "function",
+    "corpus_eligible_count": 7388,
+    "type_id": 26,
+    "used_count": 400
+  },
+  {
+    "word": "their",
+    "token_id": 1147,
+    "stratum": "function",
+    "corpus_eligible_count": 6989,
+    "type_id": 27,
+    "used_count": 400
+  },
+  {
+    "word": "or",
+    "token_id": 1137,
+    "stratum": "function",
+    "corpus_eligible_count": 6751,
+    "type_id": 28,
+    "used_count": 400
+  },
+  {
+    "word": "are",
+    "token_id": 1132,
+    "stratum": "function",
+    "corpus_eligible_count": 6611,
+    "type_id": 29,
+    "used_count": 400
+  },
+  {
+    "word": "its",
+    "token_id": 1157,
+    "stratum": "function",
+    "corpus_eligible_count": 6539,
+    "type_id": 30,
+    "used_count": 400
+  },
+  {
+    "word": "have",
+    "token_id": 1138,
+    "stratum": "function",
+    "corpus_eligible_count": 6185,
+    "type_id": 31,
+    "used_count": 400
+  },
+  {
+    "word": "they",
+    "token_id": 1152,
+    "stratum": "function",
+    "corpus_eligible_count": 6071,
+    "type_id": 32,
+    "used_count": 400
+  },
+  {
+    "word": "her",
+    "token_id": 1123,
+    "stratum": "function",
+    "corpus_eligible_count": 6026,
+    "type_id": 33,
+    "used_count": 400
+  },
+  {
+    "word": "been",
+    "token_id": 1151,
+    "stratum": "function",
+    "corpus_eligible_count": 5849,
+    "type_id": 34,
+    "used_count": 400
+  },
+  {
+    "word": "would",
+    "token_id": 1156,
+    "stratum": "function",
+    "corpus_eligible_count": 5388,
+    "type_id": 35,
+    "used_count": 400
+  },
+  {
+    "word": "after",
+    "token_id": 1170,
+    "stratum": "function",
+    "corpus_eligible_count": 5119,
+    "type_id": 36,
+    "used_count": 400
+  },
+  {
+    "word": "when",
+    "token_id": 1165,
+    "stratum": "function",
+    "corpus_eligible_count": 4873,
+    "type_id": 37,
+    "used_count": 400
+  },
+  {
+    "word": "has",
+    "token_id": 1144,
+    "stratum": "function",
+    "corpus_eligible_count": 4780,
+    "type_id": 38,
+    "used_count": 400
+  },
+  {
+    "word": "into",
+    "token_id": 1154,
+    "stratum": "function",
+    "corpus_eligible_count": 4646,
+    "type_id": 39,
+    "used_count": 400
+  },
+  {
+    "word": "one",
+    "token_id": 1141,
+    "stratum": "content",
+    "corpus_eligible_count": 6905,
+    "type_id": 40,
+    "used_count": 400
+  },
+  {
+    "word": "first",
+    "token_id": 1148,
+    "stratum": "content",
+    "corpus_eligible_count": 6473,
+    "type_id": 41,
+    "used_count": 400
+  },
+  {
+    "word": "two",
+    "token_id": 1160,
+    "stratum": "content",
+    "corpus_eligible_count": 5572,
+    "type_id": 42,
+    "used_count": 400
+  },
+  {
+    "word": "time",
+    "token_id": 1159,
+    "stratum": "content",
+    "corpus_eligible_count": 4038,
+    "type_id": 43,
+    "used_count": 400
+  },
+  {
+    "word": "game",
+    "token_id": 1342,
+    "stratum": "content",
+    "corpus_eligible_count": 3442,
+    "type_id": 44,
+    "used_count": 400
+  },
+  {
+    "word": "three",
+    "token_id": 1210,
+    "stratum": "content",
+    "corpus_eligible_count": 3186,
+    "type_id": 45,
+    "used_count": 400
+  },
+  {
+    "word": "including",
+    "token_id": 1259,
+    "stratum": "content",
+    "corpus_eligible_count": 3155,
+    "type_id": 46,
+    "used_count": 400
+  },
+  {
+    "word": "new",
+    "token_id": 1207,
+    "stratum": "content",
+    "corpus_eligible_count": 2933,
+    "type_id": 47,
+    "used_count": 400
+  },
+  {
+    "word": "made",
+    "token_id": 1189,
+    "stratum": "content",
+    "corpus_eligible_count": 2823,
+    "type_id": 48,
+    "used_count": 400
+  },
+  {
+    "word": "used",
+    "token_id": 1215,
+    "stratum": "content",
+    "corpus_eligible_count": 2723,
+    "type_id": 49,
+    "used_count": 400
+  },
+  {
+    "word": "number",
+    "token_id": 1295,
+    "stratum": "content",
+    "corpus_eligible_count": 2562,
+    "type_id": 50,
+    "used_count": 400
+  },
+  {
+    "word": "later",
+    "token_id": 1224,
+    "stratum": "content",
+    "corpus_eligible_count": 2402,
+    "type_id": 51,
+    "used_count": 400
+  },
+  {
+    "word": "season",
+    "token_id": 1265,
+    "stratum": "content",
+    "corpus_eligible_count": 2395,
+    "type_id": 52,
+    "used_count": 400
+  },
+  {
+    "word": "part",
+    "token_id": 1226,
+    "stratum": "content",
+    "corpus_eligible_count": 2370,
+    "type_id": 53,
+    "used_count": 400
+  },
+  {
+    "word": "second",
+    "token_id": 1248,
+    "stratum": "content",
+    "corpus_eligible_count": 2272,
+    "type_id": 54,
+    "used_count": 400
+  },
+  {
+    "word": "album",
+    "token_id": 1312,
+    "stratum": "content",
+    "corpus_eligible_count": 2257,
+    "type_id": 55,
+    "used_count": 400
+  },
+  {
+    "word": "series",
+    "token_id": 1326,
+    "stratum": "content",
+    "corpus_eligible_count": 2238,
+    "type_id": 56,
+    "used_count": 400
+  },
+  {
+    "word": "year",
+    "token_id": 1214,
+    "stratum": "content",
+    "corpus_eligible_count": 2221,
+    "type_id": 57,
+    "used_count": 400
+  },
+  {
+    "word": "became",
+    "token_id": 1245,
+    "stratum": "content",
+    "corpus_eligible_count": 2196,
+    "type_id": 58,
+    "used_count": 400
+  },
+  {
+    "word": "song",
+    "token_id": 1461,
+    "stratum": "content",
+    "corpus_eligible_count": 2136,
+    "type_id": 59,
+    "used_count": 400
+  },
+  {
+    "word": "known",
+    "token_id": 1227,
+    "stratum": "content",
+    "corpus_eligible_count": 2113,
+    "type_id": 60,
+    "used_count": 400
+  },
+  {
+    "word": "years",
+    "token_id": 1201,
+    "stratum": "content",
+    "corpus_eligible_count": 2061,
+    "type_id": 61,
+    "used_count": 400
+  },
+  {
+    "word": "four",
+    "token_id": 1300,
+    "stratum": "content",
+    "corpus_eligible_count": 2011,
+    "type_id": 62,
+    "used_count": 400
+  },
+  {
+    "word": "team",
+    "token_id": 1264,
+    "stratum": "content",
+    "corpus_eligible_count": 1945,
+    "type_id": 63,
+    "used_count": 400
+  },
+  {
+    "word": "called",
+    "token_id": 1270,
+    "stratum": "content",
+    "corpus_eligible_count": 1918,
+    "type_id": 64,
+    "used_count": 400
+  },
+  {
+    "word": "film",
+    "token_id": 1273,
+    "stratum": "content",
+    "corpus_eligible_count": 1844,
+    "type_id": 65,
+    "used_count": 400
+  },
+  {
+    "word": "million",
+    "token_id": 1550,
+    "stratum": "content",
+    "corpus_eligible_count": 1782,
+    "type_id": 66,
+    "used_count": 400
+  },
+  {
+    "word": "use",
+    "token_id": 1329,
+    "stratum": "content",
+    "corpus_eligible_count": 1758,
+    "type_id": 67,
+    "used_count": 400
+  },
+  {
+    "word": "said",
+    "token_id": 1163,
+    "stratum": "content",
+    "corpus_eligible_count": 1746,
+    "type_id": 68,
+    "used_count": 400
+  },
+  {
+    "word": "like",
+    "token_id": 1176,
+    "stratum": "content",
+    "corpus_eligible_count": 1745,
+    "type_id": 69,
+    "used_count": 400
+  },
+  {
+    "word": "episode",
+    "token_id": 2004,
+    "stratum": "content",
+    "corpus_eligible_count": 1739,
+    "type_id": 70,
+    "used_count": 400
+  },
+  {
+    "word": "due",
+    "token_id": 1496,
+    "stratum": "content",
+    "corpus_eligible_count": 1702,
+    "type_id": 71,
+    "used_count": 400
+  },
+  {
+    "word": "found",
+    "token_id": 1276,
+    "stratum": "content",
+    "corpus_eligible_count": 1693,
+    "type_id": 72,
+    "used_count": 400
+  },
+  {
+    "word": "work",
+    "token_id": 1250,
+    "stratum": "content",
+    "corpus_eligible_count": 1676,
+    "type_id": 73,
+    "used_count": 400
+  },
+  {
+    "word": "began",
+    "token_id": 1310,
+    "stratum": "content",
+    "corpus_eligible_count": 1664,
+    "type_id": 74,
+    "used_count": 400
+  },
+  {
+    "word": "long",
+    "token_id": 1263,
+    "stratum": "content",
+    "corpus_eligible_count": 1662,
+    "type_id": 75,
+    "used_count": 400
+  },
+  {
+    "word": "people",
+    "token_id": 1234,
+    "stratum": "content",
+    "corpus_eligible_count": 1652,
+    "type_id": 76,
+    "used_count": 400
+  },
+  {
+    "word": "released",
+    "token_id": 1308,
+    "stratum": "content",
+    "corpus_eligible_count": 1619,
+    "type_id": 77,
+    "used_count": 400
+  },
+  {
+    "word": "back",
+    "token_id": 1171,
+    "stratum": "content",
+    "corpus_eligible_count": 1552,
+    "type_id": 78,
+    "used_count": 400
+  },
+  {
+    "word": "five",
+    "token_id": 1421,
+    "stratum": "content",
+    "corpus_eligible_count": 1549,
+    "type_id": 79,
+    "used_count": 400
+  },
+  {
+    "word": "United",
+    "token_id": 1244,
+    "stratum": "proper",
+    "corpus_eligible_count": 2341,
+    "type_id": 80,
+    "used_count": 400
+  },
+  {
+    "word": "New",
+    "token_id": 1203,
+    "stratum": "proper",
+    "corpus_eligible_count": 2189,
+    "type_id": 81,
+    "used_count": 400
+  },
+  {
+    "word": "American",
+    "token_id": 1237,
+    "stratum": "proper",
+    "corpus_eligible_count": 1940,
+    "type_id": 82,
+    "used_count": 400
+  },
+  {
+    "word": "British",
+    "token_id": 1418,
+    "stratum": "proper",
+    "corpus_eligible_count": 1819,
+    "type_id": 83,
+    "used_count": 400
+  },
+  {
+    "word": "States",
+    "token_id": 1311,
+    "stratum": "proper",
+    "corpus_eligible_count": 1698,
+    "type_id": 84,
+    "used_count": 400
+  },
+  {
+    "word": "World",
+    "token_id": 1291,
+    "stratum": "proper",
+    "corpus_eligible_count": 1422,
+    "type_id": 85,
+    "used_count": 400
+  },
+  {
+    "word": "John",
+    "token_id": 1287,
+    "stratum": "proper",
+    "corpus_eligible_count": 1170,
+    "type_id": 86,
+    "used_count": 400
+  },
+  {
+    "word": "York",
+    "token_id": 1365,
+    "stratum": "proper",
+    "corpus_eligible_count": 1150,
+    "type_id": 87,
+    "used_count": 400
+  },
+  {
+    "word": "War",
+    "token_id": 1414,
+    "stratum": "proper",
+    "corpus_eligible_count": 1150,
+    "type_id": 88,
+    "used_count": 400
+  },
+  {
+    "word": "South",
+    "token_id": 1375,
+    "stratum": "proper",
+    "corpus_eligible_count": 1138,
+    "type_id": 89,
+    "used_count": 400
+  },
+  {
+    "word": "North",
+    "token_id": 1456,
+    "stratum": "proper",
+    "corpus_eligible_count": 1110,
+    "type_id": 90,
+    "used_count": 400
+  },
+  {
+    "word": "September",
+    "token_id": 1347,
+    "stratum": "proper",
+    "corpus_eligible_count": 1101,
+    "type_id": 91,
+    "used_count": 400
+  },
+  {
+    "word": "August",
+    "token_id": 1360,
+    "stratum": "proper",
+    "corpus_eligible_count": 1088,
+    "type_id": 92,
+    "used_count": 400
+  },
+  {
+    "word": "French",
+    "token_id": 1497,
+    "stratum": "proper",
+    "corpus_eligible_count": 1060,
+    "type_id": 93,
+    "used_count": 400
+  },
+  {
+    "word": "National",
+    "token_id": 1305,
+    "stratum": "proper",
+    "corpus_eligible_count": 1007,
+    "type_id": 94,
+    "used_count": 400
+  },
+  {
+    "word": "City",
+    "token_id": 1392,
+    "stratum": "proper",
+    "corpus_eligible_count": 1006,
+    "type_id": 95,
+    "used_count": 400
+  },
+  {
+    "word": "October",
+    "token_id": 1357,
+    "stratum": "proper",
+    "corpus_eligible_count": 965,
+    "type_id": 96,
+    "used_count": 400
+  },
+  {
+    "word": "England",
+    "token_id": 1652,
+    "stratum": "proper",
+    "corpus_eligible_count": 964,
+    "type_id": 97,
+    "used_count": 400
+  },
+  {
+    "word": "June",
+    "token_id": 1340,
+    "stratum": "proper",
+    "corpus_eligible_count": 956,
+    "type_id": 98,
+    "used_count": 400
+  },
+  {
+    "word": "July",
+    "token_id": 1351,
+    "stratum": "proper",
+    "corpus_eligible_count": 934,
+    "type_id": 99,
+    "used_count": 400
+  },
+  {
+    "word": "November",
+    "token_id": 1379,
+    "stratum": "proper",
+    "corpus_eligible_count": 918,
+    "type_id": 100,
+    "used_count": 400
+  },
+  {
+    "word": "April",
+    "token_id": 1364,
+    "stratum": "proper",
+    "corpus_eligible_count": 917,
+    "type_id": 101,
+    "used_count": 400
+  },
+  {
+    "word": "German",
+    "token_id": 1528,
+    "stratum": "proper",
+    "corpus_eligible_count": 916,
+    "type_id": 102,
+    "used_count": 400
+  },
+  {
+    "word": "River",
+    "token_id": 1595,
+    "stratum": "proper",
+    "corpus_eligible_count": 896,
+    "type_id": 103,
+    "used_count": 400
+  },
+  {
+    "word": "March",
+    "token_id": 1345,
+    "stratum": "proper",
+    "corpus_eligible_count": 873,
+    "type_id": 104,
+    "used_count": 400
+  },
+  {
+    "word": "English",
+    "token_id": 1483,
+    "stratum": "proper",
+    "corpus_eligible_count": 868,
+    "type_id": 105,
+    "used_count": 400
+  },
+  {
+    "word": "West",
+    "token_id": 1537,
+    "stratum": "proper",
+    "corpus_eligible_count": 854,
+    "type_id": 106,
+    "used_count": 400
+  },
+  {
+    "word": "London",
+    "token_id": 1498,
+    "stratum": "proper",
+    "corpus_eligible_count": 844,
+    "type_id": 107,
+    "used_count": 400
+  },
+  {
+    "word": "December",
+    "token_id": 1382,
+    "stratum": "proper",
+    "corpus_eligible_count": 823,
+    "type_id": 108,
+    "used_count": 400
+  },
+  {
+    "word": "January",
+    "token_id": 1356,
+    "stratum": "proper",
+    "corpus_eligible_count": 818,
+    "type_id": 109,
+    "used_count": 400
+  },
+  {
+    "word": "University",
+    "token_id": 1239,
+    "stratum": "proper",
+    "corpus_eligible_count": 793,
+    "type_id": 110,
+    "used_count": 400
+  },
+  {
+    "word": "General",
+    "token_id": 1615,
+    "stratum": "proper",
+    "corpus_eligible_count": 776,
+    "type_id": 111,
+    "used_count": 400
+  },
+  {
+    "word": "Army",
+    "token_id": 1740,
+    "stratum": "proper",
+    "corpus_eligible_count": 739,
+    "type_id": 112,
+    "used_count": 400
+  },
+  {
+    "word": "League",
+    "token_id": 1453,
+    "stratum": "proper",
+    "corpus_eligible_count": 735,
+    "type_id": 113,
+    "used_count": 400
+  },
+  {
+    "word": "America",
+    "token_id": 1738,
+    "stratum": "proper",
+    "corpus_eligible_count": 723,
+    "type_id": 114,
+    "used_count": 400
+  },
+  {
+    "word": "Division",
+    "token_id": 1784,
+    "stratum": "proper",
+    "corpus_eligible_count": 719,
+    "type_id": 115,
+    "used_count": 400
+  },
+  {
+    "word": "Australia",
+    "token_id": 1754,
+    "stratum": "proper",
+    "corpus_eligible_count": 701,
+    "type_id": 116,
+    "used_count": 400
+  },
+  {
+    "word": "County",
+    "token_id": 1391,
+    "stratum": "proper",
+    "corpus_eligible_count": 698,
+    "type_id": 117,
+    "used_count": 400
+  },
+  {
+    "word": "February",
+    "token_id": 1428,
+    "stratum": "proper",
+    "corpus_eligible_count": 694,
+    "type_id": 118,
+    "used_count": 400
+  },
+  {
+    "word": "State",
+    "token_id": 1426,
+    "stratum": "proper",
+    "corpus_eligible_count": 686,
+    "type_id": 119,
+    "used_count": 400
+  }
+]

@@ -1,0 +1,39 @@
+seed: 20261209
+
+encoder:
+  family: bert
+  name: bert-base-cased
+  max_length: 128
+
+runtime:
+  device: cuda:0
+  amp: fp16
+  tf32: false
+  threads: 8
+  batch_size: 512
+
+paths:
+  source_run: results/forge/xps/2f4377de/dd6db924
+  assets_dir: data/assets
+  nltk_data: data/nltk_data
+  results_dir: results/meaning_swords
+  report_dir: experiments/meaning_swords
+
+exp2:
+  k_candidates: 32
+  min_q: 0.005
+  pilot_targets: 30
+  budget_hours: 1.8
+  m_grid: [2, 3, 4, 6]
+  default_c: 4
+  default_rho: 0.2
+  default_f: 4
+  accept_threshold: 0.5
+  n_bootstrap: 2000
+
+forge:
+  store: results/forge
+  verbose: false
+  tags: [meaning_swords]
+  on_finish: null
+  exclude: [forge.*, paths.*]

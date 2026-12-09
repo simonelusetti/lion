@@ -1,0 +1,63 @@
+seed: 20261208
+
+encoder:
+  family: bert
+  name: bert-base-cased
+  max_length: 128
+
+runtime:
+  device: cuda:0
+  devices: null
+  parallel: false
+  amp: null
+  tf32: false
+  threads: 8
+  workers: 0
+  batch_size: 128
+  proposal_batch_size: 128
+  response_batch_size: 128
+
+paths:
+  results_dir: results/selectivity_diagnostics
+  report_dir: experiments/selectivity_diagnostics
+  cache_dir: null
+
+diagnostics:
+  lags: [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]
+  min_words: 15
+  max_words: 60
+  max_wordpieces: 128
+  types_per_stratum: 40
+  min_occ_per_type: 300
+  fallback_min_occ: 150
+  max_occ_per_type: 400
+  max_corpus_sentences: 250000
+  proposal_top_k: 50
+  samples_per_edit: 4
+  support_min_occ: 20
+  support_max_size: 6000
+  pilot_train_samples: 50000
+  pilot_val_samples: 5000
+  pca_dim: 1024
+  pca_min_capture: 0.98
+  num_folds: 10
+  num_chunks: 16
+  ridge_c: 1.0e-2
+  shuffle_replicates: 3
+  v3_occurrences: 5000
+  v3_lags: [-6, -3, 3, 6]
+  v3_samples: 2
+  random_null_dirs: 1000
+  bootstrap_reps: 20
+  minimax_k: 5
+  minimax_max_iter: 300
+  minimax_tol: 1.0e-4
+  minimax_eta: 0.5
+  minimax_restarts: 3
+
+forge:
+  store: results/forge
+  verbose: false
+  tags: [selectivity_diagnostics]
+  on_finish: null
+  exclude: [forge.*, paths.*]
