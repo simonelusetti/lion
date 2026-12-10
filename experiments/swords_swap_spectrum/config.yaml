@@ -1,0 +1,45 @@
+seed: 20261210
+
+encoder:
+  family: bert
+  name: bert-base-cased
+  max_length: 128
+
+runtime:
+  device: cuda:0
+  amp: fp16
+  tf32: false
+  threads: 8
+  batch_size: 512
+
+paths:
+  source_run: results/forge/xps/2f4377de/dd6db924
+  assets_dir: data/assets
+  nltk_dir: data/nltk_data
+  results_dir: results/swords_swap_spectrum
+  report_dir: experiments/swords_swap_spectrum
+
+spec:
+  k_candidates: 32
+  prob_filter_threshold: 1.0e-4
+  accept_threshold: 0.5
+  var_energy_frac: 0.05
+  max_c_curve: 20
+  lr_cutoffs: [2, 3, 4, 6]
+  n_pilot_step3: 30
+  n_pilot_step5: 10
+  n_step5_target: 300
+  k_j_fillers: 8
+  n_step6_items: 25
+  n_inflection_sample: 100
+  budget_hours: 5.5
+  n_bootstrap: 2000
+  ckpt_every_step3: 25
+  ckpt_every_step5: 15
+
+forge:
+  store: results/forge
+  verbose: false
+  tags: [swords_swap_spectrum]
+  on_finish: null
+  exclude: [forge.*, paths.*]

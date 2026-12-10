@@ -452,9 +452,12 @@ def run_part3_swords(swords_packs, cfg):
     cats = ("acceptable", "unacceptable", "synonym", "antonym", "other")
 
     norm_curves = {c: [] for c in cats}   # per-item mean normalized curve [K_max]
+    raw_curves = {c: [] for c in cats}    # per-item mean raw curve [K_max]
     d1_mag = {c: [] for c in cats}        # per-item mean raw D_ws(1)
     slope_by_cat = {c: [] for c in cats}
     ratio_by_cat = {c: [] for c in cats}
+    ratio_med_by_cat = {c: [] for c in cats}
+    n_tiny_d1 = 0
 
     # Within-item AUCs using (i) b_ws and (ii) -R_ws
     auc_buckets = {
@@ -504,6 +507,8 @@ def run_part3_swords(swords_packs, cfg):
         # Item normalisation factor: mean over ALL candidates at |k| = 1
         d1_all = D_mat[0]
         norm_ref = float(np.nanmean(d1_all)) if np.isfinite(d1_all).any() else float("nan")
+        if np.isfinite(norm_ref) and norm_ref < 1e-4:
+            n_tiny_d1 += 1
         D_norm = D_mat / norm_ref if (np.isfinite(norm_ref) and norm_ref > 1e-30) else np.full_like(D_mat, np.nan)
 
         sc = p["sub_scores"]
@@ -518,13 +523,18 @@ def run_part3_swords(swords_packs, cfg):
 
         for cname, mask in (("acceptable", m_acc), ("unacceptable", m_una), ("synonym", m_syn), ("antonym", m_ant), ("other", m_oth)):
             if mask.any():
-                norm_curves[cname].append(np.nanmean(D_norm[:, mask], axis=1))
+                sub_norm = D_norm[:, mask]
+                sub_raw = D_mat[:, mask]
+                with np.errstate(all="ignore"):
+                    norm_curves[cname].append(np.nanmean(sub_norm, axis=1))
+                    raw_curves[cname].append(np.nanmean(sub_raw, axis=1))
                 if np.isfinite(d1_all[mask]).any():
                     d1_mag[cname].append(float(np.nanmean(d1_all[mask])))
                 if np.isfinite(b_ws[mask]).any():
                     slope_by_cat[cname].append(float(np.nanmean(b_ws[mask])))
                 if np.isfinite(R_ws[mask]).any():
                     ratio_by_cat[cname].append(float(np.nanmean(R_ws[mask])))
+                    ratio_med_by_cat[cname].append(float(np.nanmedian(R_ws[mask])))
 
         def _add_auc(bkey, pos_m, neg_m):
             ok = (pos_m | neg_m) & np.isfinite(b_ws) & np.isfinite(R_ws)
@@ -544,13 +554,17 @@ def run_part3_swords(swords_packs, cfg):
     curves_out = {}
     for ci, c in enumerate(cats):
         mat = np.stack(norm_curves[c], axis=0)  # [N_c, K_max]
+        rmat = np.stack(raw_curves[c], axis=0)  # [N_c, K_max]
         curves_out[c] = {
             "n_items": int(len(mat)),
             "D1_raw_mean": bootstrap_ci(d1_mag[c], n_boot, stat="mean", seed=10 + ci),
             "D1_raw_median": bootstrap_ci(d1_mag[c], n_boot, stat="median", seed=20 + ci),
             "slope_b": bootstrap_ci(slope_by_cat[c], n_boot, stat="mean", seed=30 + ci),
             "far_near_R": bootstrap_ci(ratio_by_cat[c], n_boot, stat="mean", seed=40 + ci),
+            "far_near_R_median": bootstrap_ci(ratio_med_by_cat[c], n_boot, stat="median", seed=45 + ci),
             "norm_curve_by_k": {str(ak): bootstrap_ci(mat[:, ak - 1], n_boot, stat="mean", seed=100 + ci * 30 + ak) for ak in range(1, K_max + 1)},
+            "norm_curve_median_by_k": {str(ak): bootstrap_ci(mat[:, ak - 1], n_boot, stat="median", seed=250 + ci * 30 + ak) for ak in range(1, K_max + 1)},
+            "raw_curve_mean_by_k": {str(ak): bootstrap_ci(rmat[:, ak - 1], n_boot, stat="mean", seed=400 + ci * 30 + ak) for ak in range(1, K_max + 1)},
         }
 
     aucs_out = {}
@@ -560,7 +574,7 @@ def run_part3_swords(swords_packs, cfg):
             "auc_neg_R_ws": bootstrap_ci(bd["neg_R"], n_boot, stat="mean", seed=501 + bi * 2),
         }
 
-    return {"by_category": curves_out, "within_item_aucs": aucs_out, "elapsed_seconds": float(time.monotonic() - t0)}
+    return {"by_category": curves_out, "within_item_aucs": aucs_out, "n_tiny_d1_items": int(n_tiny_d1), "elapsed_seconds": float(time.monotonic() - t0)}
 
 
 # ---------------------------------------------------------------------------
@@ -622,27 +636,37 @@ def make_figures_and_report(p1, p2, p3, meta, report_dir):
     axes[1].set_xlabel("|k|"); axes[1].set_ylabel("Ratio to |k|=1"); axes[1].grid(alpha=0.25); axes[1].legend(fontsize=8)
     fig.tight_layout(); fig.savefig(fig_dir / "fig2_normalised_decay.png", dpi=150); plt.close(fig)
 
-    # Fig 3: SWORDS item-normalised curves by substitute type
-    fig, axes = plt.subplots(1, 2, figsize=(13.0, 4.4))
-    for cname, col, lbl in (("acceptable", "#2ca02c", "Acceptable (>0.5)"), ("unacceptable", "#d62728", "Unacceptable (<=0.5)")):
-        nc = p3["by_category"][cname]["norm_curve_by_k"]
-        ys = [nc[str(k)]["point"] for k in ks]
-        lo = [nc[str(k)]["ci_low"] for k in ks]
-        hi = [nc[str(k)]["ci_high"] for k in ks]
-        axes[0].plot(ks, ys, "o-", color=col, ms=3.5, label=lbl)
-        axes[0].fill_between(ks, lo, hi, color=col, alpha=0.14)
-    axes[0].set_yscale("log"); axes[0].set_title("Part 3 SWORDS: Acceptable vs Unacceptable")
-    axes[0].set_xlabel("|k|"); axes[0].set_ylabel("D_ws(|k|) / item mean D(1)"); axes[0].grid(alpha=0.25); axes[0].legend(fontsize=8)
+    # Fig 3: SWORDS curves by substitute type (top: item-normalised median; bottom: raw mean D_ws)
+    fig, axes = plt.subplots(2, 2, figsize=(13.2, 8.2))
+    panels = (
+        (("acceptable", "#2ca02c", "Acceptable (>0.5)"), ("unacceptable", "#d62728", "Unacceptable (<=0.5)")),
+        (("synonym", "#1f77b4", "WordNet synonym"), ("antonym", "#d62728", "WordNet antonym"), ("other", "#7f7f7f", "Other")),
+    )
+    titles_col = ("Acceptable vs Unacceptable", "Synonym vs Antonym vs Other")
+    for col_i, grp in enumerate(panels):
+        for cname, col, lbl in grp:
+            nc = p3["by_category"][cname]["norm_curve_median_by_k"]
+            ys = [nc[str(k)]["point"] for k in ks]
+            lo = [nc[str(k)]["ci_low"] for k in ks]
+            hi = [nc[str(k)]["ci_high"] for k in ks]
+            axes[0, col_i].plot(ks, ys, "o-", color=col, ms=3.5, label=lbl)
+            axes[0, col_i].fill_between(ks, lo, hi, color=col, alpha=0.14)
+        axes[0, col_i].set_yscale("log")
+        axes[0, col_i].set_title(f"SWORDS Item-Normalised Median: {titles_col[col_i]}")
+        axes[0, col_i].set_xlabel("|k|"); axes[0, col_i].set_ylabel("Median D_ws(|k|) / item mean D(1)")
+        axes[0, col_i].grid(alpha=0.25); axes[0, col_i].legend(fontsize=8)
 
-    for cname, col, lbl in (("synonym", "#1f77b4", "WordNet synonym"), ("antonym", "#d62728", "WordNet antonym"), ("other", "#7f7f7f", "Other")):
-        nc = p3["by_category"][cname]["norm_curve_by_k"]
-        ys = [nc[str(k)]["point"] for k in ks]
-        lo = [nc[str(k)]["ci_low"] for k in ks]
-        hi = [nc[str(k)]["ci_high"] for k in ks]
-        axes[1].plot(ks, ys, "o-", color=col, ms=3.5, label=lbl)
-        axes[1].fill_between(ks, lo, hi, color=col, alpha=0.14)
-    axes[1].set_yscale("log"); axes[1].set_title("Part 3 SWORDS: Synonym vs Antonym vs Other")
-    axes[1].set_xlabel("|k|"); axes[1].set_ylabel("D_ws(|k|) / item mean D(1)"); axes[1].grid(alpha=0.25); axes[1].legend(fontsize=8)
+        for cname, col, lbl in grp:
+            rc = p3["by_category"][cname]["raw_curve_mean_by_k"]
+            ys = [rc[str(k)]["point"] for k in ks]
+            lo = [rc[str(k)]["ci_low"] for k in ks]
+            hi = [rc[str(k)]["ci_high"] for k in ks]
+            axes[1, col_i].plot(ks, ys, "o-", color=col, ms=3.5, label=lbl)
+            axes[1, col_i].fill_between(ks, lo, hi, color=col, alpha=0.14)
+        axes[1, col_i].set_yscale("log")
+        axes[1, col_i].set_title(f"SWORDS Raw Mean JS: {titles_col[col_i]}")
+        axes[1, col_i].set_xlabel("|k|"); axes[1, col_i].set_ylabel("Mean D_ws(|k|) (nats)")
+        axes[1, col_i].grid(alpha=0.25); axes[1, col_i].legend(fontsize=8)
     fig.tight_layout(); fig.savefig(fig_dir / "fig3_swords_decay_by_type.png", dpi=150); plt.close(fig)
 
     # Numerical ratios to fp16/fp32 floor
@@ -730,19 +754,22 @@ def make_figures_and_report(p1, p2, p3, meta, report_dir):
         "## Part 3 — SWORDS Decay by Substitute Type (`N = 978` Items)",
         "![SWORDS decay by type](figures/fig3_swords_decay_by_type.png)",
         "",
-        "### 3a. Magnitude `D_ws(1)`, Slope `b_ws`, Far/Near Ratio `R_ws`, and Normalised Curve Values",
+        "### 3a. Magnitude `D_ws(1)`, Slope `b_ws`, Far/Near Ratio `R_ws`, and Curve Values",
+        f"*(Note: `{p3.get('n_tiny_d1_items', 0)}` items have item-mean `D(1) < 1e-4`, causing extreme ratio outliers in arithmetic means; median item-normalised curves and raw means are shown below, with raw arithmetic means retained in `results.json`.)*",
         "",
-        "| Category | `N_items` | Raw `D_ws(1)` mean [95% CI] | Slope `b_ws` mean [95% CI] | Far/Near `R_ws` mean [95% CI] | Norm `|k|=1 / 2 / 4 / 8 / 15` |",
-        "|---|---|---|---|---|---|",
+        "| Category | `N_items` | Raw `D_ws(1)` mean [95% CI] | Slope `b_ws` mean [95% CI] | Far/Near `R_ws` med [95% CI] | Norm med `|k|=1 / 2 / 4 / 8 / 15` | Raw mean `|k|=1 / 2 / 4 / 8 / 15` |",
+        "|---|---|---|---|---|---|---|",
     ]
     for cat in ("acceptable", "unacceptable", "synonym", "antonym", "other"):
         d = p3["by_category"][cat]
-        d1 = d["D1_raw_mean"]; sb = d["slope_b"]; rr = d["far_near_R"]; nc = d["norm_curve_by_k"]
+        d1 = d["D1_raw_mean"]; sb = d["slope_b"]; rrm = d["far_near_R_median"]
+        ncm = d["norm_curve_median_by_k"]; rcm = d["raw_curve_mean_by_k"]
         lines.append(
             f"| `{cat}` | {d['n_items']} | {d1['point']:.4f} [{d1['ci_low']:.4f}, {d1['ci_high']:.4f}] "
             f"| {sb['point']:.3f} [{sb['ci_low']:.3f}, {sb['ci_high']:.3f}] "
-            f"| {rr['point']:.4f} [{rr['ci_low']:.4f}, {rr['ci_high']:.4f}] "
-            f"| {nc['1']['point']:.3f} / {nc['2']['point']:.3f} / {nc['4']['point']:.4f} / {nc['8']['point']:.4f} / {nc['15']['point']:.4f} |"
+            f"| {rrm['point']:.4f} [{rrm['ci_low']:.4f}, {rrm['ci_high']:.4f}] "
+            f"| {ncm['1']['point']:.3f} / {ncm['2']['point']:.3f} / {ncm['4']['point']:.4f} / {ncm['8']['point']:.4f} / {ncm['15']['point']:.4f} "
+            f"| {rcm['1']['point']:.4f} / {rcm['2']['point']:.4f} / {rcm['4']['point']:.4f} / {rcm['8']['point']:.4f} / {rcm['15']['point']:.4f} |"
         )
 
     lines += [

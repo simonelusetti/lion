@@ -1,0 +1,40 @@
+seed: 20261210
+
+encoder:
+  family: bert
+  name: bert-base-cased
+  max_length: 128
+
+runtime:
+  device: cuda:0
+  amp: fp16
+  tf32: false
+  threads: 8
+  batch_size: 512
+
+paths:
+  source_run: results/forge/xps/2f4377de/dd6db924
+  prev_artefacts: /mnt/storage/simonelusetti/lion/forge/xps/591eeb35/7f9c2332/swords_swap_spectrum_artefacts.pt
+  assets_dir: data/assets
+  results_dir: results/swords_spectrum_gated
+  report_dir: experiments/swords_spectrum_gated
+
+gated:
+  k_candidates: 32
+  n_shuffles: 100
+  n_shuffles_fallback: 50
+  amp_thresholds: [0.001, 0.0025, 0.005, 0.01, 0.02]
+  coh_percentiles: [90, 95, 99]
+  max_c_curve: 20
+  lr_cutoffs: [2, 3, 4, 6]
+  n_pilot: 30
+  budget_hours: 5.5
+  n_bootstrap: 2000
+  ckpt_every: 25
+
+forge:
+  store: results/forge
+  verbose: false
+  tags: [swords_spectrum_gated]
+  on_finish: null
+  exclude: [forge.*, paths.*]
